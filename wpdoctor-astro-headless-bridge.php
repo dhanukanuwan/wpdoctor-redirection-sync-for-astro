@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       WPDoctor Headless Bridge
+ * Plugin Name:       WPDoctor Astro Headless Bridge
  * Plugin URI:        https://wpdoctor.se/
  * Description:       Connects WordPress to a headless Astro frontend. Keeps the frontend's redirects in sync with the Redirection plugin.
  * Version:           0.0.0
@@ -10,13 +10,13 @@
  * Author URI:        https://wpdoctor.se/
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain:       wpdoctor-headless-bridge
- * Update URI:        https://github.com/dhanukanuwan/headless-bridge
+ * Text Domain:       wpdoctor-astro-headless-bridge
+ * Update URI:        https://github.com/dhanukanuwan/astro-headless-bridge
  *
- * @package WPDoctor\HeadlessBridge
+ * @package WPDoctor\AstroHeadlessBridge
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPDOCTOR_HB_VERSION', '0.0.0' );
-define( 'WPDOCTOR_HB_FILE', __FILE__ );
+define( 'WPDOCTOR_AHB_VERSION', '0.0.0' );
+define( 'WPDOCTOR_AHB_FILE', __FILE__ );
