@@ -1,0 +1,18 @@
+# WordPress core stubs and the WordPress extension come from szepeviktor/phpstan-wordpress,
+# loaded by phpstan/extension-installer.
+parameters:
+	level: 8
+	phpVersion: 80300
+	paths:
+		- .
+		- ../../parity/php
+	excludePaths:
+		analyseAndScan:
+			- vendor
+			- node_modules (?)
+			- ../../parity/php/stubs
+	scanFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		# Redirection is not a Composer package: the parts of its API the harness calls.
+		- ../../parity/php/stubs/redirection.php
+	reportUnmatchedIgnoredErrors: true

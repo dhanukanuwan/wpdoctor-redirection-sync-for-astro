@@ -1,0 +1,50 @@
+{
+  "name": "wpdoctor/astro-headless-bridge",
+  "description": "Connects WordPress to a headless Astro frontend.",
+  "type": "wordpress-plugin",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "Dhanuka Gunarathna",
+      "homepage": "https://wpdoctor.se/"
+    }
+  ],
+  "require": {
+    "php": ">=8.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "WPDoctor\\AstroHeadlessBridge\\": "src/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.3.0"
+    },
+    "sort-packages": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
+    }
+  },
+  "require-dev": {
+    "php-stubs/wp-cli-stubs": "^3.0",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.4",
+    "phpunit/phpunit": "^12.5",
+    "szepeviktor/phpstan-wordpress": "^2.0",
+    "wp-coding-standards/wpcs": "^3",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "lint:fix": "phpcbf",
+    "stan": "phpstan analyse --memory-limit=1G --no-progress"
+  },
+  "scripts-descriptions": {
+    "lint": "Check the coding standards (WPCS, PHPCompatibilityWP).",
+    "lint:fix": "Fix what phpcbf can fix.",
+    "stan": "Run PHPStan at level 8."
+  }
+}

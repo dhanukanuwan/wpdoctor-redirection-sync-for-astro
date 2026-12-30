@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<ruleset name="WPDoctor Astro Headless Bridge">
+	<description>Coding standards for the plugin and the PHP side of the parity harness.</description>
+
+	<file>.</file>
+	<file>../../parity/php</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<!-- Signatures copied from Redirection, for PHPStan only: they follow that plugin's names, not ours. -->
+	<exclude-pattern>*/parity/php/stubs/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg value="ps"/>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+
+	<config name="minimum_wp_version" value="6.7"/>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wpdoctor"/>
+				<element value="WPDoctor\AstroHeadlessBridge"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wpdoctor-astro-headless-bridge"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- PSR-4 names files after their classes (src/Foo/BarBaz.php), not class-bar-baz.php. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>*/src/*</exclude-pattern>
+	</rule>
+
+	<!--
+	PHPCompatibilityWP 2.1 runs PHPCompatibility 9.3, which predates PHP 8 and so cannot see
+	features newer than 7.4. Version 10, which can, is still in alpha. PHPStan (phpVersion 8.3)
+	and the CI syntax check on each PHP version cover the newer releases until it is stable.
+	-->
+	<config name="testVersion" value="8.3-"/>
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>
