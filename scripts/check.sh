@@ -1,0 +1,49 @@
+#!/bin/sh
+# Runs the checks of the definition of done (CONTRIBUTING.md), in order, and stops at the first
+# that fails.
+#
+#   pnpm check        everything that needs no Docker
+#   pnpm check:full   the same, then starts wp-env and runs the PHPUnit integration suite and the
+#                     plugin smoke test
+#
+# Usage: sh scripts/check.sh [--full]
+set -eu
+
+cd "$(dirname "$0")/.."
+PNPM=${PNPM:-pnpm}
+export PNPM
+
+FULL=no
+case ${1:-} in
+--full) FULL=yes ;;
+'') ;;
+*)
+	printf 'usage: sh scripts/check.sh [--full]\n' >&2
+	exit 2
+	;;
+esac
+
+run() {
+	name=$1
+	shift
+	printf '\n\033[1m>> %s\033[0m\n' "$name"
+	if ! "$@"; then
+		printf '\ncheck: FAIL: %s\n' "$name" >&2
+		exit 1
+	fi
+}
+
+run 'Leak check, working tree' sh scripts/leak-check.sh --tree
+run 'Leak check, staged changes' sh scripts/leak-check.sh --staged
+run 'Prettier' $PNPM lint
+run 'PHP_CodeSniffer (WPCS, PHPCompatibilityWP)' $PNPM lint:php
+run 'PHPStan' $PNPM stan
+run 'PHPUnit, unit suite' $PNPM test:php
+
+if [ "$FULL" = yes ]; then
+	run 'Start wp-env' $PNPM wp-env start
+	run 'PHPUnit, integration suite' $PNPM test:php:integration
+	run 'Plugin smoke test' sh scripts/smoke-plugin.sh
+fi
+
+printf '\ncheck: OK\n'

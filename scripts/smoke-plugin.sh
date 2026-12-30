@@ -1,0 +1,195 @@
+#!/bin/sh
+# Smoke test for the WordPress plugin, in a running wp-env (`pnpm wp-env start`).
+#
+#   1. Activates the plugin with Redirection active, then again with Redirection inactive, and
+#      each time loads the front page, the admin screens and the REST routes listed below.
+#   2. Deactivates and uninstalls the plugin.
+#   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
+#   4. Runs Plugin Check on the files that ship, and fails on any error.
+#
+# Afterwards both plugins are put back the way they were. wp-env maps this repository in as the
+# plugin's folder, so the uninstall always keeps its files (--skip-delete).
+#
+# Usage: sh scripts/smoke-plugin.sh
+# Environment: WP_ENV (default node_modules/.bin/wp-env), WP_URL (default http://localhost:8888).
+set -eu
+
+cd "$(dirname "$0")/.."
+
+SLUG=wpdoctor-astro-headless-bridge
+PLUGIN_DIR=.
+WP_ENV=${WP_ENV:-node_modules/.bin/wp-env}
+WP_URL=${WP_URL:-http://localhost:8888}
+PLUGIN_CHECK_VERSION=2.2.0
+
+# What the plugin adds. Add each new admin screen and REST route here when it lands.
+# Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/.
+ADMIN_SCREENS='index.php plugins.php'
+REST_ROUTES='/'
+
+# Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
+# Each with its reason:
+#   plugin_updater: the plugin is released on GitHub and updates itself from there, through the
+#                   Update URI header. wordpress.org forbids that for the plugins it hosts.
+PLUGIN_CHECK_EXCLUDED_CHECKS=plugin_updater
+
+TMP=$(mktemp -d)
+COOKIES=$TMP/cookies.txt
+STATE_SAVED=
+
+fail() {
+	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
+	exit 1
+}
+
+step() {
+	printf '\n== %s\n' "$1"
+}
+
+# Runs a command in the cli container. wp-env's own progress lines go to stderr; they are shown
+# only when the command fails.
+cli() {
+	if ! "$WP_ENV" run cli "$@" 2>"$TMP/stderr"; then
+		grep -v -e '^ℹ Starting' -e '^✔ Ran' -e '^$' "$TMP/stderr" >&2 || true
+		fail "command failed in wp-env: $*"
+	fi
+}
+
+wp() {
+	cli wp "$@"
+}
+
+is_active() {
+	[ "$(wp plugin get "$1" --field=status)" = active ]
+}
+
+set_active() {
+	if [ "$2" = yes ]; then
+		wp plugin activate "$1" >/dev/null
+	else
+		wp plugin deactivate "$1" >/dev/null
+	fi
+}
+
+# Puts Redirection, this plugin and Plugin Check back the way they were.
+restore() {
+	status=$?
+	if [ -n "$STATE_SAVED" ]; then
+		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
+		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
+		[ "$WAS_PLUGIN_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate "$SLUG" >/dev/null 2>&1
+	fi
+	rm -rf "$TMP"
+	exit "$status"
+}
+trap restore EXIT
+trap 'exit 130' INT TERM
+
+# Fails unless the URL answers 200 without redirecting. Extra arguments go to curl.
+expect_200() {
+	url=$1
+	shift
+	code=$(curl -sS -o "$TMP/body" -w '%{http_code}' "$@" "$url") || fail "no answer from $url"
+	[ "$code" = 200 ] || fail "$url answered HTTP $code, expected 200"
+	# WP_DEBUG_DISPLAY prints PHP errors into the page as well as the log.
+	if grep -q -E '<b>(Fatal error|Warning|Notice|Deprecated)</b>:' "$TMP/body"; then
+		fail "$url printed a PHP error"
+	fi
+	printf '  200  %s\n' "$url"
+}
+
+log_in() {
+	rm -f "$COOKIES"
+	curl -sS -o /dev/null -c "$COOKIES" -b 'wordpress_test_cookie=WP%20Cookie%20check' \
+		--data-urlencode 'log=admin' --data-urlencode 'pwd=password' \
+		--data-urlencode 'testcookie=1' --data-urlencode 'redirect_to=/wp-admin/' \
+		"$WP_URL/wp-login.php" || fail "could not reach $WP_URL/wp-login.php"
+	grep -q 'wordpress_logged_in_' "$COOKIES" || fail 'could not log in as admin / password'
+}
+
+load_pages() {
+	expect_200 "$WP_URL/"
+	log_in
+	for screen in $ADMIN_SCREENS; do
+		expect_200 "$WP_URL/wp-admin/$screen" -b "$COOKIES"
+	done
+	for route in $REST_ROUTES; do
+		expect_200 "$WP_URL/wp-json$route"
+	done
+}
+
+step 'wp-env'
+wp core is-installed || fail "WordPress is not running. Start it with: pnpm wp-env start"
+WAS_REDIRECTION_ACTIVE=no
+WAS_PLUGIN_ACTIVE=no
+is_active redirection && WAS_REDIRECTION_ACTIVE=yes
+is_active "$SLUG" && WAS_PLUGIN_ACTIVE=yes
+STATE_SAVED=1
+printf '  WordPress %s, %s\n' "$(wp core version)" "$(cli php -r 'echo "PHP ", PHP_VERSION;')"
+
+# The log starts empty, so anything in it at the end came from this run.
+cli rm -f wp-content/debug.log
+
+step 'Activate with Redirection active'
+set_active redirection yes
+set_active "$SLUG" no
+set_active "$SLUG" yes
+load_pages
+
+step 'Activate with Redirection inactive'
+set_active redirection no
+set_active "$SLUG" no
+set_active "$SLUG" yes
+load_pages
+
+step 'Deactivate and uninstall'
+set_active "$SLUG" no
+wp plugin uninstall "$SLUG" --skip-delete >/dev/null
+is_active "$SLUG" && fail 'the plugin is still active after uninstall'
+printf '  done\n'
+
+step 'debug.log'
+cli sh -c 'cat wp-content/debug.log 2>/dev/null || true' >"$TMP/debug.log"
+if [ -s "$TMP/debug.log" ]; then
+	cat "$TMP/debug.log" >&2
+	fail 'debug.log is not empty'
+fi
+printf '  empty\n'
+
+step "Plugin Check $PLUGIN_CHECK_VERSION"
+if [ "$(wp plugin list --name=plugin-check --field=version)" != "$PLUGIN_CHECK_VERSION" ]; then
+	wp plugin install plugin-check --version="$PLUGIN_CHECK_VERSION" --force >/dev/null
+fi
+set_active plugin-check yes
+
+# Skip what the release zip leaves out: the paths in the plugin's .distignore.
+exclude_dirs=
+exclude_files=
+while IFS= read -r path || [ -n "$path" ]; do
+	case $path in '' | '#'*) continue ;; esac
+	if [ -d "$PLUGIN_DIR/$path" ]; then
+		exclude_dirs=$exclude_dirs${exclude_dirs:+,}$path
+	else
+		exclude_files=$exclude_files${exclude_files:+,}$path
+	fi
+done <"$PLUGIN_DIR/.distignore"
+
+wp plugin check "$SLUG" \
+	--exclude-checks="$PLUGIN_CHECK_EXCLUDED_CHECKS" \
+	${exclude_dirs:+--exclude-directories="$exclude_dirs"} \
+	${exclude_files:+--exclude-files="$exclude_files"} \
+	--format=csv --fields=type,code,file,line,message >"$TMP/plugin-check.csv"
+
+# Plugin Check exits 0 whatever it finds, so read its results.
+if grep -q '^ERROR,' "$TMP/plugin-check.csv"; then
+	grep '^ERROR,' "$TMP/plugin-check.csv" >&2
+	fail 'Plugin Check reported errors'
+fi
+if grep -q '^WARNING,' "$TMP/plugin-check.csv"; then
+	printf '  no errors; warnings:\n'
+	grep '^WARNING,' "$TMP/plugin-check.csv" | sed 's/^/    /'
+else
+	printf '  no errors or warnings\n'
+fi
+
+printf '\nsmoke-plugin: OK\n'

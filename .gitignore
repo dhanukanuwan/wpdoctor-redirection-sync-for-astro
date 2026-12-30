@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+*.zip
+*.tgz
+.env
+.env.*
+.DS_Store
+.wp-env.override.json
+*.log
+.phpunit.cache/

@@ -1,0 +1,89 @@
+# WPDoctor Astro Headless Bridge
+
+A WordPress plugin for sites that use WordPress as a headless CMS with an Astro frontend. Published
+by [WPDoctor](https://wpdoctor.se/).
+
+**Status:** in development. Nothing is released yet.
+
+The first feature is **redirect sync**: editors keep managing redirects in the Redirection plugin,
+and the Astro frontend applies them within about a minute of every change. The plugin serves the
+rules and tells the frontend when they change. On the Astro side, the
+[`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge) integration
+receives them; it lives in its own repository,
+[astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge), with the other
+Astro packages.
+
+The plugin is released on GitHub, not on wordpress.org. Install the zip from a release once, and
+later versions show up in Dashboard → Updates like any other plugin's.
+
+Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https://wpdoctor.se/).
+
+## Development
+
+You need Node 24 (`nvm use`), pnpm (`corepack enable`, or `npx pnpm@12`), PHP 8.3 or later with
+Composer, and Docker for the local WordPress. Keep the clone's folder name,
+`wpdoctor-astro-headless-bridge`: wp-env names the plugin's folder after it.
+
+```sh
+pnpm install        # wp-env, Prettier and changesets; also points git at the hooks in .githooks
+composer install    # PHP tools
+pnpm lint           # Prettier; `pnpm format` fixes formatting
+pnpm lint:php       # WordPress Coding Standards and PHPCompatibilityWP (phpcs)
+pnpm stan           # PHPStan, level 8
+pnpm test:php       # PHPUnit, unit suite (no WordPress needed)
+pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
+pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
+pnpm smoke:plugin   # the plugin smoke test, in wp-env
+pnpm check          # everything above that needs no Docker, in order
+pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smoke test
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the definition of done that these checks enforce.
+
+The PHP tools are Composer dev dependencies; their settings are in `phpcs.xml.dist` and
+`phpstan.neon.dist`. PHPStan has no baseline: fix what it finds rather than recording it.
+
+PHPUnit has two suites, each with its own configuration file:
+
+- `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
+- `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
+  The tests use their own table prefix, so the local site's content is left alone.
+
+`pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
+front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin. It
+fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
+runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
+only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
+add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for
+example `WP_ENV_PHP_VERSION=8.6 pnpm wp-env start`.
+
+### Leak check
+
+A pre-commit hook, a commit-message hook and CI check every change against a private list of
+forbidden text. The list is not in the repository: the hooks read
+`~/.config/wpdoctor/leak-patterns.txt`, and CI reads the `LEAK_PATTERNS` secret. Without the list,
+set `LEAK_CHECK_SKIP=1` to skip the local hooks; CI still runs the check. All fixtures and examples
+use invented domains and paths, such as `example.com`.
+
+### Releases
+
+Versions and changelogs are managed with [changesets](https://github.com/changesets/changesets).
+Add one with every change that users will notice:
+
+```sh
+pnpm changeset
+```
+
+The plugin is a private package, so changesets versions it and tags each release (`v1.2.3`) without
+publishing it to npm. `pnpm version-packages` also copies the version into the plugin header, the
+`WPDOCTOR_AHB_VERSION` constant and the readme's Stable tag.
+
+## History
+
+The plugin started in the [astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge)
+repository and moved here with its history. Pull request numbers in the older commit messages refer
+to that repository.
+
+## Licence
+
+GPL-3.0-or-later. Copyright (C) 2026 Dhanuka Gunarathna. See [LICENSE](LICENSE).
