@@ -38,9 +38,11 @@
 		</properties>
 	</rule>
 
-	<!-- PSR-4 names files after their classes (src/Foo/BarBaz.php), not class-bar-baz.php. -->
+	<!-- PSR-4 names files after their classes (src/Foo/BarBaz.php), not class-bar-baz.php. The tests
+	are autoloaded the same way, and PHPUnit finds them by the Test.php suffix. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>*/src/*</exclude-pattern>
+		<exclude-pattern>*/tests/*</exclude-pattern>
 	</rule>
 
 	<!--

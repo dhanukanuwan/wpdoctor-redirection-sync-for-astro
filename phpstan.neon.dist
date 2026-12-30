@@ -13,6 +13,8 @@ parameters:
 			- ../../parity/php/stubs
 	scanFiles:
 		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		# The WordPress test library, which wp-env provides for the integration suite.
+		- vendor/php-stubs/wordpress-tests-stubs/wordpress-tests-stubs.php
 		# Redirection is not a Composer package: the parts of its API the harness calls.
 		- ../../parity/php/stubs/redirection.php
 	reportUnmatchedIgnoredErrors: true

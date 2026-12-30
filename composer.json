@@ -17,6 +17,11 @@
       "WPDoctor\\AstroHeadlessBridge\\": "src/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "WPDoctor\\AstroHeadlessBridge\\Tests\\": "tests/"
+    }
+  },
   "config": {
     "platform": {
       "php": "8.3.0"
@@ -28,6 +33,7 @@
     }
   },
   "require-dev": {
+    "php-stubs/wordpress-tests-stubs": "^7.2",
     "php-stubs/wp-cli-stubs": "^3.0",
     "phpcompatibility/phpcompatibility-wp": "^2.1",
     "phpstan/extension-installer": "^1.4",
@@ -40,11 +46,15 @@
   "scripts": {
     "lint": "phpcs",
     "lint:fix": "phpcbf",
-    "stan": "phpstan analyse --memory-limit=1G --no-progress"
+    "stan": "phpstan analyse --memory-limit=1G --no-progress",
+    "test:unit": "phpunit",
+    "test:integration": "phpunit --configuration phpunit.integration.xml.dist"
   },
   "scripts-descriptions": {
     "lint": "Check the coding standards (WPCS, PHPCompatibilityWP).",
     "lint:fix": "Fix what phpcbf can fix.",
-    "stan": "Run PHPStan at level 8."
+    "stan": "Run PHPStan at level 8.",
+    "test:unit": "Run the unit suite: plain PHPUnit, no WordPress.",
+    "test:integration": "Run the integration suite with the WordPress test library. Inside wp-env only: pnpm test:php:integration."
   }
 }

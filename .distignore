@@ -1,0 +1,12 @@
+# Files in this folder that are for development only and stay out of the release zip.
+# One path per line, relative to this folder. `wp dist-archive` reads this file, and
+# scripts/smoke-plugin.sh skips the same paths when it runs Plugin Check.
+.distignore
+.phpunit.cache
+node_modules
+tests
+package.json
+phpcs.xml.dist
+phpstan.neon.dist
+phpunit.xml.dist
+phpunit.integration.xml.dist
