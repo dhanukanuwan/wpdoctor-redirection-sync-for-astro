@@ -1,14 +1,11 @@
 <?xml version="1.0"?>
 <ruleset name="WPDoctor Astro Headless Bridge">
-	<description>Coding standards for the plugin and the PHP side of the parity harness.</description>
+	<description>Coding standards for the plugin.</description>
 
 	<file>.</file>
-	<file>../../parity/php</file>
 
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
-	<!-- Signatures copied from Redirection, for PHPStan only: they follow that plugin's names, not ours. -->
-	<exclude-pattern>*/parity/php/stubs/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="basepath" value="."/>

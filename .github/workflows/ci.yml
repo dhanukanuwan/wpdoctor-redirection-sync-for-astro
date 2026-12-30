@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Run by hand on any branch, for example to check that a deliberately broken change fails.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  leak-check:
+    # Secrets are not available to pull requests from forks; those are checked after merge.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check every commit for forbidden text
+        run: sh scripts/leak-check.sh --history
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prettier
+        run: pnpm lint
+
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - name: Syntax check on this PHP version
+        run: find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l
+      - name: Composer install
+        run: composer install --no-interaction --no-progress
+      - name: WordPress Coding Standards
+        run: composer lint
+      - name: PHPStan
+        run: composer stan
+      - name: PHPUnit, unit suite
+        run: composer test:unit
+
+  wordpress:
+    # WordPress in wp-env (Docker) on the oldest and the newest PHP the plugin supports.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.6']
+    env:
+      WP_ENV_PHP_VERSION: ${{ matrix.php }}
+    steps:
+      # wp-env names the plugin's folder after the checkout's, which is the repository's name.
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: shivammathur/setup-php@v2
+        with:
+          # Composer runs on the runner; the repository, vendor included, is mapped into wp-env.
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - run: pnpm install --frozen-lockfile
+      - name: Composer install
+        run: composer install --no-interaction --no-progress
+      - name: Start wp-env
+        run: pnpm wp-env start
+      - name: PHPUnit, integration suite
+        run: pnpm test:php:integration
+      - name: Plugin smoke test
+        run: pnpm smoke:plugin

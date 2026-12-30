@@ -22,4 +22,4 @@ Documentation: [wpdoctor.se](https://wpdoctor.se/).
 
 == Changelog ==
 
-See the release notes on [GitHub](https://github.com/dhanukanuwan/astro-headless-bridge/releases).
+See the release notes on [GitHub](https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge/releases).

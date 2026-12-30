@@ -1,0 +1,9 @@
+# Generated or vendored
+vendor/
+node_modules/
+pnpm-lock.yaml
+composer.lock
+CHANGELOG.md
+
+# PHP is checked by phpcs, not Prettier.
+**/*.php

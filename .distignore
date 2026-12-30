@@ -1,12 +1,29 @@
-# Files in this folder that are for development only and stay out of the release zip.
-# One path per line, relative to this folder. `wp dist-archive` reads this file, and
+# Files in this repository that are for development only and stay out of the release zip.
+# One path per line, relative to the repository root. `wp dist-archive` reads this file, and
 # scripts/smoke-plugin.sh skips the same paths when it runs Plugin Check.
+.changeset
 .distignore
+.editorconfig
+.git
+.githooks
+.github
+.gitignore
+.nvmrc
 .phpunit.cache
+.prettierignore
+.wp-env.json
+CONTRIBUTING.md
+README.md
+composer.json
+composer.lock
 node_modules
-tests
 package.json
 phpcs.xml.dist
 phpstan.neon.dist
 phpunit.xml.dist
 phpunit.integration.xml.dist
+pnpm-lock.yaml
+pnpm-workspace.yaml
+prettier.config.js
+scripts
+tests

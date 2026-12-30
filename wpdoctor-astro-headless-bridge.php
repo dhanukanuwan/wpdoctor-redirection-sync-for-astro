@@ -11,7 +11,7 @@
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       wpdoctor-astro-headless-bridge
- * Update URI:        https://github.com/dhanukanuwan/astro-headless-bridge
+ * Update URI:        https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge
  *
  * @package WPDoctor\AstroHeadlessBridge
  */
