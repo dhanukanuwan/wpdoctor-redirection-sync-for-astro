@@ -36,6 +36,7 @@ run() {
 run 'Leak check, working tree' sh scripts/leak-check.sh --tree
 run 'Leak check, staged changes' sh scripts/leak-check.sh --staged
 run 'Prettier' $PNPM lint
+run 'Contract copy equals the packages repository' $PNPM contract:check
 run 'PHP_CodeSniffer (WPCS, PHPCompatibilityWP)' $PNPM lint:php
 run 'PHPStan' $PNPM stan
 run 'PHPUnit, unit suite' $PNPM test:php

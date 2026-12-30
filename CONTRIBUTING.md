@@ -6,7 +6,8 @@ a change is done.
 The Astro packages that work with this plugin live in
 [astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge). A change to what
 the two sides exchange, such as the rules payload or the request signature, needs a pull request in
-each repository.
+each repository: first the data in the packages repository's `contract/`, then here, `pnpm
+contract:sync` and the plugin changes that make the tests pass against the new copy.
 
 ## Setup
 
@@ -37,6 +38,7 @@ own feature works.
 1. **`pnpm check` passes.** It runs everything that needs no Docker, in this order:
    - the leak check, on the working tree and on the staged changes
    - Prettier
+   - the contract check: `tests/contract/` equals the packages repository's `contract/`
    - PHP_CodeSniffer with WPCS and PHPCompatibilityWP, then PHPStan
    - PHPUnit's unit suite
 2. **`pnpm check:full` passes.** It runs `pnpm check`, then, in wp-env with Docker:

@@ -1,0 +1,2844 @@
+{
+  "redirection": "5.10.1",
+  "sets": [
+    {
+      "rules": [
+        {"id":1,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":2,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":3,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":4,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":5,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":6,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":7,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":8,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":9,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":10,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":11,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":12,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":13,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":14,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":15,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":16,"source":"/","key":"/","target":"/home/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":17,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":18,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":19,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":20,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":21,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":22,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":23,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":24,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":25,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":26,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":27,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":28,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":29,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":30,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":31,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":32,"source":"/a","key":"/a","target":"/target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":33,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":34,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":35,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":36,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":37,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":38,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":39,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":40,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":41,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":42,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":43,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":44,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":45,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":46,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":47,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":48,"source":"/a/","key":"/a","target":"/target","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":49,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":50,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":51,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":52,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":53,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":54,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":55,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":56,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":57,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":58,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":59,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":60,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":61,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":62,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":63,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":64,"source":"/About-Us","key":"/about-us","target":"/about/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":65,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":66,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":67,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":68,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":69,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":70,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":71,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":72,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":73,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":74,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":75,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":76,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":77,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":78,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":79,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":80,"source":"/café/","key":"/caf%c3%a9","target":"/cafe/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":81,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":82,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":83,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":84,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":85,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":86,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":87,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":88,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":89,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":90,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":91,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":92,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":93,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":94,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":95,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":96,"source":"/caf%C3%A9/menu","key":"/caf%c3%a9/menu","target":"/menu/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":97,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":98,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":99,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":100,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":101,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":102,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":103,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":104,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":105,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":106,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":107,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":108,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":109,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":110,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":111,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":112,"source":"/a b","key":"/a%20b","target":"/space/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":113,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":114,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":115,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":116,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":117,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":118,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":119,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":120,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":121,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":122,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":123,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":124,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":125,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":126,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":127,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":128,"source":"/a+b","key":"/a%20b","target":"/plus/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":129,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":130,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":131,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":132,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":133,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":134,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":135,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":136,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":137,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":138,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":139,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":140,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":141,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":142,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":143,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":144,"source":"https://example.com/hosted/page","key":"/hosted/page","target":"/local/page","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":145,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":146,"source":"/search?q=shoes&page=2","key":"/search?q=shoes&page=2","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":147,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":148,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":149,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":150,"source":"/search?q=shoes&page=2","key":"/search?q=shoes&page=2","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":151,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":152,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":153,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":154,"source":"/search?q=shoes&page=2","key":"/search?q=shoes&page=2","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":155,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":156,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":157,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":158,"source":"/search?q=shoes&page=2","key":"/search?q=shoes&page=2","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":159,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":160,"source":"/search?q=shoes&page=2","key":"/search","target":"/shoes/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":161,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":162,"source":"/p?Color=Red","key":"/p?Color=Red","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":163,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":164,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":165,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":166,"source":"/p?Color=Red","key":"/p?Color=Red","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":167,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":168,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":169,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":170,"source":"/p?Color=Red","key":"/p?Color=Red","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":171,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":172,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":173,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":174,"source":"/p?Color=Red","key":"/p?Color=Red","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":175,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":176,"source":"/p?Color=Red","key":"/p","target":"/red?ref=site","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":177,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":178,"source":"/p?draft","key":"/p?draft","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":179,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":180,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":181,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":182,"source":"/p?draft","key":"/p?draft","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":183,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":184,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":185,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":186,"source":"/p?draft","key":"/p?draft","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":187,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":188,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":189,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":190,"source":"/p?draft","key":"/p?draft","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":191,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":192,"source":"/p?draft","key":"/p","target":"/drafts#top","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":193,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":194,"source":"/p?draft=","key":"/p?draft=","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":195,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":196,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":197,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":198,"source":"/p?draft=","key":"/p?draft=","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":199,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":200,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":201,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":202,"source":"/p?draft=","key":"/p?draft=","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":203,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":204,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":205,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":206,"source":"/p?draft=","key":"/p?draft=","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":207,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":208,"source":"/p?draft=","key":"/p","target":"/empty/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":209,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":210,"source":"/filter?tag[]=a&tag[]=b","key":"/filter?tag[]=a&tag[]=b","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":211,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":212,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":213,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":214,"source":"/filter?tag[]=a&tag[]=b","key":"/filter?tag[]=a&tag[]=b","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":215,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":216,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":217,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":218,"source":"/filter?tag[]=a&tag[]=b","key":"/filter?tag[]=a&tag[]=b","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":219,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":220,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":221,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":222,"source":"/filter?tag[]=a&tag[]=b","key":"/filter?tag[]=a&tag[]=b","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":223,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":224,"source":"/filter?tag[]=a&tag[]=b","key":"/filter","target":"/tags/a-b","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":225,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":226,"source":"/n?a[b]=1&a[c]=2","key":"/n?ab%5Bb%5D=1&ab%5Bc%5D=2","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":227,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":228,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":229,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":230,"source":"/n?a[b]=1&a[c]=2","key":"/n?ab%5Bb%5D=1&ab%5Bc%5D=2","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":231,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":232,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":233,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":234,"source":"/n?a[b]=1&a[c]=2","key":"/n?ab%5Bb%5D=1&ab%5Bc%5D=2","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":235,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":236,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":237,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":238,"source":"/n?a[b]=1&a[c]=2","key":"/n?ab%5Bb%5D=1&ab%5Bc%5D=2","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":239,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":240,"source":"/n?a[b]=1&a[c]=2","key":"/n","target":"/nested/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":241,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":242,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":243,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":244,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":245,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":246,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":247,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":248,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":249,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":250,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":251,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":252,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":253,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":254,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":255,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":256,"source":"/odd?=x","key":"/odd","target":"/even","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":257,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":258,"source":"/dot?a.b=1","key":"/dot?a.b=1","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":259,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":260,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":261,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":262,"source":"/dot?a.b=1","key":"/dot?a.b=1","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":263,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":264,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":265,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":266,"source":"/dot?a.b=1","key":"/dot?a.b=1","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":267,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":268,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":269,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":270,"source":"/dot?a.b=1","key":"/dot?a.b=1","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":271,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":272,"source":"/dot?a.b=1","key":"/dot","target":"/dotted/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":273,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":274,"source":"/esc\\?x=1","key":"/esc?x=1","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":275,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":276,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":277,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":278,"source":"/esc\\?x=1","key":"/esc?x=1","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":279,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":280,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":281,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":282,"source":"/esc\\?x=1","key":"/esc?x=1","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":283,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":284,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":285,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":286,"source":"/esc\\?x=1","key":"/esc?x=1","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":287,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":288,"source":"/esc\\?x=1","key":"/esc","target":"/escaped/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":289,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":290,"source":"/item?id=4","key":"/item?id=4","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":291,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":292,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":293,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":294,"source":"/item?id=4","key":"/item?id=4","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":295,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":296,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":297,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":298,"source":"/item?id=4","key":"/item?id=4","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":299,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":300,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":301,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":302,"source":"/item?id=4","key":"/item?id=4","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":303,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":304,"source":"/item?id=4","key":"/item","target":"https://example.org/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":305,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":306,"source":"/enc?q=a%20b","key":"/enc?q=a+b","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":307,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":308,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":309,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":310,"source":"/enc?q=a%20b","key":"/enc?q=a+b","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":311,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":312,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":313,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":314,"source":"/enc?q=a%20b","key":"/enc?q=a+b","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":315,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":316,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":317,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":318,"source":"/enc?q=a%20b","key":"/enc?q=a+b","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":319,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":320,"source":"/enc?q=a%20b","key":"/enc","target":"/encoded/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":321,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":322,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":323,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":324,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":325,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":326,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":327,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":328,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":329,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":330,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":331,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":332,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":333,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":334,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":335,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":336,"source":"/old-page","key":"/old-page","target":"/new-page?lang=en","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":337,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":338,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":339,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":340,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":341,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":342,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":343,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":344,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":345,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":346,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":347,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":348,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":349,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":350,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":351,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":352,"source":"/deep/path/to/page/","key":"/deep/path/to/page","target":"/flat/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":353,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":354,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":355,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":356,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":357,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":358,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":359,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":360,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":361,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":362,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":363,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":364,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":365,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":366,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":367,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":368,"source":"/blank","key":"/blank","target":"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":369,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":370,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep?a123456789101112[][][][][][][][][][][][]=x","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":371,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":372,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":373,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":374,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep?a123456789101112[][][][][][][][][][][][]=x","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":375,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":376,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":377,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":378,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep?a123456789101112[][][][][][][][][][][][]=x","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":379,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":380,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":381,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":382,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep?a123456789101112[][][][][][][][][][][][]=x","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":383,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":384,"source":"/deep?a[1][2][3][4][5][6][7][8][9][10][11][12]=x","key":"/deep","target":"/deep-target/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":385,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":386,"source":"/list?a[x]=1&a[]=2","key":"/list?ax%5Bx%5D=1&ax[]=2","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":387,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":388,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":389,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":390,"source":"/list?a[x]=1&a[]=2","key":"/list?ax%5Bx%5D=1&ax[]=2","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":391,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":392,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":393,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":394,"source":"/list?a[x]=1&a[]=2","key":"/list?ax%5Bx%5D=1&ax[]=2","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":395,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":396,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":397,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":398,"source":"/list?a[x]=1&a[]=2","key":"/list?ax%5Bx%5D=1&ax[]=2","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":399,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":400,"source":"/list?a[x]=1&a[]=2","key":"/list","target":"/list/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":401,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":402,"source":"/bad?[a]=1&b=2","key":"/bad?b=2","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":403,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":404,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":405,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":406,"source":"/bad?[a]=1&b=2","key":"/bad?b=2","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":407,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":408,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":409,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":410,"source":"/bad?[a]=1&b=2","key":"/bad?b=2","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":411,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":412,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":413,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":414,"source":"/bad?[a]=1&b=2","key":"/bad?b=2","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":415,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":416,"source":"/bad?[a]=1&b=2","key":"/bad","target":"/bad/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":417,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":418,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":419,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":420,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":421,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":422,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":423,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":424,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":425,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":426,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":427,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":428,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":429,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":430,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":431,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":432,"source":"/raw%FF%41","key":"/raw%ffa","target":"/raw/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":433,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":434,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":435,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":436,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":437,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":438,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":439,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":440,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":441,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":442,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":443,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":444,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":445,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":446,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":447,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":448,"source":"/caf%E9","key":"/caf%e9","target":"/cafe-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":449,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":450,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":451,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":452,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":453,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":454,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":455,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":456,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":457,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":458,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":459,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":460,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":461,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":462,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":463,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":464,"source":"/CAF%C9/menu","key":"/caf%c9/menu","target":"/menu-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":465,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":466,"source":"/q?name=caf%E9","key":"/q?name=caf%E9","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":467,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":468,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":469,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":470,"source":"/q?name=caf%E9","key":"/q?name=caf%E9","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":471,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":472,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":473,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":474,"source":"/q?name=caf%E9","key":"/q?name=caf%E9","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":475,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":476,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":477,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":478,"source":"/q?name=caf%E9","key":"/q?name=caf%E9","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":479,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":480,"source":"/q?name=caf%E9","key":"/q","target":"/q-latin1/","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":481,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":482,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":483,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":484,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":485,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":486,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":487,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":488,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":489,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":490,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":491,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":492,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":493,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":494,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":495,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":496,"source":"/zero","key":"/zero","target":"0","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":497,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":498,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":499,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":500,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":501,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":502,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":503,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":504,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":false,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":505,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":506,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":507,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":508,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":509,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":510,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":511,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":512,"source":"/cleaned","key":"/cleaned","target":"\"<>\"","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"pass"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":513,"source":"^/blog/(\\d{4})/","key":"regex","target":"/archive/$1/","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":514,"source":"^/blog/(\\d{4})/","key":"regex","target":"/archive/$1/","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":515,"source":"^/blog/(\\d{4})/","key":"regex","target":"/archive/$1/","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":516,"source":"^/blog/(\\d{4})/","key":"regex","target":"/archive/$1/","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":517,"source":"^/a/(\\w+)/(\\w+)?$","key":"regex","target":"/b/\\1-${2}-$3","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":518,"source":"^/a/(\\w+)/(\\w+)?$","key":"regex","target":"/b/\\1-${2}-$3","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":519,"source":"^/a/(\\w+)/(\\w+)?$","key":"regex","target":"/b/\\1-${2}-$3","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":520,"source":"^/a/(\\w+)/(\\w+)?$","key":"regex","target":"/b/\\1-${2}-$3","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":521,"source":"^/News/(.*)","key":"regex","target":"/press/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":522,"source":"^/News/(.*)","key":"regex","target":"/press/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":523,"source":"^/News/(.*)","key":"regex","target":"/press/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":524,"source":"^/News/(.*)","key":"regex","target":"/press/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":525,"source":"^/go(.*)$","key":"regex","target":"/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":526,"source":"^/go(.*)$","key":"regex","target":"/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":527,"source":"^/go(.*)$","key":"regex","target":"/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":528,"source":"^/go(.*)$","key":"regex","target":"/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":529,"source":"^/ext/(.*)$","key":"regex","target":"https://example.org/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":530,"source":"^/ext/(.*)$","key":"regex","target":"https://example.org/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":531,"source":"^/ext/(.*)$","key":"regex","target":"https://example.org/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":532,"source":"^/ext/(.*)$","key":"regex","target":"https://example.org/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":533,"source":"(.*)\\.html$","key":"regex","target":"$1/","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":534,"source":"(.*)\\.html$","key":"regex","target":"$1/","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":535,"source":"(.*)\\.html$","key":"regex","target":"$1/","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":536,"source":"(.*)\\.html$","key":"regex","target":"$1/","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":537,"source":"^/q/(.*)\\?id=(\\d+)","key":"regex","target":"/r/$2/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":538,"source":"^/q/(.*)\\?id=(\\d+)","key":"regex","target":"/r/$2/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":539,"source":"^/q/(.*)\\?id=(\\d+)","key":"regex","target":"/r/$2/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":540,"source":"^/q/(.*)\\?id=(\\d+)","key":"regex","target":"/r/$2/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":541,"source":"^/café/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":542,"source":"^/café/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":543,"source":"^/café/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":544,"source":"^/café/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":545,"source":"/x(?<!","key":"regex","target":"/never","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":546,"source":"/x(?<!","key":"regex","target":"/never","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":547,"source":"/x(?<!","key":"regex","target":"/never","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":548,"source":"/x(?<!","key":"regex","target":"/never","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":549,"source":"^/swap/(\\w+)/(\\w+)$","key":"regex","target":"/swap/$2/$1?from=rule","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":550,"source":"^/swap/(\\w+)/(\\w+)$","key":"regex","target":"/swap/$2/$1?from=rule","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":551,"source":"^/swap/(\\w+)/(\\w+)$","key":"regex","target":"/swap/$2/$1?from=rule","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":552,"source":"^/swap/(\\w+)/(\\w+)$","key":"regex","target":"/swap/$2/$1?from=rule","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":553,"source":"^/x(.*)$","key":"regex","target":"$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":554,"source":"^/x(.*)$","key":"regex","target":"$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":555,"source":"^/x(.*)$","key":"regex","target":"$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":556,"source":"^/x(.*)$","key":"regex","target":"$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":557,"source":"^/raw(.*)$","key":"regex","target":"/r$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":558,"source":"^/raw(.*)$","key":"regex","target":"/r$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":559,"source":"^/raw(.*)$","key":"regex","target":"/r$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":560,"source":"^/raw(.*)$","key":"regex","target":"/r$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":561,"source":"^/caf%E9/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":562,"source":"^/caf%E9/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":563,"source":"^/caf%E9/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":564,"source":"^/caf%E9/(.*)","key":"regex","target":"/cafe/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":565,"source":"/a","key":"/a","target":"/first","status":302,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"},
+        {"id":566,"source":"/a/","key":"/a","target":"/second","status":307,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"},
+        {"id":567,"source":"^/a","key":"regex","target":"/regex","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":568,"source":"^/docs/(.*)$","key":"regex","target":"/manual/$1","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"},
+        {"id":569,"source":"/docs/start","key":"/docs/start","target":"/getting-started","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    },
+    {
+      "rules": [
+        {"id":570,"source":"/item","key":"/item","target":"/catalog","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"ignore"},
+        {"id":571,"source":"/item?id=4","key":"/item","target":"/products/4","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      ]
+    }
+  ]
+}

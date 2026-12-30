@@ -1,0 +1,33 @@
+name: Contract
+
+# tests/contract/ must equal contract/ in the packages repository (astro-headless-bridge) on main.
+# Runs daily as well, so a contract change merged there shows up here without waiting for a push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  copy:
+    name: copy equals the packages repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Compare tests/contract/ with the packages repository's contract/
+        run: node scripts/sync-contract.mjs --check
+        env:
+          # Read access to the packages repository while it is private; not needed once public.
+          CROSS_REPO_READ_TOKEN: ${{ secrets.CROSS_REPO_READ_TOKEN }}

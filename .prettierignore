@@ -4,6 +4,8 @@ node_modules/
 pnpm-lock.yaml
 composer.lock
 CHANGELOG.md
+# A copy of the packages repository's contract/, refreshed by pnpm contract:sync.
+tests/contract/
 
 # PHP is checked by phpcs, not Prettier.
 **/*.php
