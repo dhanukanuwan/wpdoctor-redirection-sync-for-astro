@@ -34,6 +34,8 @@ pnpm test:php       # PHPUnit, unit suite (no WordPress needed)
 pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
 pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
 pnpm smoke:plugin   # the plugin smoke test, in wp-env
+pnpm contract:check # tests/contract/ equals the packages repository's contract/
+pnpm contract:sync  # refreshes tests/contract/ from it
 pnpm check          # everything above that needs no Docker, in order
 pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smoke test
 ```
@@ -56,6 +58,18 @@ runs on the files that ship: it skips the paths in `.distignore`, and the one ch
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
 add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for
 example `WP_ENV_PHP_VERSION=8.6 pnpm wp-env start`.
+
+### Contract with the Astro packages
+
+`tests/contract/` is a copy of `contract/` in the packages repository: the test data both sides
+must agree on, such as the rules the plugin's endpoint must produce from a given set of
+Redirection rules. Its [README](tests/contract/README.md) describes each file. Don't edit the copy:
+change the packages repository, then run `pnpm contract:sync`.
+
+`pnpm contract:check` (part of `pnpm check`) and the Contract workflow (on every pull request, and
+daily) fail when the copy differs from the packages repository's `main`. While that repository is
+private, they read it with a token: `CROSS_REPO_READ_TOKEN` in CI, and locally that variable,
+`GITHUB_TOKEN` or the GitHub CLI's login. To check against a branch there, set `CONTRACT_REF`.
 
 ### Leak check
 
