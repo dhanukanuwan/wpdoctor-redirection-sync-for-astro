@@ -9,8 +9,8 @@ namespace WPDoctor\AstroHeadlessBridge;
 
 /**
  * Removes everything the plugin keeps in the database, on every site of a network: its options,
- * its transients and its scheduled events. Redirection's data, and anything another plugin keeps,
- * stays.
+ * its transients and its scheduled events, and the network's site transients. Redirection's data,
+ * and anything another plugin keeps, stays.
  *
  * The plugin's uninstall.php runs this without the rest of the plugin, which may never have
  * loaded (on a PHP or WordPress too old for it, or without its Composer autoloader). So, like Requirements, it uses
@@ -42,11 +42,19 @@ final class Uninstaller {
 	const CRON_HOOKS = array( 'wpdoctor_redirects_retry' );
 
 	/**
-	 * Removes the plugin's data from every site.
+	 * The site transients, one for a whole network: Updater::CACHE.
+	 */
+	const SITE_TRANSIENTS = array( 'wpdoctor_update_check' );
+
+	/**
+	 * Removes the plugin's data from the network and every site.
 	 *
 	 * @return void
 	 */
 	public static function run() {
+		foreach ( self::SITE_TRANSIENTS as $transient ) {
+			delete_site_transient( $transient );
+		}
 		if ( ! is_multisite() ) {
 			self::clean_site();
 			return;

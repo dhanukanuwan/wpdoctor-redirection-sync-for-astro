@@ -9,10 +9,11 @@ namespace WPDoctor\AstroHeadlessBridge;
 
 use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
 use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsModule;
+use WPDoctor\AstroHeadlessBridge\Updater\Updater;
 
 /**
  * Starts the plugin once its requirements are met: adds the activation and deactivation hooks,
- * the settings screen and the translations, and registers the modules that are on.
+ * the settings screen, the translations and the updater, and registers the modules that are on.
  */
 final class Plugin {
 
@@ -95,6 +96,7 @@ final class Plugin {
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'update_option_' . ModuleRegistry::OPTION, array( $this, 'modules_changed' ), 10, 2 );
 		( new SettingsPage( $this ) )->register();
+		( new Updater( $this->file ) )->register();
 
 		$this->modules()->register();
 	}

@@ -237,11 +237,40 @@ above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompil
 `message`. `export` warns on standard error when Redirection isn't active, so standard output
 stays JSON, and exits with status 1 when Redirection's table can't be read.
 
+## Updates
+
+The plugin updates itself from its GitHub releases, like a plugin from wordpress.org: the update
+shows in Dashboard → Updates and on the Plugins screen, installs in one click, and WordPress's
+"Enable auto-updates" switch works. Its `Update URI` header,
+`https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge`, names the repository, and keeps
+WordPress from offering a wordpress.org plugin with the same slug as an update.
+
+WordPress's own update check asks the plugin, which reads the repository's releases from GitHub's
+API. It offers the newest release that is:
+
+- published, and not a draft or a pre-release
+- tagged `v` and three numbers, such as `v1.2.3`
+- carrying the release zip, `wpdoctor-astro-headless-bridge.zip`, as an attachment. GitHub's
+  source zip is never used: its folder name holds the commit hash, so WordPress would install it
+  as a second plugin.
+
+`Requires at least`, `Requires PHP` and `Tested up to` come from that release's `readme.txt`, so
+WordPress won't install a release the site's PHP or WordPress is too old for.
+
+Each check is kept for 12 hours, and a failed one for an hour, in the `wpdoctor_update_check` site
+transient. Without a token, GitHub allows 60 requests an hour per IP address, which the sites on a
+shared host share. To raise the limit, define a token in `wp-config.php`; a fine-grained token
+with no permissions is enough for a public repository:
+
+```php
+define( 'WPDOCTOR_GITHUB_TOKEN', 'github_pat_…' );
+```
+
 ## Uninstall
 
 Deleting the plugin (Plugins → Delete, or `wp plugin uninstall`) removes everything it keeps, on
-every site of a network: the options below, the generated secret waiting to be shown, and the
-pending retries. Redirection's rules and settings stay. With a persistent object cache, a
+every site of a network: the options below, the generated secret waiting to be shown, the
+pending retries, and the last update check. Redirection's rules and settings stay. With a persistent object cache, a
 generated secret that was never shown stays in the cache until it expires, 10 minutes after it
 was made. Deactivating the plugin only cancels the retries; the settings stay for when it is
 activated again.
