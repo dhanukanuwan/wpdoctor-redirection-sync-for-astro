@@ -153,10 +153,14 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 
 	/**
 	 * Pressing the link forgets both cached checks and asks GitHub again at once, then goes back
-	 * to where it was pressed, saying a newer version is available.
+	 * to where it was pressed, saying a newer version is available. The release is a major version
+	 * past the plugin's own, whatever version the plugin is at.
 	 */
 	public function test_the_link_checks_again_at_once(): void {
-		$this->github_has_v010();
+		$newer = ( intval( explode( '.', WPDOCTOR_AHB_VERSION )[0] ) + 1 ) . '.0.0';
+
+		$this->answers[ self::RELEASES_URL ]               = self::response( 200, array( self::release( 'v' . $newer ) ) );
+		$this->answers[ self::readme_url( 'v' . $newer ) ] = self::response( 200, self::README );
 		( new Updater( WPDOCTOR_AHB_FILE ) )->check( self::REPOSITORY );
 		$this->assertCount( 2, $this->sent );
 
@@ -166,7 +170,7 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 		$this->assertSame( '/wp-admin/plugins.php?plugin_status=all&' . CheckForUpdates::RESULT_ARG . '=available', $next );
 		$updates = get_site_transient( 'update_plugins' );
 		$this->assertIsObject( $updates );
-		$this->assertSame( '0.1.0', $updates->response[ self::PLUGIN ]->new_version ?? null, 'WordPress knows of the update at once.' );
+		$this->assertSame( $newer, $updates->response[ self::PLUGIN ]->new_version ?? null, 'WordPress knows of the update at once.' );
 	}
 
 	/**
