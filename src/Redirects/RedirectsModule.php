@@ -56,7 +56,10 @@ final class RedirectsModule implements Module {
 		( new RedirectSettings() )->register();
 		( new RulesEndpoint() )->register();
 		( new ChangeWatcher() )->register();
-		( new Notifier( new StatusStore() ) )->register();
+		$status   = new StatusStore();
+		$notifier = new Notifier( $status );
+		$notifier->register();
+		( new StatusPanel( $notifier, $status ) )->register();
 	}
 
 	/**

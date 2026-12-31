@@ -7,7 +7,8 @@
 #      who signs in with an Application Password (200).
 #      With Redirection active it also makes a change and checks that the notify to a frontend
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
-#      runs.
+#      runs. The settings screen's status panel is loaded before and after, and its Sync now
+#      button pressed.
 #   2. Deactivates and uninstalls the plugin.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
@@ -31,7 +32,8 @@ PLUGIN_CHECK_VERSION=2.2.0
 # What the plugin adds. Add each new admin screen and REST route here when it lands.
 # Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/. REST_ROUTES are
 # public; ADMIN_REST_ROUTES are only for administrators (or signed requests).
-ADMIN_SCREENS='index.php plugins.php options-general.php?page=wpdoctor-astro-headless-bridge'
+SETTINGS_SCREEN=options-general.php?page=wpdoctor-astro-headless-bridge
+ADMIN_SCREENS="index.php plugins.php $SETTINGS_SCREEN"
 REST_ROUTES='/'
 ADMIN_REST_ROUTES='/wpdoctor/v1/redirects'
 APP_PASSWORD_NAME=wpdoctor-smoke-plugin
@@ -134,6 +136,14 @@ restore() {
 trap restore EXIT
 trap 'exit 130' INT TERM
 
+# Fails unless the settings screen holds a text, which it names as what it shows. A third argument
+# is added to the screen's query string.
+expect_on_settings() {
+	expect_200 "$WP_URL/wp-admin/$SETTINGS_SCREEN${3:-}" -b "$COOKIES" >/dev/null
+	grep -q -F "$1" "$TMP/body" || fail "the settings screen does not show $2"
+	printf '  settings screen: %s\n' "$2"
+}
+
 # Fails unless the URL answers with the status, without redirecting. Extra arguments go to curl.
 expect_status() {
 	expected=$1
@@ -204,6 +214,7 @@ save_options
 wp option update wpdoctor_frontends "[\"$SMOKE_FRONTEND\"]" --format=json >/dev/null
 wp option update wpdoctor_secret "$(cli php -r 'echo bin2hex(random_bytes(32));')" >/dev/null
 "$WP_ENV" run cli wp option delete wpdoctor_redirects_status >/dev/null 2>&1 || true
+expect_on_settings 'Not notified yet.' 'the frontend, with no status data'
 # One of Redirection's rule hooks, as its own code fires it: the change is announced at shutdown
 # of this WP-CLI run, and the notify fails to connect.
 wp eval 'do_action( "redirection_redirect_deleted", null );' >/dev/null
@@ -216,6 +227,21 @@ wp cron event run wpdoctor_redirects_retry >/dev/null
 attempt=$(wp eval "\$status = ( new WPDoctor\\AstroHeadlessBridge\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['attempt'];")
 [ "$attempt" = 1 ] || fail "the retry was recorded as attempt $attempt, expected 1"
 printf '  retry 1 ran and failed, as expected\n'
+expect_on_settings '<strong>Unreachable</strong>' 'the unreachable result'
+expect_on_settings 'Retry 2 of 10' 'the next retry'
+
+# Sync now, with the nonce of the panel's form: the first on the screen.
+nonce=$(grep -o 'name="_wpnonce" value="[0-9a-f]*"' "$TMP/body" | head -n 1 | sed 's/.*value="\([0-9a-f]*\)"/\1/')
+[ -n "$nonce" ] || fail 'the status panel has no nonce'
+answer=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -b "$COOKIES" \
+	--data-urlencode 'action=wpdoctor_redirects_sync_now' --data-urlencode "_wpnonce=$nonce" \
+	"$WP_URL/wp-admin/admin-post.php") || fail 'no answer from admin-post.php'
+case $answer in
+"302 $WP_URL/wp-admin/$SETTINGS_SCREEN&wpdoctor-sent=1&wpdoctor-synced=0") ;;
+*) fail "Sync now answered \"$answer\", expected a redirect to the settings screen with 1 sent and 0 synced" ;;
+esac
+printf '  Sync now: 1 frontend notified, 0 synced, as expected\n'
+expect_on_settings '1 of 1 frontend failed to sync.' 'how Sync now went' '&wpdoctor-sent=1&wpdoctor-synced=0'
 restore_options
 
 step 'Activate with Redirection inactive'

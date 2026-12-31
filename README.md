@@ -22,6 +22,12 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
 
 **Settings → WPDoctor Astro Headless Bridge**, for users who can manage options:
 
+- **Sync status** (Redirect sync), at the top: for each frontend, its last
+  [notify](#notify) and when it was, the result, the rules it holds, the rules the payload skips,
+  the rules it couldn't compile (each linked to the rule in Redirection), and the next retry.
+  **Sync now** notifies every frontend, and each row's **Sync** button its own frontend; the
+  screen then says how many synced. Each frontend has up to 15 seconds to answer, so it can take
+  a moment.
 - **Frontend URLs:** the Astro sites that use this WordPress, one per line, such as
   `https://www.example.com`. Each must use `https`, except on `localhost`, `*.localhost`,
   `127.0.0.1` and `[::1]`, and may have a path but no query string or fragment. URLs are stored
@@ -36,6 +42,9 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
   (64 hex characters) and shows it once, to the user who generated it, to copy to each frontend's
   `WPDOCTOR_SECRET` environment variable.
 - A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
+
+Modules print their status at the top of the screen, outside its settings form, on the
+`wpdoctor_settings_before_form` action.
 
 ### `WPDOCTOR_SECRET`
 
@@ -191,6 +200,10 @@ compile from its answer, and the number of rules the payload skips:
 | `timeout`            | No answer within 15 seconds                                           |
 | `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
 | `no-secret`          | This site has no usable secret, so nothing was sent                   |
+
+The status panel shows each result in words, with what to do about it. `clock-skew` is shown as
+clock skew, not as a refused signature: the secret is right, and only the clocks of the two sites
+are more than 5 minutes apart.
 
 A notify that fails is retried by WP-Cron, for each frontend on its own (the
 `wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute

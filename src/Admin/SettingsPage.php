@@ -45,6 +45,11 @@ final class SettingsPage {
 	public const DOCS_URL = 'https://wpdoctor.se/docs/redirect-sync/';
 
 	/**
+	 * The action modules print their status with, at the top of the screen, before the form.
+	 */
+	public const BEFORE_FORM = 'wpdoctor_settings_before_form';
+
+	/**
 	 * The ID of the frontend URLs field.
 	 */
 	private const FRONTENDS_FIELD_ID = 'wpdoctor-frontends';
@@ -262,6 +267,12 @@ final class SettingsPage {
 			esc_html__( '(opens in a new tab)', 'wpdoctor-astro-headless-bridge' )
 		);
 		echo '</p>';
+
+		/**
+		 * Prints a module's status at the top of the settings screen, outside the settings form, so
+		 * it may have forms of its own.
+		 */
+		do_action( 'wpdoctor_settings_before_form' );
 
 		echo '<form action="' . esc_url( admin_url( 'options.php' ) ) . '" method="post">';
 		settings_fields( self::GROUP );

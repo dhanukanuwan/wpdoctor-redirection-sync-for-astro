@@ -1,0 +1,358 @@
+<?php
+/**
+ * The sync status panel and its Sync now button.
+ *
+ * @package WPDoctor\AstroHeadlessBridge
+ */
+
+namespace WPDoctor\AstroHeadlessBridge\Redirects;
+
+use Closure;
+use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
+use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
+
+/**
+ * At the top of the settings screen, while the module is on: each frontend's last notify result,
+ * when it was, the rules it holds and the payload skips, the rules it can't compile (linked to
+ * them in Redirection), and the next retry. A 401 that names `expired` or `future` is shown as
+ * clock skew, not as a bad signature: the secret is right.
+ *
+ * Sync now notifies every frontend, or the one whose row it is in, through admin-post.php with a
+ * nonce, for users who can manage options. The screen then says how many synced. Each frontend
+ * has up to Notifier::TIMEOUT seconds, so the button can take a while.
+ *
+ * @phpstan-import-type Status from StatusStore
+ */
+final class StatusPanel {
+
+	/**
+	 * The admin-post.php action and nonce action of Sync now.
+	 */
+	public const SYNC_NOW_ACTION = 'wpdoctor_redirects_sync_now';
+
+	/**
+	 * The field that names one frontend to sync.
+	 */
+	public const FRONTEND_FIELD = 'frontend';
+
+	/**
+	 * The query arguments that bring the counts of a sync back to the screen.
+	 */
+	public const SENT_ARG   = 'wpdoctor-sent';
+	public const SYNCED_ARG = 'wpdoctor-synced';
+
+	/**
+	 * Gives the frontend URLs.
+	 *
+	 * @var Closure(): list<string>
+	 */
+	private readonly Closure $frontends;
+
+	/**
+	 * Gives the time, in Unix seconds.
+	 *
+	 * @var Closure(): int
+	 */
+	private readonly Closure $clock;
+
+	/**
+	 * Sets up the panel.
+	 *
+	 * @param Notifier     $notifier  Sends the notify.
+	 * @param StatusStore  $status    Each frontend's last result.
+	 * @param RetryQueue   $retries   The pending retries.
+	 * @param Closure|null $frontends Gives the frontend URLs. Default: the stored ones.
+	 * @param Closure|null $clock     Gives the time, in Unix seconds. Default: time().
+	 * @phpstan-param (Closure(): list<string>)|null $frontends
+	 * @phpstan-param (Closure(): int)|null $clock
+	 */
+	public function __construct(
+		private readonly Notifier $notifier,
+		private readonly StatusStore $status,
+		private readonly RetryQueue $retries = new RetryQueue(),
+		?Closure $frontends = null,
+		?Closure $clock = null,
+	) {
+		$this->frontends = $frontends ?? FrontendUrls::stored( ... );
+		$this->clock     = $clock ?? time( ... );
+	}
+
+	/**
+	 * Adds the hooks.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( SettingsPage::BEFORE_FORM, array( $this, 'render' ) );
+		add_action( 'admin_post_' . self::SYNC_NOW_ACTION, array( $this, 'handle_sync_now' ) );
+	}
+
+	/**
+	 * Prints the panel.
+	 *
+	 * @return void
+	 */
+	public function render(): void {
+		$frontends = ( $this->frontends )();
+		$status    = $this->status->all();
+
+		echo '<h2>' . esc_html__( 'Sync status', 'wpdoctor-astro-headless-bridge' ) . '</h2>';
+		$this->render_sync_notice();
+
+		if ( array() === $frontends ) {
+			echo '<p>' . esc_html__( 'No frontend URLs are set, so no frontend is told about changes. Add them below.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+			return;
+		}
+
+		echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
+		echo '<input type="hidden" name="action" value="' . esc_attr( self::SYNC_NOW_ACTION ) . '">';
+		wp_nonce_field( self::SYNC_NOW_ACTION );
+		echo '<table class="widefat striped wpdoctor-sync-status"><thead><tr>';
+		foreach (
+			array(
+				__( 'Frontend', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Last notify', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Result', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Rules', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Skipped', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Can\'t compile', 'wpdoctor-astro-headless-bridge' ),
+			) as $heading
+		) {
+			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
+		}
+		echo '<td></td></tr></thead><tbody>';
+		foreach ( $frontends as $frontend ) {
+			$this->render_row( $frontend, $status[ $frontend ] ?? null );
+		}
+		echo '</tbody></table>';
+		echo '<p class="description">' . esc_html__( 'The rules a frontend can\'t compile use regular expression features JavaScript lacks, such as possessive quantifiers, so they never match there. Each links to the rule in Redirection.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+		submit_button( __( 'Sync now', 'wpdoctor-astro-headless-bridge' ), 'secondary', 'submit', true );
+		echo '</form>';
+	}
+
+	/**
+	 * Prints one frontend's row.
+	 *
+	 * @param string     $frontend The frontend's URL.
+	 * @param array|null $status   Its last result, or null when it has none.
+	 * @phpstan-param Status|null $status
+	 * @return void
+	 */
+	private function render_row( string $frontend, ?array $status ): void {
+		echo '<tr><td><code>' . esc_html( $frontend ) . '</code></td>';
+
+		if ( null === $status ) {
+			echo '<td colspan="5">' . esc_html__( 'Not notified yet. It is notified after the next change, or now with Sync now.', 'wpdoctor-astro-headless-bridge' ) . '</td>';
+		} else {
+			$result = $status['result'];
+			echo '<td>' . esc_html( $this->when( $status['time'] ) );
+			if ( $status['attempt'] > 0 ) {
+				/* translators: %d: the retry's number. */
+				echo '<br><span class="description">' . esc_html( sprintf( __( 'Retry %d', 'wpdoctor-astro-headless-bridge' ), $status['attempt'] ) ) . '</span>';
+			}
+			echo '</td>';
+
+			printf(
+				'<td><span class="dashicons %s" aria-hidden="true"></span> <strong>%s</strong>',
+				esc_attr( $result->succeeded() ? 'dashicons-yes-alt' : 'dashicons-warning' ),
+				esc_html( self::label( $result ) )
+			);
+			$help = self::help( $result );
+			if ( '' !== $help ) {
+				echo '<br>' . esc_html( $help );
+			}
+			if ( null !== $result->error && '' !== $result->error ) {
+				/* translators: %s: the error, as the frontend or the HTTP client gave it. */
+				echo '<br><span class="description">' . esc_html( sprintf( __( 'Said: %s', 'wpdoctor-astro-headless-bridge' ), $result->error ) ) . '</span>';
+			}
+			$next = $this->retries->next( $frontend );
+			if ( null !== $next ) {
+				/* translators: 1: the retry's number, 2: the most retries, 3: when, such as "in 3 minutes". */
+				echo '<br>' . esc_html( sprintf( __( 'Retry %1$d of %2$d %3$s.', 'wpdoctor-astro-headless-bridge' ), $status['attempt'] + 1, RetryQueue::MAX_ATTEMPTS, $this->when( $next ) ) );
+			}
+			echo '</td>';
+
+			echo '<td>' . esc_html( null === $result->count ? '—' : number_format_i18n( $result->count ) ) . '</td>';
+			echo '<td>' . esc_html( null === $status['skipped'] ? '—' : number_format_i18n( $status['skipped'] ) ) . '</td>';
+			echo '<td>' . wp_kses( self::rule_links( $result ), array( 'a' => array( 'href' => true ) ) ) . '</td>';
+		}
+
+		printf(
+			'<td><button type="submit" class="button button-small" name="%1$s" value="%2$s">%3$s<span class="screen-reader-text"> %4$s</span></button></td></tr>',
+			esc_attr( self::FRONTEND_FIELD ),
+			esc_attr( $frontend ),
+			esc_html__( 'Sync', 'wpdoctor-astro-headless-bridge' ),
+			esc_html( $frontend )
+		);
+	}
+
+	/**
+	 * Prints how the last Sync now went, from the query arguments it went back with.
+	 *
+	 * @return void
+	 */
+	private function render_sync_notice(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Two counts to show, from the redirect after Sync now, which checked its nonce. Nothing changes.
+		if ( ! isset( $_GET[ self::SENT_ARG ], $_GET[ self::SYNCED_ARG ] ) ) {
+			return;
+		}
+		$sent   = absint( $_GET[ self::SENT_ARG ] );
+		$synced = min( $sent, absint( $_GET[ self::SYNCED_ARG ] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( $synced === $sent ) {
+			/* translators: %d: how many frontends synced. */
+			$message = sprintf( _n( '%d frontend synced.', '%d frontends synced.', $sent, 'wpdoctor-astro-headless-bridge' ), $sent );
+		} else {
+			/* translators: 1: how many frontends failed, 2: how many were notified. */
+			$message = sprintf( _n( '%1$d of %2$d frontend failed to sync. Its result is below.', '%1$d of %2$d frontends failed to sync. Their results are below.', $sent - $synced, 'wpdoctor-astro-headless-bridge' ), $sent - $synced, $sent );
+		}
+		printf(
+			'<div class="notice %s inline"><p>%s</p></div>',
+			esc_attr( $synced === $sent ? 'notice-success' : 'notice-warning' ),
+			esc_html( $message )
+		);
+	}
+
+	/**
+	 * A time, as the site shows dates, and how long ago or ahead it is.
+	 *
+	 * @param int $time The time, in Unix seconds.
+	 * @return string
+	 */
+	private function when( int $time ): string {
+		$now  = ( $this->clock )();
+		$date = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $time );
+		/* translators: 1: a date and time, 2: how long ago, such as "5 mins". */
+		$format = $time > $now ? __( 'in %2$s (%1$s)', 'wpdoctor-astro-headless-bridge' ) : __( '%1$s (%2$s ago)', 'wpdoctor-astro-headless-bridge' );
+		return sprintf( $format, false === $date ? '' : $date, human_time_diff( $time, $now ) );
+	}
+
+	/**
+	 * A result's name, for people.
+	 *
+	 * @param NotifyResult $result The result.
+	 * @return string
+	 */
+	public static function label( NotifyResult $result ): string {
+		return match ( $result->result ) {
+			NotifyResult::OK                 => true === $result->changed
+				? __( 'Synced: new rules', 'wpdoctor-astro-headless-bridge' )
+				: __( 'Synced: already up to date', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::CLOCK_SKEW         => __( 'Clock skew', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::UNAUTHORIZED       => __( 'Signature refused', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::FRONTEND_NO_SECRET => __( 'The frontend has no secret', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::WORDPRESS_FAILED   => __( 'The frontend couldn\'t pull the rules', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::STORAGE_FAILED     => __( 'The frontend couldn\'t store the rules', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::INVALID_RESPONSE   => __( 'Unexpected answer', 'wpdoctor-astro-headless-bridge' ),
+			/* translators: %d: an HTTP status code. */
+			NotifyResult::HTTP_ERROR         => sprintf( __( 'HTTP error %d', 'wpdoctor-astro-headless-bridge' ), $result->status ?? 0 ),
+			NotifyResult::TIMEOUT            => __( 'Timed out', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::UNREACHABLE        => __( 'Unreachable', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::NO_SECRET          => __( 'Not sent: no secret', 'wpdoctor-astro-headless-bridge' ),
+			default                          => $result->result,
+		};
+	}
+
+	/**
+	 * What a result means and what to do about it, or nothing when its name says enough.
+	 *
+	 * @param NotifyResult $result The result.
+	 * @return string
+	 */
+	public static function help( NotifyResult $result ): string {
+		return match ( $result->result ) {
+			NotifyResult::CLOCK_SKEW         => __( 'The secret is right, but this site\'s clock and the frontend\'s are more than 5 minutes apart. Check that both keep the time with NTP.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::UNAUTHORIZED       => __( 'The frontend has another secret than this site. Set the same WPDOCTOR_SECRET on both.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::FRONTEND_NO_SECRET => __( 'Set WPDOCTOR_SECRET on the frontend, the same as this site\'s.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::WORDPRESS_FAILED   => __( 'The frontend got the notify, but its request for the rules failed. Check that it can reach this site.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::STORAGE_FAILED     => __( 'The frontend pulled the rules, but its storage refused them.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::INVALID_RESPONSE,
+			NotifyResult::HTTP_ERROR         => __( 'Something other than the redirect sync integration answered. Check the frontend URL and the sync path.', 'wpdoctor-astro-headless-bridge' ),
+			NotifyResult::NO_SECRET          => __( 'This site has no usable secret to sign with. Set one below, then sync.', 'wpdoctor-astro-headless-bridge' ),
+			default                          => '',
+		};
+	}
+
+	/**
+	 * The rules a frontend can't compile, each linked to the rule in Redirection while it is
+	 * loaded, as HTML.
+	 *
+	 * @param NotifyResult $result The result.
+	 * @return string
+	 */
+	public static function rule_links( NotifyResult $result ): string {
+		if ( array() === $result->uncompilable ) {
+			return esc_html( NotifyResult::OK === $result->result ? __( 'None', 'wpdoctor-astro-headless-bridge' ) : '—' );
+		}
+		$links = array();
+		foreach ( $result->uncompilable as $id ) {
+			$links[] = defined( 'REDIRECTION_FILE' )
+				? sprintf( '<a href="%s">%d</a>', esc_url( self::rule_url( $id ) ), $id )
+				: (string) $id;
+		}
+		return implode( ', ', $links );
+	}
+
+	/**
+	 * Where Redirection shows one rule: its own "View Redirect" link.
+	 *
+	 * @param int $id The rule's ID.
+	 * @return string
+	 */
+	public static function rule_url( int $id ): string {
+		$page = defined( 'REDIRECTION_FILE' ) ? basename( REDIRECTION_FILE ) : 'redirection.php';
+		return admin_url( 'tools.php?page=' . rawurlencode( $page ) . '&filterby%5Bid%5D=' . $id );
+	}
+
+	/**
+	 * Sync now's handler on admin-post.php: notifies, then goes back to the screen.
+	 *
+	 * @return void
+	 */
+	public function handle_sync_now(): void {
+		wp_safe_redirect( $this->sync_now() );
+		exit;
+	}
+
+	/**
+	 * Checks the request's nonce and the user's capability, then notifies every frontend, or the
+	 * one the request names. Stops with wp_die() when a check fails or the frontend named isn't
+	 * in the settings.
+	 *
+	 * @return string Where to go next: the screen, with the counts.
+	 */
+	public function sync_now(): string {
+		check_admin_referer( self::SYNC_NOW_ACTION );
+		if ( ! current_user_can( SettingsPage::CAPABILITY ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-astro-headless-bridge' ), '', array( 'response' => 403 ) );
+		}
+
+		$named = isset( $_POST[ self::FRONTEND_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FRONTEND_FIELD ] ) ) : '';
+		if ( '' === $named ) {
+			$results = $this->notifier->notify_all();
+		} else {
+			$frontend = FrontendUrls::normalize( $named );
+			if ( null === $frontend || ! in_array( $frontend, ( $this->frontends )(), true ) ) {
+				wp_die(
+					esc_html__( 'That frontend is not in the settings, so it was not notified.', 'wpdoctor-astro-headless-bridge' ),
+					'',
+					array(
+						'response'  => 400,
+						'back_link' => true,
+					)
+				);
+			}
+			$results = array( $frontend => $this->notifier->notify( $frontend ) );
+		}
+
+		$synced = count( array_filter( $results, static fn ( NotifyResult $result ): bool => $result->succeeded() ) );
+		return add_query_arg(
+			array(
+				self::SENT_ARG   => count( $results ),
+				self::SYNCED_ARG => $synced,
+			),
+			SettingsPage::url()
+		);
+	}
+}
