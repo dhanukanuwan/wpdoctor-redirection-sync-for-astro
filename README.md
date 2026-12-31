@@ -61,6 +61,17 @@ The plugin is built from modules that can each be switched on and off. Redirect 
 module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
 plugin shows an admin notice to administrators and loads nothing else.
 
+### Redirect sync
+
+The module reads the [Redirection](https://redirection.me/) plugin's rules straight from its
+table, `{prefix}redirection_items`, and its default flags from the `redirection_options` option.
+It doesn't call Redirection's classes, so it reads the same data whichever of Redirection's two
+code trees is loaded (`REDIRECTION_REFACTOR`). Like Redirection's own front end, it takes every
+enabled rule, whatever its group, ordered by position and then by ID.
+
+While Redirection isn't active, or its table is missing, the frontends get no rules, and
+administrators see a notice on the Dashboard, the Plugins screen and the settings screen.
+
 ## Options
 
 What the plugin stores, for each site:
