@@ -55,6 +55,7 @@ final class RedirectsModule implements Module {
 	 */
 	public function register(): void {
 		( new SourceNotice( RuleSource::from_wordpress( ... ) ) )->register();
+		( new RulesEndpoint() )->register();
 	}
 
 	/**

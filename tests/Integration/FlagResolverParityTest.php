@@ -9,8 +9,6 @@ namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
 
 use Red_Item;
 use Red_Options;
-use Red_Source_Flags;
-use Red_Url_Match;
 use RuntimeException;
 use WP_UnitTestCase;
 use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
@@ -22,7 +20,6 @@ use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
  * site options and stored match data that the corpus doesn't hold, odd values included.
  *
  * @phpstan-import-type RuleRow from \WPDoctor\AstroHeadlessBridge\Redirects\RuleRows
- * @phpstan-type CorpusRule array{id: int, source: string, target: string, code: int, flags: array<string, mixed>}
  */
 final class FlagResolverParityTest extends WP_UnitTestCase {
 
@@ -124,53 +121,7 @@ final class FlagResolverParityTest extends WP_UnitTestCase {
 		Red_Options::reset();
 	}
 
-	/**
-	 * A file from tests/contract/, decoded.
-	 *
-	 * @param string $name The file's name.
-	 * @return array<mixed>
-	 * @throws RuntimeException When the file isn't valid JSON.
-	 */
-	private static function contract( string $name ): array {
-		$data = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/contract/' . $name ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local test file.
-		if ( ! is_array( $data ) ) {
-			throw new RuntimeException( esc_html( "tests/contract/{$name} is not valid JSON." ) );
-		}
-		return $data;
-	}
 
-	/**
-	 * A corpus rule as Redirection stores it, the way the packages repository's parity harness
-	 * builds its rows: the flags in match_data, the lookup key from Redirection's own classes.
-	 *
-	 * @param array $rule     The corpus rule.
-	 * @param int   $position Its position in the set.
-	 * @phpstan-param CorpusRule $rule
-	 * @return array
-	 * @phpstan-return RuleRow
-	 */
-	private static function corpus_row( array $rule, int $position ): array {
-		$regex = true === ( $rule['flags']['flag_regex'] ?? null );
-		if ( $regex ) {
-			$key = 'regex';
-		} else {
-			$url = new Red_Url_Match( $rule['source'] );
-			$key = ( new Red_Source_Flags( $rule['flags'] ) )->is_query_exact_order() ? $url->get_url_with_params() : $url->get_url();
-		}
-
-		return array(
-			'id'          => $rule['id'],
-			'url'         => $rule['source'],
-			'match_url'   => $key,
-			'match_data'  => (string) wp_json_encode( array( 'source' => $rule['flags'] ) ),
-			'regex'       => $regex,
-			'position'    => $position,
-			'action_type' => 'url',
-			'action_code' => $rule['code'],
-			'action_data' => $rule['target'],
-			'match_type'  => 'url',
-		);
-	}
 
 	/**
 	 * Redirection's own reading of a row.
@@ -215,15 +166,15 @@ final class FlagResolverParityTest extends WP_UnitTestCase {
 	public function test_corpus_rules_resolve_as_redirection_and_rules_json_say(): void {
 		self::store_options( false );
 		$resolver = new FlagResolver( false );
-		$corpus   = self::contract( 'corpus.json' );
-		$expected = self::contract( 'rules.json' );
+		$corpus   = ContractData::read( 'corpus.json' );
+		$expected = ContractData::read( 'rules.json' );
 
 		$differences = array();
 		$skipped     = array();
 		$count       = 0;
 		foreach ( $corpus['sets'] as $s => $set ) {
 			foreach ( $set['rules'] as $r => $rule ) {
-				$row  = self::corpus_row( $rule, $r );
+				$row  = ContractData::corpus_row( $rule, $r );
 				$item = self::red_item( $row );
 
 				// Redirection's reading, in the contract's form. The target is the stored one:

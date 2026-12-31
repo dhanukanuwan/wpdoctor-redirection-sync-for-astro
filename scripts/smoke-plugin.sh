@@ -2,13 +2,16 @@
 # Smoke test for the WordPress plugin, in a running wp-env (`pnpm wp-env start`).
 #
 #   1. Activates the plugin with Redirection active, then again with Redirection inactive, and
-#      each time loads the front page, the admin screens and the REST routes listed below.
+#      each time loads the front page, the admin screens and the REST routes listed below. The
+#      plugin's own routes must refuse an anonymous request (401) and answer an administrator
+#      who signs in with an Application Password (200).
 #   2. Deactivates and uninstalls the plugin.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
-# Afterwards both plugins are put back the way they were. wp-env maps this repository in as the
-# plugin's folder, so the uninstall always keeps its files (--skip-delete).
+# Afterwards both plugins are put back the way they were, and the Application Password is
+# deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
+# files (--skip-delete).
 #
 # Usage: sh scripts/smoke-plugin.sh
 # Environment: WP_ENV (default node_modules/.bin/wp-env), WP_URL (default http://localhost:8888).
@@ -23,9 +26,12 @@ WP_URL=${WP_URL:-http://localhost:8888}
 PLUGIN_CHECK_VERSION=2.2.0
 
 # What the plugin adds. Add each new admin screen and REST route here when it lands.
-# Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/.
+# Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/. REST_ROUTES are
+# public; ADMIN_REST_ROUTES are only for administrators (or signed requests).
 ADMIN_SCREENS='index.php plugins.php options-general.php?page=wpdoctor-astro-headless-bridge'
 REST_ROUTES='/'
+ADMIN_REST_ROUTES='/wpdoctor/v1/redirects'
+APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 
 # Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
 # Each with its reason:
@@ -36,6 +42,7 @@ PLUGIN_CHECK_EXCLUDED_CHECKS=plugin_updater
 TMP=$(mktemp -d)
 COOKIES=$TMP/cookies.txt
 STATE_SAVED=
+APP_PASSWORD=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -71,9 +78,19 @@ set_active() {
 	fi
 }
 
-# Puts Redirection, this plugin and Plugin Check back the way they were.
+# Deletes the admin user's Application Passwords that this script creates, from this run or one
+# that stopped before it could.
+delete_app_passwords() {
+	for uuid in $("$WP_ENV" run cli wp user application-password list admin --name="$APP_PASSWORD_NAME" --field=uuid 2>/dev/null); do
+		"$WP_ENV" run cli wp user application-password delete admin "$uuid" >/dev/null 2>&1 || true
+	done
+}
+
+# Puts Redirection, this plugin and Plugin Check back the way they were, and deletes the
+# Application Password.
 restore() {
 	status=$?
+	[ -n "$APP_PASSWORD" ] && delete_app_passwords
 	if [ -n "$STATE_SAVED" ]; then
 		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
 		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
@@ -85,17 +102,22 @@ restore() {
 trap restore EXIT
 trap 'exit 130' INT TERM
 
-# Fails unless the URL answers 200 without redirecting. Extra arguments go to curl.
-expect_200() {
-	url=$1
-	shift
+# Fails unless the URL answers with the status, without redirecting. Extra arguments go to curl.
+expect_status() {
+	expected=$1
+	url=$2
+	shift 2
 	code=$(curl -sS -o "$TMP/body" -w '%{http_code}' "$@" "$url") || fail "no answer from $url"
-	[ "$code" = 200 ] || fail "$url answered HTTP $code, expected 200"
+	[ "$code" = "$expected" ] || fail "$url answered HTTP $code, expected $expected"
 	# WP_DEBUG_DISPLAY prints PHP errors into the page as well as the log.
 	if grep -q -E '<b>(Fatal error|Warning|Notice|Deprecated)</b>:' "$TMP/body"; then
 		fail "$url printed a PHP error"
 	fi
-	printf '  200  %s\n' "$url"
+	printf '  %s  %s\n' "$expected" "$url"
+}
+
+expect_200() {
+	expect_status 200 "$@"
 }
 
 log_in() {
@@ -116,6 +138,10 @@ load_pages() {
 	for route in $REST_ROUTES; do
 		expect_200 "$WP_URL/wp-json$route"
 	done
+	for route in $ADMIN_REST_ROUTES; do
+		expect_status 401 "$WP_URL/wp-json$route"
+		expect_200 "$WP_URL/wp-json$route" -u "admin:$APP_PASSWORD"
+	done
 }
 
 step 'wp-env'
@@ -126,6 +152,11 @@ is_active redirection && WAS_REDIRECTION_ACTIVE=yes
 is_active "$SLUG" && WAS_PLUGIN_ACTIVE=yes
 STATE_SAVED=1
 printf '  WordPress %s, %s\n' "$(wp core version)" "$(cli php -r 'echo "PHP ", PHP_VERSION;')"
+
+# An Application Password for the admin user, for the routes only administrators may read.
+delete_app_passwords
+APP_PASSWORD=$(wp user application-password create admin "$APP_PASSWORD_NAME" --porcelain)
+[ -n "$APP_PASSWORD" ] || fail 'could not create an Application Password for admin'
 
 # The log starts empty, so anything in it at the end came from this run.
 cli rm -f wp-content/debug.log
