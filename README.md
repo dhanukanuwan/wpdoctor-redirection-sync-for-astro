@@ -153,15 +153,53 @@ add_action( 'wpdoctor_redirects_changed', function ( array $changes ) {
 } );
 ```
 
+### Notify
+
+After a change, each frontend gets a signed request telling it to pull the rules:
+
+```http
+POST https://www.example.com/_wpdoctor/redirect-sync
+Content-Type: application/json
+X-WPDoctor-Timestamp: 1798761600
+X-WPDoctor-Signature: sha256=…
+
+{"event":"redirects.changed"}
+```
+
+A frontend below a path gets it there: `https://example.com/shop` is sent
+`/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
+another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
+frontend is kept in `wpdoctor_redirects_status`, with the rule count and the rules it couldn't
+compile from its answer, and the number of rules the payload skips:
+
+| Result               | What happened                                                         |
+| -------------------- | --------------------------------------------------------------------- |
+| `ok`                 | The frontend pulled and stored the rules                              |
+| `clock-skew`         | The frontend found the signature right, but more than 300 seconds off |
+| `unauthorized`       | The frontend refused the signature: another secret                    |
+| `frontend-no-secret` | The frontend has no secret                                            |
+| `wordpress-failed`   | The frontend couldn't pull the rules from WordPress                   |
+| `storage-failed`     | The frontend couldn't store the rules                                 |
+| `invalid-response`   | A `200` answer that isn't the contract's                              |
+| `http-error`         | Any other answer, such as a proxy's error page; its status is kept    |
+| `timeout`            | No answer within 15 seconds                                           |
+| `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
+| `no-secret`          | This site has no usable secret, so nothing was sent                   |
+
+The request and every answer are described in
+[tests/contract/notify.json](tests/contract/notify.json) and its
+[README](tests/contract/README.md), shared with the Astro packages.
+
 ## Options
 
 What the plugin stores, for each site:
 
-| Option               | What it holds                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `wpdoctor_frontends` | The frontend URLs, normalized, as a list.                                                            |
-| `wpdoctor_secret`    | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
-| `wpdoctor_modules`   | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+| Option                      | What it holds                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `wpdoctor_frontends`        | The frontend URLs, normalized, as a list.                                                            |
+| `wpdoctor_secret`           | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
+| `wpdoctor_modules`          | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+| `wpdoctor_redirects_status` | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
 
 ## Development
 

@@ -13,12 +13,13 @@
       {"id":9,"url":"/gone","match_url":"/gone","match_data":null,"regex":0,"position":8,"group_id":1,"status":"enabled","action_type":"error","action_code":410,"action_data":"","match_type":"url"},
       {"id":10,"url":"/moved","match_url":"/moved","match_data":null,"regex":0,"position":9,"group_id":1,"status":"enabled","action_type":"url","action_code":200,"action_data":"/elsewhere","match_type":"url"},
       {"id":11,"url":"/blank","match_url":"/blank","match_data":null,"regex":0,"position":10,"group_id":1,"status":"enabled","action_type":"url","action_code":301,"action_data":"","match_type":"url"},
-      {"id":12,"url":"^/amp","match_url":"regex","match_data":"{\"source\":{\"flag_regex\":true}}","regex":1,"position":5,"group_id":1,"status":"enabled","action_type":"url","action_code":301,"action_data":"","match_type":"url"}
+      {"id":12,"url":"^/amp","match_url":"regex","match_data":"{\"source\":{\"flag_regex\":true}}","regex":1,"position":5,"group_id":1,"status":"enabled","action_type":"url","action_code":301,"action_data":"","match_type":"url"},
+      {"id":13,"url":"^/feed/.*+$","match_url":"regex","match_data":"{\"source\":{\"flag_query\":\"exact\",\"flag_case\":false,\"flag_trailing\":false,\"flag_regex\":true}}","regex":1,"position":11,"group_id":1,"status":"enabled","action_type":"url","action_code":301,"action_data":"/rss","match_type":"url"}
     ]
   },
   "payload": {
     "schema": 1,
-    "version": "df826c7af3aeee0a8ea926a4a02b8750ff0f70483089de00ea112536825ffa60",
+    "version": "a12f51289dd321fec5b727fc0bf811b018242ca1f62934c3ddec52d08420e41a",
     "generatedAt": "2027-01-01T00:00:00Z",
     "rules": [
       {"id":6,"source":"/sale","key":"/sale","target":"https://shop.example.com/sale","status":307,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"},
@@ -27,7 +28,8 @@
       {"id":3,"source":"^/archive/(\\d+)$","key":"regex","target":"/posts/$1","status":301,"regex":false,"ignoreCase":true,"ignoreTrailing":false,"query":"exact"},
       {"id":4,"source":"^/shop/(.*)$","key":"regex","target":"/store/$1","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"},
       {"id":5,"source":"/search?b=2&a=1","key":"/search?b=2&a=1","target":"/find","status":308,"regex":false,"ignoreCase":true,"ignoreTrailing":true,"query":"exactorder"},
-      {"id":12,"source":"^/amp","key":"regex","target":"","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"}
+      {"id":12,"source":"^/amp","key":"regex","target":"","status":301,"regex":true,"ignoreCase":true,"ignoreTrailing":true,"query":"exact"},
+      {"id":13,"source":"^/feed/.*+$","key":"regex","target":"/rss","status":301,"regex":true,"ignoreCase":false,"ignoreTrailing":false,"query":"exact"}
     ],
     "skipped": {"total":4,"byReason":{"condition":1,"action":1,"code":1,"empty-target":1}}
   }
