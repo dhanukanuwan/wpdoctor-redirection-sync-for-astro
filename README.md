@@ -257,6 +257,12 @@ API. It offers the newest release that is:
 `Requires at least`, `Requires PHP` and `Tested up to` come from that release's `readme.txt`, so
 WordPress won't install a release the site's PHP or WordPress is too old for.
 
+The plugin's "View details" window shows the newest release: its version, requirements and date,
+the Description section of its `readme.txt`, and a changelog of the newest releases (up to 10)
+with their release notes. The plugin's row on the Plugins screen has a **Check for updates** link
+for users who may update plugins: it checks GitHub again at once, and says whether a newer
+version is available, the plugin is up to date, or why the check failed.
+
 Each check is kept for 12 hours, and a failed one for an hour, in the `wpdoctor_update_check` site
 transient. Without a token, GitHub allows 60 requests an hour per IP address, which the sites on a
 shared host share. To raise the limit, define a token in `wp-config.php`; a fine-grained token

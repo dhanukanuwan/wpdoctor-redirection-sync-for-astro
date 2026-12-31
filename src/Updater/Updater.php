@@ -149,6 +149,25 @@ final class Updater {
 	}
 
 	/**
+	 * The repository the installed plugin's Update URI header names, or null when it names none
+	 * on GitHub.
+	 *
+	 * @return string|null `owner/name`.
+	 */
+	public function own_repository(): ?string {
+		return self::repository( get_file_data( $this->file, array( 'UpdateURI' => 'Update URI' ) )['UpdateURI'] );
+	}
+
+	/**
+	 * The main plugin file.
+	 *
+	 * @return string
+	 */
+	public function file(): string {
+		return $this->file;
+	}
+
+	/**
 	 * The repository the plugin's Update URI names, or null when it names none on GitHub.
 	 *
 	 * @param string $update_uri The `Update URI` header.

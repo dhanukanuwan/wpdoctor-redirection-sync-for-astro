@@ -11,7 +11,9 @@
 #      button pressed. Then the WP-CLI commands run: sync, status and export. Last, Redirection's
 #      own `wp redirection import` imports three rules, and the imported rules are deleted; each
 #      must send exactly one signed notify per frontend (tests/smoke/notify-capture.php answers
-#      and records them).
+#      and records them). Then the Plugins screen offers a made-up newer release from the
+#      updater's cache, the "View details" window shows it, and the plugin's "Check for updates"
+#      link asks GitHub again (the result depends on GitHub; its notice must show).
 #   2. Deactivates and uninstalls the plugin, and checks that none of its options, transients or
 #      scheduled events are left.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
@@ -69,6 +71,7 @@ APP_PASSWORD=
 OPTIONS_SAVED=
 SMOKE_GROUP=
 REDIRECTION_INSTALLED=
+UPDATE_SEEDED=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -171,6 +174,10 @@ restore() {
 		restore_redirection_options
 	fi
 	[ -n "$STATE_SAVED" ] && "$WP_ENV" run cli rm -f "$CAPTURE_RECORD" >/dev/null 2>&1
+	# The updates step's made-up check, and WordPress's check that may have offered it.
+	if [ -n "$UPDATE_SEEDED" ]; then
+		"$WP_ENV" run cli wp eval 'delete_site_transient( "wpdoctor_update_check" ); delete_site_transient( "update_plugins" );' >/dev/null 2>&1 || true
+	fi
 	if [ -n "$STATE_SAVED" ]; then
 		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
 		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
@@ -354,6 +361,46 @@ if [ -n "$REDIRECTION_INSTALLED" ]; then
 fi
 cli rm -f "$CAPTURE_RECORD"
 restore_options
+
+step 'Updates from GitHub'
+# A check with a release newer than any, as the updater caches it, so the update and its details
+# show without asking GitHub. WordPress's own check runs again when the Plugins screen loads.
+UPDATE_SEEDED=1
+wp eval '
+use WPDoctor\AstroHeadlessBridge\Updater\Release;
+use WPDoctor\AstroHeadlessBridge\Updater\UpdateCheck;
+use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+$repository = ( new Updater( WPDOCTOR_AHB_FILE ) )->own_repository();
+$release    = new Release( "99.0.0", "v99.0.0", Release::package_url( $repository, "v99.0.0" ), "https://github.com/" . $repository . "/releases/tag/v99.0.0", "2027-01-15T10:00:00Z", "### Minor Changes\n\n- A release made up by the smoke test." );
+$readme     = "=== WPDoctor Astro Headless Bridge ===\nRequires at least: 6.7\nTested up to: 7.2\nRequires PHP: 8.3\n\n== Description ==\n\nThe smoke test'"'"'s description.\n";
+set_site_transient( Updater::CACHE, ( new UpdateCheck( $repository, time(), null, array( $release ), $readme ) )->to_cache(), HOUR_IN_SECONDS );
+delete_site_transient( "update_plugins" );
+' >/dev/null
+expect_200 "$WP_URL/wp-admin/plugins.php" -b "$COOKIES" >/dev/null
+grep -q -F "View version 99.0.0 details" "$TMP/body" || fail 'the Plugins screen does not offer the update to 99.0.0'
+printf '  Plugins screen: the update to 99.0.0, from the cached check\n'
+link=$(grep -o 'href="[^"]*action=wpdoctor_check_for_updates[^"]*"' "$TMP/body" | head -n 1 | sed -e 's/^href="//' -e 's/"$//' -e 's/&#038;/\&/g' -e 's/&amp;/\&/g')
+[ -n "$link" ] || fail "the plugin's row has no Check for updates link"
+printf '  Plugins screen: the Check for updates link\n'
+
+expect_200 "$WP_URL/wp-admin/plugin-install.php?tab=plugin-information&plugin=$SLUG&section=changelog" -b "$COOKIES" >/dev/null
+grep -q -F '<h2>WPDoctor Astro Headless Bridge</h2>' "$TMP/body" || fail 'the details window does not show the plugin'
+grep -q -F 'A release made up by the smoke test.' "$TMP/body" || fail "the details window does not show the release's notes"
+grep -q -F 'Every release on GitHub' "$TMP/body" || fail 'the details window does not link to the releases'
+printf '  details window: the release, its notes and the link to every release\n'
+
+# The link checks GitHub for real: the repository's own releases, or why it couldn't.
+answer=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -b "$COOKIES" -e "$WP_URL/wp-admin/plugins.php" "$link") || fail 'no answer from the Check for updates link'
+case $answer in
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=available") notice='is available.' ;;
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=up-to-date") notice='is up to date.' ;;
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=failed") notice='Could not check for updates to WPDoctor Astro Headless Bridge:' ;;
+*) fail "Check for updates answered \"$answer\", expected a redirect to the Plugins screen" ;;
+esac
+expect_200 "${answer#302 }" -b "$COOKIES" >/dev/null
+grep -q -F "$notice" "$TMP/body" || fail "the Plugins screen does not say \"$notice\" after Check for updates"
+grep -q -F "View version 99.0.0 details" "$TMP/body" && fail 'the made-up update to 99.0.0 is still offered after Check for updates'
+printf '  Check for updates: GitHub asked again; the notice says "%s"\n' "$(grep -o "<div class=\"notice[^>]*><p>[^<]*" "$TMP/body" | grep -F "$notice" | head -n 1 | sed 's/.*<p>//')"
 
 step 'Activate with Redirection inactive'
 set_active redirection no
