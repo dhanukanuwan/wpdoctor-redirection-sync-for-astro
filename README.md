@@ -312,6 +312,7 @@ pnpm test:php:multisite    # PHPUnit, the integration tests that also run on a m
 pnpm smoke:plugin   # the plugin smoke test, in wp-env
 pnpm build:zip      # the release zip, in dist/
 pnpm smoke:zip      # the release zip, installed in a second, clean wp-env, and the smoke test there
+pnpm test:update <owner>/<repository>  # the dashboard update test, against a public scratch repository
 pnpm version:check  # the version and the requirements are written the same in every file
 pnpm test:scripts   # tests of the Node scripts in scripts/ (node --test)
 pnpm contract:check # tests/contract/ equals the packages repository's contract/
@@ -363,6 +364,10 @@ that doesn't is added to `.distignore`.
 first, a fresh database, and no mapping of this repository. Then it runs the smoke test against
 the installed copy. CI does the same on every pull request and keeps the zip as an artifact for a
 week. Stop the second wp-env with `pnpm wp-env --config=.wp-env.zip.json stop`.
+
+`pnpm test:update <owner>/<repository>` checks the updates a site sees, end to end, with two
+releases of the zip in a public scratch repository: Dashboard → Updates, one click, and
+auto-updates. CONTRIBUTING.md has the checklist it belongs to ("Dashboard update, end to end").
 
 `pnpm version:check` fails unless each of these is written the same in every file that holds it:
 

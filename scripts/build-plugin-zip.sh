@@ -12,7 +12,13 @@
 #   4. Zips the copy, then checks the zip: one top folder, only the files that ship (SHIPPED below),
 #      and nothing of Composer's but its autoloader.
 #
-# Usage: sh scripts/build-plugin-zip.sh
+# Usage: sh scripts/build-plugin-zip.sh [--version=<x.y.z>] [--update-uri=<url>] [--out=<folder>]
+#
+# The options are for test builds, such as the dashboard update test's (scripts/update-test.sh);
+# the release uses none of them. --version writes another version into the zip's plugin header,
+# constant and Stable tag, --update-uri another Update URI into its header, and --out puts the zip
+# in another folder than dist/. The repository's own files are never changed.
+#
 # Environment: NODE (default node), COMPOSER (default composer).
 set -eu
 
@@ -22,6 +28,33 @@ SLUG=wpdoctor-astro-headless-bridge
 NODE=${NODE:-node}
 COMPOSER=${COMPOSER:-composer}
 OUT=$(pwd)/dist
+SET_VERSION=
+SET_UPDATE_URI=
+
+for argument in "$@"; do
+	case $argument in
+	--version=*) SET_VERSION=${argument#--version=} ;;
+	--update-uri=*) SET_UPDATE_URI=${argument#--update-uri=} ;;
+	--out=*) OUT=${argument#--out=} ;;
+	*)
+		printf 'usage: sh scripts/build-plugin-zip.sh [--version=<x.y.z>] [--update-uri=<url>] [--out=<folder>]\n' >&2
+		exit 2
+		;;
+	esac
+done
+if [ -n "$SET_VERSION" ] && ! printf '%s\n' "$SET_VERSION" | grep -q -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+	printf 'build-plugin-zip: --version must be three numbers, such as 1.2.3, not %s\n' "$SET_VERSION" >&2
+	exit 2
+fi
+case $SET_UPDATE_URI in
+'' | https://github.com/*/*) ;;
+*)
+	printf 'build-plugin-zip: --update-uri must be a repository on GitHub, https://github.com/<owner>/<name>, not %s\n' "$SET_UPDATE_URI" >&2
+	exit 2
+	;;
+esac
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 ZIP=$OUT/$SLUG.zip
 
 # What the zip may hold under its top folder: these files, and what is in these folders. A new file
@@ -70,13 +103,31 @@ while IFS= read -r file; do
 done <"$STAGE/files"
 [ "$copied" -gt 0 ] || fail 'no files to copy'
 
+# A test build's version and Update URI, in the copy only.
+replace_in_copy() {
+	sed -e "$2" "$DEST/$1" >"$STAGE/replaced" && cat "$STAGE/replaced" >"$DEST/$1"
+}
+if [ -n "$SET_VERSION" ]; then
+	replace_in_copy "$SLUG.php" "s/^\( \* Version:[[:space:]]*\).*\$/\1$SET_VERSION/"
+	replace_in_copy "$SLUG.php" "s/define( 'WPDOCTOR_AHB_VERSION', '[^']*' );/define( 'WPDOCTOR_AHB_VERSION', '$SET_VERSION' );/"
+	replace_in_copy readme.txt "s/^\(Stable tag:[[:space:]]*\).*\$/\1$SET_VERSION/"
+	grep -q -x " \* Version: *$SET_VERSION" "$DEST/$SLUG.php" &&
+		grep -q -F "define( 'WPDOCTOR_AHB_VERSION', '$SET_VERSION' );" "$DEST/$SLUG.php" &&
+		grep -q -x "Stable tag: $SET_VERSION" "$DEST/readme.txt" ||
+		fail "could not write version $SET_VERSION into the copy"
+	version=$SET_VERSION
+fi
+if [ -n "$SET_UPDATE_URI" ]; then
+	replace_in_copy "$SLUG.php" "s|^\( \* Update URI:[[:space:]]*\).*\$|\1$SET_UPDATE_URI|"
+	grep -q -x " \* Update URI: *$SET_UPDATE_URI" "$DEST/$SLUG.php" || fail "could not write the Update URI $SET_UPDATE_URI into the copy"
+fi
+
 # The autoloader, with none of the development packages.
 cp composer.lock "$DEST/"
 "$COMPOSER" install --working-dir="$DEST" --no-dev --classmap-authoritative --no-interaction --no-progress --quiet ||
 	fail 'composer install --no-dev failed'
 rm -f "$DEST/composer.lock"
 
-mkdir -p "$OUT"
 rm -f "$ZIP"
 (cd "$STAGE" && zip -q -r -X "$ZIP" "$SLUG") || fail 'zip failed'
 
@@ -115,5 +166,5 @@ if [ -n "$problems" ]; then
 	exit 1
 fi
 
-printf 'build-plugin-zip: %s, version %s, %s files, %s bytes\n' "dist/$SLUG.zip" "$version" \
-	"$(grep -c -v '/$' "$STAGE/entries")" "$(wc -c <"$ZIP" | tr -d ' ')"
+printf 'build-plugin-zip: %s, version %s%s, %s files, %s bytes\n' "${ZIP#"$(pwd)/"}" "$version" \
+	"${SET_UPDATE_URI:+, Update URI $SET_UPDATE_URI}" "$(grep -c -v '/$' "$STAGE/entries")" "$(wc -c <"$ZIP" | tr -d ' ')"
