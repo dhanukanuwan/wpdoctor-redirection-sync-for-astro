@@ -129,6 +129,30 @@ The payload's full description, with an example and the rows it comes from, is i
 [tests/contract/payload.json](tests/contract/payload.json) and its
 [README](tests/contract/README.md), shared with the Astro packages.
 
+### Change detection
+
+The module notices when what the rules endpoint serves changes, however the change was made:
+
+- A successful write to Redirection's REST routes for redirects, groups, bulk actions and imports.
+  Group toggles and bulk actions on every rule write to Redirection's table directly, so the route
+  is the only sign of them. Reads, failed requests, import dry runs and resetting hit counts
+  change nothing.
+- Redirection's hooks for a rule created, updated, deleted, enabled or disabled, from wp-admin,
+  WP-CLI, an import or Redirection's post monitor (a redirect added when a slug changes).
+- A change to the default flags in Redirection's settings. Other settings don't change any rule.
+- Redirection activated or deactivated.
+
+However many changes a request makes, they are announced once, at `shutdown`, after the response
+is finished (with `fastcgi_finish_request()` on PHP-FPM), so whoever made them doesn't wait. The
+announcement is an action other code can use too:
+
+```php
+add_action( 'wpdoctor_redirects_changed', function ( array $changes ) {
+	// $changes lists what changed, each once: hook names, `redirection_options`,
+	// `activated_plugin redirection/redirection.php`, or a REST method and route.
+} );
+```
+
 ## Options
 
 What the plugin stores, for each site:
