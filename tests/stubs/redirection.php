@@ -22,6 +22,47 @@ namespace Redirection\Database\Schema {
 	}
 }
 
+namespace Redirection\Plugin {
+
+	/**
+	 * Redirection's admin: its screens, its REST routes and its post monitor, which reads the
+	 * settings when the admin starts.
+	 */
+	class Admin {
+		/**
+		 * Starts the admin, once a request.
+		 *
+		 * @return Admin|null
+		 */
+		public static function init() {}
+
+		/**
+		 * Forgets the admin, so the next init() starts it again.
+		 *
+		 * @return void
+		 */
+		public static function reset() {}
+	}
+}
+
+namespace Redirection\ImportExport {
+
+	/**
+	 * Imports redirects from a file, as the REST import route and `wp redirection import` do.
+	 */
+	class ImportService {
+		/**
+		 * Imports a file.
+		 *
+		 * @param int                                                                    $group_id The group to import into.
+		 * @param array{name: string, tmp_name: string, type: string, error: int, size: int} $file     The file.
+		 * @param array<string, bool|string|array<int, string>>                          $options  The import's options.
+		 * @return array{created: int, updated: int, ignored: int, groups_created: int, groups_updated: int, groups_ignored: int, logs_imported: int, errors_imported: int, settings_imported: int, preview: array<int, array<string, mixed>>}
+		 */
+		public function import( $group_id, array $file, array $options = array() ) {}
+	}
+}
+
 namespace {
 
 	/**

@@ -19,10 +19,11 @@ use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
 use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
 use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
 use WPDoctor\AstroHeadlessBridge\Uninstaller;
+use WPDoctor\AstroHeadlessBridge\Updater\Updater;
 
 /**
- * After uninstall.php, nothing of the plugin's is left on any site: no option, transient or
- * scheduled event. Others' data stays. The multisite suite (phpunit.multisite.xml.dist) runs this
+ * After uninstall.php, nothing of the plugin's is left on the network or any site: no option,
+ * transient, site transient or scheduled event. Others' data stays. The multisite suite (phpunit.multisite.xml.dist) runs this
  * file on a network of three sites.
  */
 final class UninstallTest extends WP_UnitTestCase {
@@ -49,7 +50,22 @@ final class UninstallTest extends WP_UnitTestCase {
 		global $wpdb;
 		wp_cache_flush();
 		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name", '%' . $wpdb->esc_like( 'wpdoctor_' ) . '%' ) );
-		return array_values( array_filter( array_map( 'strval', $names ), static fn( string $name ): bool => 1 === preg_match( '/^(_transient_(timeout_)?)?wpdoctor_/', $name ) ) );
+		return array_values( array_filter( array_map( 'strval', $names ), static fn( string $name ): bool => 1 === preg_match( '/^(_(site_)?transient_(timeout_)?)?wpdoctor_/', $name ) ) );
+	}
+
+	/**
+	 * The network's site transients whose names start with "wpdoctor_", read from the database:
+	 * the network's own table on multisite, the site's options on a single site.
+	 *
+	 * @return list<string>
+	 */
+	private static function network_names(): array {
+		global $wpdb;
+		wp_cache_flush();
+		$names = is_multisite()
+			? $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s ORDER BY meta_key", '%' . $wpdb->esc_like( 'wpdoctor_' ) . '%' ) )
+			: $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name", '%' . $wpdb->esc_like( 'wpdoctor_' ) . '%' ) );
+		return array_values( array_filter( array_map( 'strval', $names ), static fn( string $name ): bool => 1 === preg_match( '/^_site_transient_(timeout_)?wpdoctor_/', $name ) ) );
 	}
 
 	/**
@@ -117,6 +133,7 @@ final class UninstallTest extends WP_UnitTestCase {
 			Uninstaller::OPTIONS
 		);
 		$this->assertSame( array( RetryQueue::HOOK ), Uninstaller::CRON_HOOKS );
+		$this->assertSame( array( Updater::CACHE ), Uninstaller::SITE_TRANSIENTS );
 	}
 
 	/**
@@ -142,8 +159,13 @@ final class UninstallTest extends WP_UnitTestCase {
 			);
 		}
 
+		// The updater's last check, once for the network.
+		set_site_transient( Updater::CACHE, array( 'repository' => 'example/plugin' ), Updater::CACHE_TIME );
+		$this->assertSame( array( '_site_transient_timeout_' . Updater::CACHE, '_site_transient_' . Updater::CACHE ), self::network_names() );
+
 		self::uninstall();
 
+		$this->assertSame( array(), self::network_names() );
 		foreach ( $sites as $site ) {
 			self::on_site(
 				$site,

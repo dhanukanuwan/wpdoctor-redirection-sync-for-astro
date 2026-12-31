@@ -8,15 +8,20 @@
 #      With Redirection active it also makes a change and checks that the notify to a frontend
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
 #      runs. The settings screen's status panel is loaded before and after, and its Sync now
-#      button pressed. Then the WP-CLI commands run: sync, status and export.
+#      button pressed. Then the WP-CLI commands run: sync, status and export. Last, Redirection's
+#      own `wp redirection import` imports three rules, and the imported rules are deleted; each
+#      must send exactly one signed notify per frontend (tests/smoke/notify-capture.php answers
+#      and records them). Then the Plugins screen offers a made-up newer release from the
+#      updater's cache, the "View details" window shows it, and the plugin's "Check for updates"
+#      link asks GitHub again (the result depends on GitHub; its notice must show).
 #   2. Deactivates and uninstalls the plugin, and checks that none of its options, transients or
 #      scheduled events are left.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
 # Afterwards both plugins and the plugin's options are put back the way they were, and the
-# Application Password and any retry left are deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
-# files (--skip-delete).
+# Application Password, any retry left and any imported rule left are deleted. wp-env maps this
+# repository in as the plugin's folder, so the uninstall always keeps its files (--skip-delete).
 #
 # Usage: sh scripts/smoke-plugin.sh
 # Environment: WP_ENV (default node_modules/.bin/wp-env), WP_URL (default http://localhost:8888).
@@ -41,6 +46,14 @@ APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 
 # The notify step's frontend: a port nothing listens on, so the notify fails at once.
 SMOKE_FRONTEND=http://localhost:9
+# The plugin's folder in the cli container, whose working directory is WordPress's.
+PLUGIN_PATH=wp-content/plugins/$SLUG
+# The WP-CLI import step's frontends, whose notifies the capture file answers and records there.
+CAPTURE=$PLUGIN_PATH/tests/smoke/notify-capture.php
+CAPTURE_RECORD=wp-content/wpdoctor-smoke-notifies.txt
+CAPTURE_FRONTENDS_JSON='["https://www.example.com","https://example.com/shop"]'
+CAPTURE_EXPECTED='https://www.example.com/_wpdoctor/redirect-sync signed
+https://example.com/shop/_wpdoctor/redirect-sync signed'
 # The plugin's options, which the notify step changes and uninstalling deletes: saved first and
 # put back afterwards. Keep equal to Uninstaller::OPTIONS.
 PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_modules wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
@@ -56,6 +69,9 @@ COOKIES=$TMP/cookies.txt
 STATE_SAVED=
 APP_PASSWORD=
 OPTIONS_SAVED=
+SMOKE_GROUP=
+REDIRECTION_INSTALLED=
+UPDATE_SEEDED=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -124,12 +140,44 @@ restore_options() {
 	done
 }
 
+# Saves Redirection's settings, which removing its tables deletes, or notes that there are none.
+save_redirection_options() {
+	rm -f "$TMP/redirection-options"
+	if "$WP_ENV" run cli wp option list --search=redirection_options --field=option_name 2>/dev/null | grep -q -x redirection_options; then
+		wp option get redirection_options --format=json >"$TMP/redirection-options"
+	fi
+}
+
+# Puts Redirection's settings back, or deletes them if there were none.
+restore_redirection_options() {
+	if [ -f "$TMP/redirection-options" ]; then
+		"$WP_ENV" run cli wp option update redirection_options "$(cat "$TMP/redirection-options")" --format=json >/dev/null 2>&1 || true
+	else
+		"$WP_ENV" run cli wp option delete redirection_options >/dev/null 2>&1 || true
+	fi
+}
+
 # Puts Redirection, this plugin, Plugin Check and the plugin's options back the way they were,
 # and deletes the Application Password.
 restore() {
 	status=$?
 	[ -n "$APP_PASSWORD" ] && delete_app_passwords
 	[ -n "$OPTIONS_SAVED" ] && restore_options
+	# The WP-CLI import step's group, rules and tables, if it stopped before it could delete them
+	# (Redirection is still active then), with any notify answered by the capture file. Then its
+	# record.
+	if [ -n "$SMOKE_GROUP" ]; then
+		"$WP_ENV" run cli wp --require="$CAPTURE" eval "global \$wpdb; \$wpdb->query( \"DELETE FROM {\$wpdb->prefix}redirection_items WHERE url LIKE '/wpdoctor-smoke-import-%'\" ); \$group = Red_Group::get( $SMOKE_GROUP ); false === \$group || \$group->delete();" >/dev/null 2>&1 || true
+	fi
+	if [ -n "$REDIRECTION_INSTALLED" ]; then
+		"$WP_ENV" run cli wp --require="$CAPTURE" redirection database remove >/dev/null 2>&1 || true
+		restore_redirection_options
+	fi
+	[ -n "$STATE_SAVED" ] && "$WP_ENV" run cli rm -f "$CAPTURE_RECORD" >/dev/null 2>&1
+	# The updates step's made-up check, and WordPress's check that may have offered it.
+	if [ -n "$UPDATE_SEEDED" ]; then
+		"$WP_ENV" run cli wp eval 'delete_site_transient( "wpdoctor_update_check" ); delete_site_transient( "update_plugins" );' >/dev/null 2>&1 || true
+	fi
 	if [ -n "$STATE_SAVED" ]; then
 		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
 		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
@@ -147,6 +195,14 @@ expect_on_settings() {
 	expect_200 "$WP_URL/wp-admin/$SETTINGS_SCREEN${3:-}" -b "$COOKIES" >/dev/null
 	grep -q -F "$1" "$TMP/body" || fail "the settings screen does not show $2"
 	printf '  settings screen: %s\n' "$2"
+}
+
+# Fails unless the capture file recorded exactly one signed notify per frontend, which the
+# argument names the cause of.
+expect_captured_notifies() {
+	captured=$("$WP_ENV" run cli cat "$CAPTURE_RECORD" 2>/dev/null) || captured=
+	[ "$captured" = "$CAPTURE_EXPECTED" ] || fail "after $1, expected one signed notify per frontend, the capture file recorded: ${captured:-nothing}"
+	printf '  %s: one signed notify per frontend\n' "$1"
 }
 
 # Fails unless the URL answers with the status, without redirecting. Extra arguments go to curl.
@@ -272,7 +328,79 @@ case $export in
 *) fail "wp wpdoctor redirects export printed $(printf '%s' "$export" | cut -c 1-200)" ;;
 esac
 printf '  export: the payload, %s bytes\n' "${#export}"
+
+step 'One signed notify per frontend after a WP-CLI import'
+# Redirection's own command imports three rules into the first group. The capture file answers
+# each notify of the run as a frontend that synced, and records it.
+wp option update wpdoctor_frontends "$CAPTURE_FRONTENDS_JSON" --format=json >/dev/null
+# wp-env activates Redirection without installing its tables. If they are missing, Redirection's
+# own command installs them, and the end of the script removes them again.
+if [ "$(wp eval 'echo count( ( new Redirection\Database\Schema\Latest() )->get_missing_tables() );')" != 0 ]; then
+	save_redirection_options
+	wp --require="$CAPTURE" redirection database install >/dev/null
+	REDIRECTION_INSTALLED=1
+fi
+group=$(wp --require="$CAPTURE" eval '$group = Red_Group::create( "WPDoctor smoke import", 1 ); echo false === $group ? 0 : $group->get_id();')
+[ "$group" -gt 0 ] || fail 'Redirection did not create a group to import into'
+SMOKE_GROUP=$group
+cli rm -f "$CAPTURE_RECORD"
+wp --require="$CAPTURE" redirection import "$PLUGIN_PATH/tests/smoke/import.csv" --format=csv --group="$group" >/dev/null
+expect_captured_notifies 'the import'
+# The imported rules are deleted the same way, which is a change too.
+cli rm -f "$CAPTURE_RECORD"
+wp --require="$CAPTURE" eval 'global $wpdb; foreach ( $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}redirection_items WHERE url LIKE \"/wpdoctor-smoke-import-%\"" ) as $id ) { Red_Item::get_by_id( (int) $id )->delete(); }' >/dev/null
+expect_captured_notifies 'deleting the imported rules'
+left=$(wp eval 'global $wpdb; echo (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}redirection_items WHERE url LIKE \"/wpdoctor-smoke-import-%\"" );')
+[ "$left" = 0 ] || fail "$left imported rules were left after deleting them"
+wp --require="$CAPTURE" eval "Red_Group::get( $group )->delete();" >/dev/null
+SMOKE_GROUP=
+if [ -n "$REDIRECTION_INSTALLED" ]; then
+	wp --require="$CAPTURE" redirection database remove >/dev/null
+	restore_redirection_options
+	REDIRECTION_INSTALLED=
+fi
+cli rm -f "$CAPTURE_RECORD"
 restore_options
+
+step 'Updates from GitHub'
+# A check with a release newer than any, as the updater caches it, so the update and its details
+# show without asking GitHub. WordPress's own check runs again when the Plugins screen loads.
+UPDATE_SEEDED=1
+wp eval '
+use WPDoctor\AstroHeadlessBridge\Updater\Release;
+use WPDoctor\AstroHeadlessBridge\Updater\UpdateCheck;
+use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+$repository = ( new Updater( WPDOCTOR_AHB_FILE ) )->own_repository();
+$release    = new Release( "99.0.0", "v99.0.0", Release::package_url( $repository, "v99.0.0" ), "https://github.com/" . $repository . "/releases/tag/v99.0.0", "2027-01-15T10:00:00Z", "### Minor Changes\n\n- A release made up by the smoke test." );
+$readme     = "=== WPDoctor Astro Headless Bridge ===\nRequires at least: 6.7\nTested up to: 7.2\nRequires PHP: 8.3\n\n== Description ==\n\nThe smoke test'"'"'s description.\n";
+set_site_transient( Updater::CACHE, ( new UpdateCheck( $repository, time(), null, array( $release ), $readme ) )->to_cache(), HOUR_IN_SECONDS );
+delete_site_transient( "update_plugins" );
+' >/dev/null
+expect_200 "$WP_URL/wp-admin/plugins.php" -b "$COOKIES" >/dev/null
+grep -q -F "View version 99.0.0 details" "$TMP/body" || fail 'the Plugins screen does not offer the update to 99.0.0'
+printf '  Plugins screen: the update to 99.0.0, from the cached check\n'
+link=$(grep -o 'href="[^"]*action=wpdoctor_check_for_updates[^"]*"' "$TMP/body" | head -n 1 | sed -e 's/^href="//' -e 's/"$//' -e 's/&#038;/\&/g' -e 's/&amp;/\&/g')
+[ -n "$link" ] || fail "the plugin's row has no Check for updates link"
+printf '  Plugins screen: the Check for updates link\n'
+
+expect_200 "$WP_URL/wp-admin/plugin-install.php?tab=plugin-information&plugin=$SLUG&section=changelog" -b "$COOKIES" >/dev/null
+grep -q -F '<h2>WPDoctor Astro Headless Bridge</h2>' "$TMP/body" || fail 'the details window does not show the plugin'
+grep -q -F 'A release made up by the smoke test.' "$TMP/body" || fail "the details window does not show the release's notes"
+grep -q -F 'Every release on GitHub' "$TMP/body" || fail 'the details window does not link to the releases'
+printf '  details window: the release, its notes and the link to every release\n'
+
+# The link checks GitHub for real: the repository's own releases, or why it couldn't.
+answer=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -b "$COOKIES" -e "$WP_URL/wp-admin/plugins.php" "$link") || fail 'no answer from the Check for updates link'
+case $answer in
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=available") notice='is available.' ;;
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=up-to-date") notice='is up to date.' ;;
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=failed") notice='Could not check for updates to WPDoctor Astro Headless Bridge:' ;;
+*) fail "Check for updates answered \"$answer\", expected a redirect to the Plugins screen" ;;
+esac
+expect_200 "${answer#302 }" -b "$COOKIES" >/dev/null
+grep -q -F "$notice" "$TMP/body" || fail "the Plugins screen does not say \"$notice\" after Check for updates"
+grep -q -F "View version 99.0.0 details" "$TMP/body" && fail 'the made-up update to 99.0.0 is still offered after Check for updates'
+printf '  Check for updates: GitHub asked again; the notice says "%s"\n' "$(grep -o "<div class=\"notice[^>]*><p>[^<]*" "$TMP/body" | grep -F "$notice" | head -n 1 | sed 's/.*<p>//')"
 
 step 'Activate with Redirection inactive'
 set_active redirection no

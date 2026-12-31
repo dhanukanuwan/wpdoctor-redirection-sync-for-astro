@@ -237,11 +237,46 @@ above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompil
 `message`. `export` warns on standard error when Redirection isn't active, so standard output
 stays JSON, and exits with status 1 when Redirection's table can't be read.
 
+## Updates
+
+The plugin updates itself from its GitHub releases, like a plugin from wordpress.org: the update
+shows in Dashboard → Updates and on the Plugins screen, installs in one click, and WordPress's
+"Enable auto-updates" switch works. Its `Update URI` header,
+`https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge`, names the repository, and keeps
+WordPress from offering a wordpress.org plugin with the same slug as an update.
+
+WordPress's own update check asks the plugin, which reads the repository's releases from GitHub's
+API. It offers the newest release that is:
+
+- published, and not a draft or a pre-release
+- tagged `v` and three numbers, such as `v1.2.3`
+- carrying the release zip, `wpdoctor-astro-headless-bridge.zip`, as an attachment. GitHub's
+  source zip is never used: its folder name holds the commit hash, so WordPress would install it
+  as a second plugin.
+
+`Requires at least`, `Requires PHP` and `Tested up to` come from that release's `readme.txt`, so
+WordPress won't install a release the site's PHP or WordPress is too old for.
+
+The plugin's "View details" window shows the newest release: its version, requirements and date,
+the Description section of its `readme.txt`, and a changelog of the newest releases (up to 10)
+with their release notes. The plugin's row on the Plugins screen has a **Check for updates** link
+for users who may update plugins: it checks GitHub again at once, and says whether a newer
+version is available, the plugin is up to date, or why the check failed.
+
+Each check is kept for 12 hours, and a failed one for an hour, in the `wpdoctor_update_check` site
+transient. Without a token, GitHub allows 60 requests an hour per IP address, which the sites on a
+shared host share. To raise the limit, define a token in `wp-config.php`; a fine-grained token
+with no permissions is enough for a public repository:
+
+```php
+define( 'WPDOCTOR_GITHUB_TOKEN', 'github_pat_…' );
+```
+
 ## Uninstall
 
 Deleting the plugin (Plugins → Delete, or `wp plugin uninstall`) removes everything it keeps, on
-every site of a network: the options below, the generated secret waiting to be shown, and the
-pending retries. Redirection's rules and settings stay. With a persistent object cache, a
+every site of a network: the options below, the generated secret waiting to be shown, the
+pending retries, and the last update check. Redirection's rules and settings stay. With a persistent object cache, a
 generated secret that was never shown stays in the cache until it expires, 10 minutes after it
 was made. Deactivating the plugin only cancels the retries; the settings stay for when it is
 activated again.
@@ -290,13 +325,19 @@ PHPUnit has three suites, each with its own configuration file:
 
 - `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
 - `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
-  The tests use their own table prefix, so the local site's content is left alone.
+  The tests use their own table prefix, so the local site's content is left alone. Its acceptance
+  tests (`tests/Integration/AcceptanceTest.php`) make each kind of change an editor or a script
+  makes through Redirection's own routes and classes: a single edit, a bulk enable, disable and
+  delete, a group toggle, an import, a settings change, a slug change that adds a redirect, and a
+  WP-CLI import. Each must send exactly one signed notify to each frontend.
 - `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
   network, run by the test library as multisite. Uninstalling is one.
 
 `pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
-front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin and
-checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
+front page, the admin screens and the REST routes. With Redirection active it also runs
+Redirection's own `wp redirection import`, and checks that it sends exactly one signed notify to
+each frontend (`tests/smoke/notify-capture.php` answers them). Then it deactivates and uninstalls
+the plugin and checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
 so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
 runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
