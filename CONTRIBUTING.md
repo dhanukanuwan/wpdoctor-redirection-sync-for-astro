@@ -45,7 +45,8 @@ own feature works.
    - PHPUnit's integration suite, with the WordPress test library, then the part of it that must
      also pass on a multisite network (`pnpm test:php:multisite`)
    - the plugin smoke test (`pnpm smoke:plugin`): the plugin activates with Redirection active and
-     inactive, its screens and routes load, it deactivates and uninstalls and leaves nothing behind,
+     inactive, its screens and routes load, a WP-CLI import sends one signed notify per frontend,
+     it deactivates and uninstalls and leaves nothing behind,
      `debug.log` stays empty,
      and Plugin Check reports no errors
 3. **CI is green** on the pull request. CI runs the checks on PHP 8.3 and the newest PHP.

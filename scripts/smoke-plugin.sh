@@ -8,15 +8,18 @@
 #      With Redirection active it also makes a change and checks that the notify to a frontend
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
 #      runs. The settings screen's status panel is loaded before and after, and its Sync now
-#      button pressed. Then the WP-CLI commands run: sync, status and export.
+#      button pressed. Then the WP-CLI commands run: sync, status and export. Last, Redirection's
+#      own `wp redirection import` imports three rules, and the imported rules are deleted; each
+#      must send exactly one signed notify per frontend (tests/smoke/notify-capture.php answers
+#      and records them).
 #   2. Deactivates and uninstalls the plugin, and checks that none of its options, transients or
 #      scheduled events are left.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
 # Afterwards both plugins and the plugin's options are put back the way they were, and the
-# Application Password and any retry left are deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
-# files (--skip-delete).
+# Application Password, any retry left and any imported rule left are deleted. wp-env maps this
+# repository in as the plugin's folder, so the uninstall always keeps its files (--skip-delete).
 #
 # Usage: sh scripts/smoke-plugin.sh
 # Environment: WP_ENV (default node_modules/.bin/wp-env), WP_URL (default http://localhost:8888).
@@ -41,6 +44,14 @@ APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 
 # The notify step's frontend: a port nothing listens on, so the notify fails at once.
 SMOKE_FRONTEND=http://localhost:9
+# The plugin's folder in the cli container, whose working directory is WordPress's.
+PLUGIN_PATH=wp-content/plugins/$SLUG
+# The WP-CLI import step's frontends, whose notifies the capture file answers and records there.
+CAPTURE=$PLUGIN_PATH/tests/smoke/notify-capture.php
+CAPTURE_RECORD=wp-content/wpdoctor-smoke-notifies.txt
+CAPTURE_FRONTENDS_JSON='["https://www.example.com","https://example.com/shop"]'
+CAPTURE_EXPECTED='https://www.example.com/_wpdoctor/redirect-sync signed
+https://example.com/shop/_wpdoctor/redirect-sync signed'
 # The plugin's options, which the notify step changes and uninstalling deletes: saved first and
 # put back afterwards. Keep equal to Uninstaller::OPTIONS.
 PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_modules wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
@@ -56,6 +67,8 @@ COOKIES=$TMP/cookies.txt
 STATE_SAVED=
 APP_PASSWORD=
 OPTIONS_SAVED=
+SMOKE_GROUP=
+REDIRECTION_INSTALLED=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -124,12 +137,40 @@ restore_options() {
 	done
 }
 
+# Saves Redirection's settings, which removing its tables deletes, or notes that there are none.
+save_redirection_options() {
+	rm -f "$TMP/redirection-options"
+	if "$WP_ENV" run cli wp option list --search=redirection_options --field=option_name 2>/dev/null | grep -q -x redirection_options; then
+		wp option get redirection_options --format=json >"$TMP/redirection-options"
+	fi
+}
+
+# Puts Redirection's settings back, or deletes them if there were none.
+restore_redirection_options() {
+	if [ -f "$TMP/redirection-options" ]; then
+		"$WP_ENV" run cli wp option update redirection_options "$(cat "$TMP/redirection-options")" --format=json >/dev/null 2>&1 || true
+	else
+		"$WP_ENV" run cli wp option delete redirection_options >/dev/null 2>&1 || true
+	fi
+}
+
 # Puts Redirection, this plugin, Plugin Check and the plugin's options back the way they were,
 # and deletes the Application Password.
 restore() {
 	status=$?
 	[ -n "$APP_PASSWORD" ] && delete_app_passwords
 	[ -n "$OPTIONS_SAVED" ] && restore_options
+	# The WP-CLI import step's group, rules and tables, if it stopped before it could delete them
+	# (Redirection is still active then), with any notify answered by the capture file. Then its
+	# record.
+	if [ -n "$SMOKE_GROUP" ]; then
+		"$WP_ENV" run cli wp --require="$CAPTURE" eval "global \$wpdb; \$wpdb->query( \"DELETE FROM {\$wpdb->prefix}redirection_items WHERE url LIKE '/wpdoctor-smoke-import-%'\" ); \$group = Red_Group::get( $SMOKE_GROUP ); false === \$group || \$group->delete();" >/dev/null 2>&1 || true
+	fi
+	if [ -n "$REDIRECTION_INSTALLED" ]; then
+		"$WP_ENV" run cli wp --require="$CAPTURE" redirection database remove >/dev/null 2>&1 || true
+		restore_redirection_options
+	fi
+	[ -n "$STATE_SAVED" ] && "$WP_ENV" run cli rm -f "$CAPTURE_RECORD" >/dev/null 2>&1
 	if [ -n "$STATE_SAVED" ]; then
 		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
 		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
@@ -147,6 +188,14 @@ expect_on_settings() {
 	expect_200 "$WP_URL/wp-admin/$SETTINGS_SCREEN${3:-}" -b "$COOKIES" >/dev/null
 	grep -q -F "$1" "$TMP/body" || fail "the settings screen does not show $2"
 	printf '  settings screen: %s\n' "$2"
+}
+
+# Fails unless the capture file recorded exactly one signed notify per frontend, which the
+# argument names the cause of.
+expect_captured_notifies() {
+	captured=$("$WP_ENV" run cli cat "$CAPTURE_RECORD" 2>/dev/null) || captured=
+	[ "$captured" = "$CAPTURE_EXPECTED" ] || fail "after $1, expected one signed notify per frontend, the capture file recorded: ${captured:-nothing}"
+	printf '  %s: one signed notify per frontend\n' "$1"
 }
 
 # Fails unless the URL answers with the status, without redirecting. Extra arguments go to curl.
@@ -272,6 +321,38 @@ case $export in
 *) fail "wp wpdoctor redirects export printed $(printf '%s' "$export" | cut -c 1-200)" ;;
 esac
 printf '  export: the payload, %s bytes\n' "${#export}"
+
+step 'One signed notify per frontend after a WP-CLI import'
+# Redirection's own command imports three rules into the first group. The capture file answers
+# each notify of the run as a frontend that synced, and records it.
+wp option update wpdoctor_frontends "$CAPTURE_FRONTENDS_JSON" --format=json >/dev/null
+# wp-env activates Redirection without installing its tables. If they are missing, Redirection's
+# own command installs them, and the end of the script removes them again.
+if [ "$(wp eval 'echo count( ( new Redirection\Database\Schema\Latest() )->get_missing_tables() );')" != 0 ]; then
+	save_redirection_options
+	wp --require="$CAPTURE" redirection database install >/dev/null
+	REDIRECTION_INSTALLED=1
+fi
+group=$(wp --require="$CAPTURE" eval '$group = Red_Group::create( "WPDoctor smoke import", 1 ); echo false === $group ? 0 : $group->get_id();')
+[ "$group" -gt 0 ] || fail 'Redirection did not create a group to import into'
+SMOKE_GROUP=$group
+cli rm -f "$CAPTURE_RECORD"
+wp --require="$CAPTURE" redirection import "$PLUGIN_PATH/tests/smoke/import.csv" --format=csv --group="$group" >/dev/null
+expect_captured_notifies 'the import'
+# The imported rules are deleted the same way, which is a change too.
+cli rm -f "$CAPTURE_RECORD"
+wp --require="$CAPTURE" eval 'global $wpdb; foreach ( $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}redirection_items WHERE url LIKE \"/wpdoctor-smoke-import-%\"" ) as $id ) { Red_Item::get_by_id( (int) $id )->delete(); }' >/dev/null
+expect_captured_notifies 'deleting the imported rules'
+left=$(wp eval 'global $wpdb; echo (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}redirection_items WHERE url LIKE \"/wpdoctor-smoke-import-%\"" );')
+[ "$left" = 0 ] || fail "$left imported rules were left after deleting them"
+wp --require="$CAPTURE" eval "Red_Group::get( $group )->delete();" >/dev/null
+SMOKE_GROUP=
+if [ -n "$REDIRECTION_INSTALLED" ]; then
+	wp --require="$CAPTURE" redirection database remove >/dev/null
+	restore_redirection_options
+	REDIRECTION_INSTALLED=
+fi
+cli rm -f "$CAPTURE_RECORD"
 restore_options
 
 step 'Activate with Redirection inactive'

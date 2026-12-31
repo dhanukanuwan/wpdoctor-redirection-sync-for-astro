@@ -290,13 +290,19 @@ PHPUnit has three suites, each with its own configuration file:
 
 - `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
 - `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
-  The tests use their own table prefix, so the local site's content is left alone.
+  The tests use their own table prefix, so the local site's content is left alone. Its acceptance
+  tests (`tests/Integration/AcceptanceTest.php`) make each kind of change an editor or a script
+  makes through Redirection's own routes and classes: a single edit, a bulk enable, disable and
+  delete, a group toggle, an import, a settings change, a slug change that adds a redirect, and a
+  WP-CLI import. Each must send exactly one signed notify to each frontend.
 - `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
   network, run by the test library as multisite. Uninstalling is one.
 
 `pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
-front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin and
-checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
+front page, the admin screens and the REST routes. With Redirection active it also runs
+Redirection's own `wp redirection import`, and checks that it sends exactly one signed notify to
+each frontend (`tests/smoke/notify-capture.php` answers them). Then it deactivates and uninstalls
+the plugin and checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
 so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
 runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
