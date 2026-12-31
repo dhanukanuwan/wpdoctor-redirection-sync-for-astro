@@ -18,15 +18,28 @@ later versions show up in Dashboard → Updates like any other plugin's.
 
 Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https://wpdoctor.se/).
 
+## Settings
+
+**Settings → WPDoctor Astro Headless Bridge**, for users who can manage options:
+
+- **Frontend URLs:** the Astro sites that use this WordPress, one per line, such as
+  `https://www.example.com`. Each must use `https`, except on `localhost`, `*.localhost`,
+  `127.0.0.1` and `[::1]`, and may have a path but no query string or fragment. URLs are stored
+  normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
+  valid URL, the list isn't changed and the screen names the line that is wrong.
+- **Modules:** a switch for each module.
+- A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
+
 ## Modules
 
 The plugin is built from modules that can each be switched on and off. Redirect sync is the first
 module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
 plugin shows an admin notice to administrators and loads nothing else.
 
-| Option             | What it holds                                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `wpdoctor_modules` | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+| Option               | What it holds                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `wpdoctor_frontends` | The frontend URLs, normalized, as a list.                                                            |
+| `wpdoctor_modules`   | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
 
 ## Development
 

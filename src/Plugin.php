@@ -7,11 +7,12 @@
 
 namespace WPDoctor\AstroHeadlessBridge;
 
+use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
 use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsModule;
 
 /**
  * Starts the plugin once its requirements are met: adds the activation and deactivation hooks,
- * loads the translations, and registers the modules that are on.
+ * the settings screen and the translations, and registers the modules that are on.
  */
 final class Plugin {
 
@@ -93,6 +94,7 @@ final class Plugin {
 	public function boot(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'update_option_' . ModuleRegistry::OPTION, array( $this, 'modules_changed' ), 10, 2 );
+		( new SettingsPage( $this ) )->register();
 
 		$this->modules()->register();
 	}
