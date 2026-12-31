@@ -30,7 +30,8 @@
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "phpstan/extension-installer": true
-    }
+    },
+    "platform-check": false
   },
   "require-dev": {
     "php-stubs/wordpress-tests-stubs": "^7.2",

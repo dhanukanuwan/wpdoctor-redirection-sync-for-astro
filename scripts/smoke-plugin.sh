@@ -24,7 +24,7 @@ PLUGIN_CHECK_VERSION=2.2.0
 
 # What the plugin adds. Add each new admin screen and REST route here when it lands.
 # Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/.
-ADMIN_SCREENS='index.php plugins.php'
+ADMIN_SCREENS='index.php plugins.php options-general.php?page=wpdoctor-astro-headless-bridge'
 REST_ROUTES='/'
 
 # Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
