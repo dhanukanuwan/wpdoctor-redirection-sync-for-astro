@@ -219,6 +219,24 @@ The request and every answer are described in
 [tests/contract/notify.json](tests/contract/notify.json) and its
 [README](tests/contract/README.md), shared with the Astro packages.
 
+### WP-CLI
+
+While the module is on:
+
+```sh
+wp wpdoctor redirects sync                     # notify every frontend now, as after a change
+wp wpdoctor redirects sync --frontend=<url>    # notify one frontend in the settings
+wp wpdoctor redirects status [--format=json]   # each frontend's last result: table, json, csv or yaml
+wp wpdoctor redirects export [--pretty]        # the payload the rules endpoint serves, as JSON
+```
+
+`sync` writes a line per frontend and exits with status 1 when any fails to sync; a frontend that
+failed is retried by WP-Cron, as after a change. `status` lists every frontend in the settings
+with `frontend`, `result` (`not-notified` before the first notify, otherwise one of the results
+above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable` and
+`message`. `export` warns on standard error when Redirection isn't active, so standard output
+stays JSON, and exits with status 1 when Redirection's table can't be read.
+
 ## Options
 
 What the plugin stores, for each site:

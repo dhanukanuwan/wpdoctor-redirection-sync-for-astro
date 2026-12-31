@@ -60,6 +60,9 @@ final class RedirectsModule implements Module {
 		$notifier = new Notifier( $status );
 		$notifier->register();
 		( new StatusPanel( $notifier, $status ) )->register();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			RedirectsCommand::add( $notifier, $status );
+		}
 	}
 
 	/**

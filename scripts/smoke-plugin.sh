@@ -8,7 +8,7 @@
 #      With Redirection active it also makes a change and checks that the notify to a frontend
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
 #      runs. The settings screen's status panel is loaded before and after, and its Sync now
-#      button pressed.
+#      button pressed. Then the WP-CLI commands run: sync, status and export.
 #   2. Deactivates and uninstalls the plugin.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
@@ -242,6 +242,31 @@ case $answer in
 esac
 printf '  Sync now: 1 frontend notified, 0 synced, as expected\n'
 expect_on_settings '1 of 1 frontend failed to sync.' 'how Sync now went' '&wpdoctor-sent=1&wpdoctor-synced=0'
+
+step 'WP-CLI commands'
+# sync exits with status 1, since the frontend can't be reached.
+if "$WP_ENV" run cli wp wpdoctor redirects sync >"$TMP/sync.out" 2>&1; then
+	fail 'wp wpdoctor redirects sync succeeded, but the frontend is unreachable'
+fi
+grep -q -F "$SMOKE_FRONTEND: Unreachable." "$TMP/sync.out" || {
+	cat "$TMP/sync.out" >&2
+	fail 'wp wpdoctor redirects sync did not report the frontend as unreachable'
+}
+printf '  sync: unreachable, exit status 1, as expected\n'
+status=$(wp wpdoctor redirects status --format=json)
+# WP-CLI's JSON escapes the slashes in the URL.
+case $status in
+'[{"frontend":"http:\/\/localhost:9","result":"unreachable",'*) ;;
+*) fail "wp wpdoctor redirects status gave $status" ;;
+esac
+printf '  status: unreachable\n'
+wp wpdoctor redirects status >/dev/null
+export=$(wp wpdoctor redirects export)
+case $export in
+'{"schema":1,"version":"'*'"rules":['*) ;;
+*) fail "wp wpdoctor redirects export printed $(printf '%s' "$export" | cut -c 1-200)" ;;
+esac
+printf '  export: the payload, %s bytes\n' "${#export}"
 restore_options
 
 step 'Activate with Redirection inactive'

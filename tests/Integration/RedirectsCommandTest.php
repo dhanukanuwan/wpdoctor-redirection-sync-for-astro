@@ -1,0 +1,327 @@
+<?php
+/**
+ * Integration tests: the `wp wpdoctor redirects` commands.
+ *
+ * @package WPDoctor\AstroHeadlessBridge
+ */
+
+namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+
+use RuntimeException;
+use WP_Error;
+use WP_UnitTestCase;
+use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
+use WPDoctor\AstroHeadlessBridge\Core\Secret;
+use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
+use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
+use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsCommand;
+use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
+use WPDoctor\AstroHeadlessBridge\Redirects\RuleRows;
+use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
+use WPDoctor\AstroHeadlessBridge\Redirects\RulesPayload;
+use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
+use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
+use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+
+/**
+ * `sync` notifies every frontend or the one named and fails when any does; `status` lists each
+ * frontend's last result; `export` prints the payload. Each command is called as WP-CLI calls
+ * it, with its output recorded; the smoke script runs them through `wp`.
+ */
+final class RedirectsCommandTest extends WP_UnitTestCase {
+
+	/**
+	 * Two frontends.
+	 */
+	private const FRONTENDS = array( 'https://www.example.com', 'https://example.com/shop' );
+
+	/**
+	 * The time, in Unix seconds.
+	 */
+	private const NOW = 1798761600;
+
+	/**
+	 * The URLs notified, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $sent = array();
+
+	/**
+	 * The frontends that answer 200; the others are unreachable.
+	 *
+	 * @var list<string>
+	 */
+	private array $up = array();
+
+	/**
+	 * Where the command writes.
+	 *
+	 * @var RecordingOutput
+	 */
+	private RecordingOutput $output;
+
+	/**
+	 * A secret, two frontends, and HTTP answered from $up.
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		update_option( Secret::OPTION, str_repeat( 'a', 64 ) );
+		update_option( FrontendUrls::OPTION, self::FRONTENDS );
+		$this->sent   = array();
+		$this->up     = self::FRONTENDS;
+		$this->output = new RecordingOutput();
+		add_filter( 'pre_http_request', array( $this, 'answer_request' ), 10, 3 );
+	}
+
+	/**
+	 * Cancels the retries the failed notifies left.
+	 */
+	public function tear_down(): void {
+		( new RetryQueue() )->cancel_all();
+		parent::tear_down();
+	}
+
+	/**
+	 * Answers a notify: the contract's synced answer for a frontend in $up, otherwise a refused
+	 * connection. Runs on pre_http_request.
+	 *
+	 * @param mixed $preempt What another filter returned.
+	 * @param mixed $args    The request's arguments.
+	 * @param mixed $url     The request's URL.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public function answer_request( mixed $preempt, mixed $args, mixed $url ): array|WP_Error {
+		$url          = is_string( $url ) ? $url : '';
+		$this->sent[] = $url;
+		if ( ! in_array( substr( $url, 0, -strlen( SyncPath::DEFAULT ) ), $this->up, true ) ) {
+			return new WP_Error( 'http_request_failed', 'cURL error 7: Connection refused' );
+		}
+		return array(
+			'headers'  => array(),
+			'body'     => (string) wp_json_encode( self::synced_body() ),
+			'response' => array(
+				'code'    => 200,
+				'message' => 'OK',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	}
+
+	/**
+	 * The body of the contract's synced answer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function synced_body(): array {
+		foreach ( ContractData::read( 'notify.json' )['answers'] as $answer ) {
+			if ( 'synced' === $answer['name'] ) {
+				return $answer['body'];
+			}
+		}
+		self::fail( 'notify.json has no synced answer.' );
+	}
+
+	/**
+	 * The commands, at NOW, writing to $output.
+	 *
+	 * @param \Closure|null $rules Gives what RuleSource read. Default: the site's rules.
+	 * @phpstan-param (\Closure(): RuleRows)|null $rules
+	 * @return RedirectsCommand
+	 */
+	private function command( ?\Closure $rules = null ): RedirectsCommand {
+		$status   = new StatusStore();
+		$notifier = new Notifier( $status, skipped: static fn(): int => 4, clock: static fn(): int => self::NOW );
+		return new RedirectsCommand( $notifier, $status, $this->output, rules: $rules, clock: static fn(): int => self::NOW );
+	}
+
+	/**
+	 * Runs a command that must stop with an error, and returns the error.
+	 *
+	 * @param callable $run Runs the command.
+	 * @return string
+	 */
+	private function error_of( callable $run ): string {
+		try {
+			$run();
+		} catch ( RuntimeException $e ) {
+			return $e->getMessage();
+		}
+		$this->fail( 'The command did not stop with an error.' );
+	}
+
+	/**
+	 * `sync` notifies every frontend, writes a line for each, and succeeds when all synced.
+	 */
+	public function test_sync_notifies_every_frontend(): void {
+		$this->command()->sync( array(), array() );
+
+		$this->assertSame( array_map( static fn( string $frontend ): string => $frontend . SyncPath::DEFAULT, self::FRONTENDS ), $this->sent );
+		$this->assertSame(
+			array(
+				array( 'line', 'https://www.example.com: Synced: new rules. 8 rules, 1 it can\'t compile: 13.' ),
+				array( 'line', 'https://example.com/shop: Synced: new rules. 8 rules, 1 it can\'t compile: 13.' ),
+				array( 'success', '2 frontends synced.' ),
+			),
+			$this->output->written
+		);
+		$this->assertCount( 2, ( new StatusStore() )->all() );
+	}
+
+	/**
+	 * `sync` stops with an error when any frontend fails, after the line for each, and the failed
+	 * one is retried.
+	 */
+	public function test_sync_fails_when_a_frontend_fails(): void {
+		$this->up = array( self::FRONTENDS[0] );
+
+		$error = $this->error_of( fn() => $this->command()->sync( array(), array() ) );
+
+		$this->assertSame( '1 of 2 frontend failed to sync. It is retried by WP-Cron.', $error );
+		$this->assertSame( 'line', $this->output->written[1][0] );
+		$this->assertStringStartsWith( 'https://example.com/shop: Unreachable. Said: cURL error 7', $this->output->written[1][1] );
+		$this->assertNotNull( ( new RetryQueue() )->next( self::FRONTENDS[1] ) );
+	}
+
+	/**
+	 * `sync --frontend` notifies that frontend alone, given in any form that normalizes to one in
+	 * the settings; another is refused and nothing is sent.
+	 */
+	public function test_sync_one_frontend(): void {
+		$this->command()->sync( array(), array( 'frontend' => 'HTTPS://example.com/shop/' ) );
+
+		$this->assertSame( array( self::FRONTENDS[1] . SyncPath::DEFAULT ), $this->sent );
+		$this->assertSame( array( 'success', '1 frontend synced.' ), $this->output->written[1] );
+
+		$this->sent = array();
+		$error      = $this->error_of( fn() => $this->command()->sync( array(), array( 'frontend' => 'https://other.example' ) ) );
+		$this->assertSame( 'That frontend is not in the settings. The frontends are: https://www.example.com, https://example.com/shop', $error );
+		$this->assertSame( array(), $this->sent );
+	}
+
+	/**
+	 * `sync` with no frontends set says how to set them.
+	 */
+	public function test_sync_without_frontends(): void {
+		update_option( FrontendUrls::OPTION, array() );
+
+		$this->assertStringStartsWith( 'No frontend URLs are set.', $this->error_of( fn() => $this->command()->sync( array(), array() ) ) );
+		$this->assertSame( array(), $this->sent );
+	}
+
+	/**
+	 * `status` lists every frontend in the settings, in order, with every field: the last result,
+	 * or `not-notified`. As JSON the values keep their types.
+	 */
+	public function test_status_as_json(): void {
+		( new StatusStore() )->put( self::FRONTENDS[1], new NotifyResult( NotifyResult::UNREACHABLE, error: 'Refused' ), self::NOW, 4, 2 );
+		( new RetryQueue() )->schedule( self::FRONTENDS[1], 3, self::NOW );
+		update_option( FrontendUrls::OPTION, array( 'https://new.example.com', ...self::FRONTENDS ) );
+		( new StatusStore() )->put( self::FRONTENDS[0], new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, true, array( 13 ) ), self::NOW, 4 );
+
+		$this->command()->status( array(), array( 'format' => 'json' ) );
+
+		$this->assertCount( 1, $this->output->lists );
+		$list = $this->output->lists[0];
+		$this->assertSame( 'json', $list['format'] );
+		$this->assertSame( RedirectsCommand::STATUS_FIELDS, $list['fields'] );
+		$this->assertSame(
+			array(
+				array(
+					'frontend'     => 'https://new.example.com',
+					'result'       => RedirectsCommand::NOT_NOTIFIED,
+					'time'         => null,
+					'attempt'      => null,
+					'rules'        => null,
+					'skipped'      => null,
+					'uncompilable' => array(),
+					'next_retry'   => null,
+					'message'      => null,
+				),
+				array(
+					'frontend'     => self::FRONTENDS[0],
+					'result'       => NotifyResult::OK,
+					'time'         => '2027-01-01T00:00:00Z',
+					'attempt'      => 0,
+					'rules'        => 8,
+					'skipped'      => 4,
+					'uncompilable' => array( 13 ),
+					'next_retry'   => null,
+					'message'      => null,
+				),
+				array(
+					'frontend'     => self::FRONTENDS[1],
+					'result'       => NotifyResult::UNREACHABLE,
+					'time'         => '2027-01-01T00:00:00Z',
+					'attempt'      => 2,
+					'rules'        => null,
+					'skipped'      => 4,
+					'uncompilable' => array(),
+					'next_retry'   => '2027-01-01T00:03:00Z',
+					'message'      => 'Refused',
+				),
+			),
+			$list['items']
+		);
+		$this->assertSame( array(), $this->sent );
+	}
+
+	/**
+	 * As a table, a list is joined with commas and nothing is empty.
+	 */
+	public function test_status_as_a_table(): void {
+		( new StatusStore() )->put( self::FRONTENDS[0], new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, false, array( 13, 21 ) ), self::NOW, null );
+
+		$this->command()->status( array(), array() );
+
+		$items = $this->output->lists[0]['items'];
+		$this->assertSame( 'table', $this->output->lists[0]['format'] );
+		$this->assertSame( '13,21', $items[0]['uncompilable'] );
+		$this->assertSame( '', $items[0]['skipped'] );
+		$this->assertSame( '', $items[0]['message'] );
+		$this->assertSame( '', $items[1]['uncompilable'] );
+		$this->assertSame( RedirectsCommand::NOT_NOTIFIED, $items[1]['result'] );
+	}
+
+	/**
+	 * `export` prints the payload the endpoint serves, as JSON, compact or indented.
+	 */
+	public function test_export_prints_the_payload(): void {
+		$rows = ContractData::read( 'payload.json' );
+		update_option( RuleSource::OPTIONS, $rows['redirection']['options'] );
+		foreach ( $rows['redirection']['items'] as $item ) {
+			RedirectionTable::insert( $item );
+		}
+
+		$this->command()->export( array(), array() );
+		$this->command()->export( array(), array( 'pretty' => true ) );
+
+		$this->assertCount( 2, $this->output->written );
+		[ $compact, $pretty ] = $this->output->written;
+		$this->assertSame( 'line', $compact[0] );
+		$payload = json_decode( $compact[1], true );
+		$this->assertSame( RulesPayload::build( RuleSource::from_wordpress()->read(), self::NOW ), $payload );
+		$this->assertSame( $rows['payload']['version'], $payload['version'] );
+		$this->assertStringNotContainsString( "\n", $compact[1] );
+		$this->assertStringNotContainsString( '\/', $compact[1] );
+		$this->assertStringContainsString( "\n    \"version\": ", $pretty[1] );
+		$this->assertSame( $payload, json_decode( $pretty[1], true ) );
+	}
+
+	/**
+	 * Without Redirection's rules, `export` warns and prints an empty payload; when the table
+	 * can't be read, it stops with an error.
+	 */
+	public function test_export_without_rules(): void {
+		$this->command( static fn(): RuleRows => new RuleRows( SourceState::RedirectionInactive ) )->export( array(), array() );
+
+		$this->assertSame( 'warning', $this->output->written[0][0] );
+		$payload = json_decode( $this->output->written[1][1], true );
+		$this->assertIsArray( $payload );
+		$this->assertSame( array(), $payload['rules'] );
+
+		$error = $this->error_of( fn() => $this->command( static fn(): RuleRows => new RuleRows( SourceState::QueryFailed ) )->export( array(), array() ) );
+		$this->assertSame( 'Redirection\'s rules couldn\'t be read from the database.', $error );
+	}
+}
