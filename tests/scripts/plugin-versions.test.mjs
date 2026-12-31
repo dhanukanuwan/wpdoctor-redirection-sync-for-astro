@@ -40,8 +40,10 @@ test('sync writes the header, the constant and the Stable tag, and nothing else'
 	assert.match(files.main, /^ \* Version:           0\.4\.0$/m);
 	assert.match(files.main, /define\( 'WPDOCTOR_AHB_VERSION', '0\.4\.0' \);/);
 	assert.match(files.readme, /^Stable tag: 0\.4\.0$/m);
-	assert.equal(files.main.replace(/0\.4\.0/g, '0.0.0'), repository.main);
-	assert.equal(files.readme.replace(/0\.4\.0/g, '0.0.0'), repository.readme);
+	// Whatever version the repository is at: the Version packages pull request changes it.
+	const current = JSON.parse(repository.package).version;
+	assert.equal(files.main.replace(/0\.4\.0/g, current), repository.main);
+	assert.equal(files.readme.replace(/0\.4\.0/g, current), repository.readme);
 	assert.deepEqual(disagreements(files), []);
 });
 
