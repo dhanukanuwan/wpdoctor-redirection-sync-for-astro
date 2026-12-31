@@ -20,6 +20,7 @@
     "stan": "composer stan",
     "test:php": "composer test:unit",
     "test:php:integration": "wp-env run cli --env-cwd=wp-content/plugins/wpdoctor-astro-headless-bridge vendor/bin/phpunit --configuration phpunit.integration.xml.dist",
+    "test:php:multisite": "wp-env run cli --env-cwd=wp-content/plugins/wpdoctor-astro-headless-bridge vendor/bin/phpunit --configuration phpunit.multisite.xml.dist",
     "smoke:plugin": "sh scripts/smoke-plugin.sh",
     "contract:sync": "node scripts/sync-contract.mjs",
     "contract:check": "node scripts/sync-contract.mjs --check",

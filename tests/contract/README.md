@@ -137,15 +137,16 @@ possessive `.*+`, is served like any other rule: the frontend reports it (see `n
 ### `notify.json`
 
 How the plugin tells a frontend that the rules changed, and what the frontend answers, as an
-example. Built by `parity/lib/notify.mjs`. `requests` are the notify for two frontend URLs, signed
-with `secret` at `now`; `answers` are every kind of answer, each with its `name` and `when` it is
-given. The 200 answers are those for the payload in `payload.json`.
+example. Built by `parity/lib/notify.mjs`. `syncPath` is the rule for the path the notify is sent
+to, with examples; `requests` are the notify for two frontend URLs, and for one with a sync path of
+its own, signed with `secret` at `now`; `answers` are every kind of answer, each with its `name` and
+`when` it is given. The 200 answers are those for the payload in `payload.json`.
 
 **The request:** for each frontend URL, at most once per WordPress request that changed the rules,
 and again on each retry.
 
 ```http
-POST {frontend}/_wpdoctor/redirect-sync
+POST {frontend}{syncPath}
 Content-Type: application/json
 X-WPDoctor-Timestamp: 1798761600
 X-WPDoctor-Signature: sha256=…
@@ -153,9 +154,22 @@ X-WPDoctor-Signature: sha256=…
 {"event":"redirects.changed"}
 ```
 
-It is signed as `signing.json` describes, over the frontend URL's own path followed by
-`/_wpdoctor/redirect-sync`: a frontend at `https://example.com/shop` is sent, and signs,
-`/shop/_wpdoctor/redirect-sync`. The body is exactly as shown.
+It is signed as `signing.json` describes, over the frontend URL's own path followed by the sync
+path: a frontend at `https://example.com/shop` is sent, and signs, `/shop/_wpdoctor/redirect-sync`.
+The body is exactly as shown.
+
+**The sync path** is `/_wpdoctor/redirect-sync` (`syncPath.default`) unless the site sets another,
+and then it must be the same on both sides: the plugin's **Sync path** setting and the
+integration's `syncPath` option. Both accept exactly the paths that are:
+
+- `/` followed by one or more segments separated by `/`, with no trailing `/`;
+- each segment made of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, and neither `.` nor `..`;
+- at most 200 characters (`syncPath.max`).
+
+So a sync path is the same encoded and decoded, has no query string or fragment, and can't be a
+route parameter. It is compared as given: nothing is trimmed and case matters. `syncPath.valid`
+and `syncPath.invalid` are examples, each with `why`; both sides test their check against them.
+Since the sync path follows the frontend URL's own path, it is relative to the site's `base`.
 
 **The answers:** JSON. The frontend checks the signature first, then pulls the rules from the
 rules endpoint (the `payload.json` endpoint) and stores them.
@@ -190,8 +204,9 @@ isn't one of these, is an error the plugin reports with its HTTP status.
   `parity/lib/signing.mjs` builds. Its tests pin each vector's result, and two signatures are
   checked against `openssl`. `payload.json` is what `parity/lib/payload.mjs` builds, its payload
   has a valid shape and the version of its rules, and every enabled row is served or skipped.
-  `notify.json` is what `parity/lib/notify.mjs` builds, its requests are signed right, it has
-  every answer, each valid, and its 200 answers are those for `payload.json`. Its tests check
+  `notify.json` is what `parity/lib/notify.mjs` builds, its sync path examples are what they say,
+  its requests are signed right, it has every answer, each valid, and its 200 answers are those for
+  `payload.json`. Its tests check
   `uncompilable` against the matcher and a signature against `openssl`.
 - `pnpm parity`, on the built-in corpus and the pinned Redirection release (both code trees):
   `rules.json` is exactly what Redirection resolved in that run.

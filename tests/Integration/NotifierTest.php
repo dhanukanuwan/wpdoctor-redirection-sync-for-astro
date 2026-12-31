@@ -17,6 +17,7 @@ use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
 use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
 use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
 use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
+use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
 
 /**
  * Each frontend gets the signed notify of tests/contract/notify.json, and its answer, or the
@@ -100,17 +101,28 @@ final class NotifierTest extends WP_UnitTestCase {
 	 */
 	private function answer( int $status, mixed $body ): void {
 		foreach ( self::FRONTENDS as $frontend ) {
-			$this->answers[ $frontend . Notifier::SYNC_PATH ] = array(
-				'headers'  => array(),
-				'body'     => is_string( $body ) ? $body : (string) wp_json_encode( $body ),
-				'response' => array(
-					'code'    => $status,
-					'message' => '',
-				),
-				'cookies'  => array(),
-				'filename' => null,
-			);
+			$this->answers[ $frontend . SyncPath::DEFAULT ] = self::response( $status, $body );
 		}
+	}
+
+	/**
+	 * A response as pre_http_request returns it.
+	 *
+	 * @param int   $status The HTTP status.
+	 * @param mixed $body   The body: a string as is, anything else as JSON.
+	 * @return array<string, mixed>
+	 */
+	private static function response( int $status, mixed $body ): array {
+		return array(
+			'headers'  => array(),
+			'body'     => is_string( $body ) ? $body : (string) wp_json_encode( $body ),
+			'response' => array(
+				'code'    => $status,
+				'message' => '',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
 	}
 
 	/**
@@ -137,19 +149,57 @@ final class NotifierTest extends WP_UnitTestCase {
 
 		self::notifier()->notify_all();
 
-		$requests = ContractData::read( 'notify.json' )['requests'];
+		$requests = array_values(
+			array_filter(
+				ContractData::read( 'notify.json' )['requests'],
+				static fn( array $request ): bool => SyncPath::DEFAULT === $request['syncPath']
+			)
+		);
+		$this->assertCount( 2, $requests );
 		$this->assertCount( 2, $this->sent );
 		foreach ( $requests as $i => $request ) {
-			$sent = $this->sent[ $i ];
-			$this->assertSame( $request['url'], $sent['url'] );
-			$this->assertSame( $request['method'], $sent['args']['method'] );
-			$this->assertSame( $request['body'], $sent['args']['body'] );
-			$this->assertSame( $request['headers'], array_intersect_key( $sent['args']['headers'], $request['headers'] ) );
-			$this->assertSame( 'application/json', $sent['args']['headers']['Accept'] );
-			$this->assertSame( Notifier::TIMEOUT, $sent['args']['timeout'] );
-			$this->assertSame( 0, $sent['args']['redirection'] );
-			$this->assertSame( Notifier::MAX_ANSWER, $sent['args']['limit_response_size'] );
+			$this->assert_sent_as( $request, $this->sent[ $i ] );
 		}
+	}
+
+	/**
+	 * With a sync path of its own, the site sends the contract's request for it: after the
+	 * frontend's own path, and signed over both.
+	 */
+	public function test_the_notify_goes_to_the_sites_sync_path(): void {
+		$requests = ContractData::read( 'notify.json' )['requests'];
+		$request  = $requests[2];
+		$this->assertNotSame( SyncPath::DEFAULT, $request['syncPath'] );
+		update_option( SyncPath::OPTION, $request['syncPath'] );
+		$this->answers[ $request['url'] ] = self::response( 200, self::contract_answer( 'synced' )['body'] );
+
+		$result = self::notifier()->notify( $request['frontend'] );
+
+		$this->assertTrue( $result->succeeded() );
+		$this->assertCount( 1, $this->sent );
+		$this->assert_sent_as( $request, $this->sent[0] );
+	}
+
+	/**
+	 * A request was sent as the contract's request says: its URL, method, body and signature
+	 * headers, a time limit and no redirects followed.
+	 *
+	 * @param array<string, mixed>                           $request The contract's request.
+	 * @param array{url: string, args: array<string, mixed>} $sent    What was sent.
+	 * @return void
+	 */
+	private function assert_sent_as( array $request, array $sent ): void {
+		$headers = $request['headers'];
+		$this->assertIsArray( $headers );
+		$this->assertIsArray( $sent['args']['headers'] );
+		$this->assertSame( $request['url'], $sent['url'] );
+		$this->assertSame( $request['method'], $sent['args']['method'] );
+		$this->assertSame( $request['body'], $sent['args']['body'] );
+		$this->assertSame( $headers, array_intersect_key( $sent['args']['headers'], $headers ) );
+		$this->assertSame( 'application/json', $sent['args']['headers']['Accept'] );
+		$this->assertSame( Notifier::TIMEOUT, $sent['args']['timeout'] );
+		$this->assertSame( 0, $sent['args']['redirection'] );
+		$this->assertSame( Notifier::MAX_ANSWER, $sent['args']['limit_response_size'] );
 	}
 
 	/**
@@ -234,9 +284,9 @@ final class NotifierTest extends WP_UnitTestCase {
 	 */
 	public function test_no_answer_or_another_answer_is_recorded(): void {
 		$timeout = 'cURL error 28: Operation timed out after 15001 milliseconds with 0 bytes received';
-		$this->answers[ self::FRONTENDS[0] . Notifier::SYNC_PATH ] = new WP_Error( 'http_request_failed', $timeout );
+		$this->answers[ self::FRONTENDS[0] . SyncPath::DEFAULT ] = new WP_Error( 'http_request_failed', $timeout );
 		$refused = 'cURL error 7: Failed to connect to example.com port 443: Connection refused';
-		$this->answers[ self::FRONTENDS[1] . Notifier::SYNC_PATH ] = new WP_Error( 'http_request_failed', $refused );
+		$this->answers[ self::FRONTENDS[1] . SyncPath::DEFAULT ] = new WP_Error( 'http_request_failed', $refused );
 
 		$results = self::notifier( static fn(): int => 0 )->notify_all();
 
@@ -335,7 +385,7 @@ final class NotifierTest extends WP_UnitTestCase {
 		$result = self::notifier( static fn(): int => 3 )->notify( self::FRONTENDS[1] );
 
 		$this->assertSame( NotifyResult::CLOCK_SKEW, $result->result );
-		$this->assertSame( array( self::FRONTENDS[1] . Notifier::SYNC_PATH ), array_column( $this->sent, 'url' ) );
+		$this->assertSame( array( self::FRONTENDS[1] . SyncPath::DEFAULT ), array_column( $this->sent, 'url' ) );
 		$status = ( new StatusStore() )->all();
 		$this->assertTrue( $status[ self::FRONTENDS[0] ]['result']->succeeded() );
 		$this->assertSame( NotifyResult::CLOCK_SKEW, $status[ self::FRONTENDS[1] ]['result']->result );
@@ -351,7 +401,7 @@ final class NotifierTest extends WP_UnitTestCase {
 		do_action( ChangeWatcher::CHANGED, array( 'redirection_redirect_updated' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The plugin's own action, by its constant.
 
 		$this->assertSame(
-			array_map( static fn( string $frontend ): string => $frontend . Notifier::SYNC_PATH, self::FRONTENDS ),
+			array_map( static fn( string $frontend ): string => $frontend . SyncPath::DEFAULT, self::FRONTENDS ),
 			array_column( $this->sent, 'url' )
 		);
 	}

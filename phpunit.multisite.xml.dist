@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+The integration tests that must also pass on a multisite network, run by the WordPress test library
+as multisite, inside wp-env. Run it with `pnpm test:php:multisite` from the repository root. The
+same files run as single site in the integration suite (phpunit.integration.xml.dist).
+-->
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/Integration/bootstrap.php"
+	cacheDirectory=".phpunit.cache"
+	colors="true"
+	beStrictAboutOutputDuringTests="true"
+	failOnWarning="true"
+	failOnNotice="true"
+	failOnDeprecation="true"
+	failOnPhpunitDeprecation="true"
+	failOnRisky="true"
+	failOnSkipped="true"
+	failOnIncomplete="true"
+	failOnEmptyTestSuite="true"
+	displayDetailsOnTestsThatTriggerWarnings="true"
+	displayDetailsOnTestsThatTriggerNotices="true"
+	displayDetailsOnTestsThatTriggerDeprecations="true"
+	displayDetailsOnPhpunitDeprecations="true"
+>
+	<php>
+		<env name="WP_MULTISITE" value="1" force="true"/>
+	</php>
+
+	<testsuites>
+		<testsuite name="multisite">
+			<file>tests/Integration/UninstallTest.php</file>
+		</testsuite>
+	</testsuites>
+
+	<source>
+		<include>
+			<directory>src</directory>
+			<file>wpdoctor-astro-headless-bridge.php</file>
+		</include>
+	</source>
+</phpunit>

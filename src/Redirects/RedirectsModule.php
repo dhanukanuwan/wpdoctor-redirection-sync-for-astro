@@ -53,9 +53,16 @@ final class RedirectsModule implements Module {
 	 */
 	public function register(): void {
 		( new SourceNotice( RuleSource::from_wordpress( ... ) ) )->register();
+		( new RedirectSettings() )->register();
 		( new RulesEndpoint() )->register();
 		( new ChangeWatcher() )->register();
-		( new Notifier( new StatusStore() ) )->register();
+		$status   = new StatusStore();
+		$notifier = new Notifier( $status );
+		$notifier->register();
+		( new StatusPanel( $notifier, $status ) )->register();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			RedirectsCommand::add( $notifier, $status );
+		}
 	}
 
 	/**

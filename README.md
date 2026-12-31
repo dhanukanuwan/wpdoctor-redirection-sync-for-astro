@@ -22,17 +22,29 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
 
 **Settings → WPDoctor Astro Headless Bridge**, for users who can manage options:
 
+- **Sync status** (Redirect sync), at the top: for each frontend, its last
+  [notify](#notify) and when it was, the result, the rules it holds, the rules the payload skips,
+  the rules it couldn't compile (each linked to the rule in Redirection), and the next retry.
+  **Sync now** notifies every frontend, and each row's **Sync** button its own frontend; the
+  screen then says how many synced. Each frontend has up to 15 seconds to answer, so it can take
+  a moment.
 - **Frontend URLs:** the Astro sites that use this WordPress, one per line, such as
   `https://www.example.com`. Each must use `https`, except on `localhost`, `*.localhost`,
   `127.0.0.1` and `[::1]`, and may have a path but no query string or fragment. URLs are stored
   normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
   valid URL, the list isn't changed and the screen names the line that is wrong.
 - **Modules:** a switch for each module.
+- **Sync path** (Redirect sync): where each frontend receives the [notify](#notify), after its
+  URL. `/_wpdoctor/redirect-sync` unless you set another, and then it must equal the `syncPath`
+  option of the frontends' integration.
 - **Shared secret:** signs the requests between WordPress and its frontends. The screen shows only
   whether a secret is set and where it comes from. **Generate a secret** stores a new random one
   (64 hex characters) and shows it once, to the user who generated it, to copy to each frontend's
   `WPDOCTOR_SECRET` environment variable.
 - A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
+
+Modules print their status at the top of the screen, outside its settings form, on the
+`wpdoctor_settings_before_form` action.
 
 ### `WPDOCTOR_SECRET`
 
@@ -166,8 +178,11 @@ X-WPDoctor-Signature: sha256=…
 {"event":"redirects.changed"}
 ```
 
-A frontend below a path gets it there: `https://example.com/shop` is sent
-`/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
+The path after the frontend's URL is the **Sync path** setting, `/_wpdoctor/redirect-sync`
+unless you change it to match the frontends' `syncPath` option. It is `/` and one or more
+segments of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, with no trailing slash, at most 200
+characters; an empty field saves the default. A frontend below a path gets it there:
+`https://example.com/shop` is sent `/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
 another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
 frontend is kept in `wpdoctor_redirects_status`, with the rule count and the rules it couldn't
 compile from its answer, and the number of rules the payload skips:
@@ -186,6 +201,10 @@ compile from its answer, and the number of rules the payload skips:
 | `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
 | `no-secret`          | This site has no usable secret, so nothing was sent                   |
 
+The status panel shows each result in words, with what to do about it. `clock-skew` is shown as
+clock skew, not as a refused signature: the secret is right, and only the clocks of the two sites
+are more than 5 minutes apart.
+
 A notify that fails is retried by WP-Cron, for each frontend on its own (the
 `wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute
 after the failure, retry 2 two minutes after retry 1, and so on up to retry 10, about 55 minutes
@@ -200,16 +219,44 @@ The request and every answer are described in
 [tests/contract/notify.json](tests/contract/notify.json) and its
 [README](tests/contract/README.md), shared with the Astro packages.
 
+### WP-CLI
+
+While the module is on:
+
+```sh
+wp wpdoctor redirects sync                     # notify every frontend now, as after a change
+wp wpdoctor redirects sync --frontend=<url>    # notify one frontend in the settings
+wp wpdoctor redirects status [--format=json]   # each frontend's last result: table, json, csv or yaml
+wp wpdoctor redirects export [--pretty]        # the payload the rules endpoint serves, as JSON
+```
+
+`sync` writes a line per frontend and exits with status 1 when any fails to sync; a frontend that
+failed is retried by WP-Cron, as after a change. `status` lists every frontend in the settings
+with `frontend`, `result` (`not-notified` before the first notify, otherwise one of the results
+above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable` and
+`message`. `export` warns on standard error when Redirection isn't active, so standard output
+stays JSON, and exits with status 1 when Redirection's table can't be read.
+
+## Uninstall
+
+Deleting the plugin (Plugins → Delete, or `wp plugin uninstall`) removes everything it keeps, on
+every site of a network: the options below, the generated secret waiting to be shown, and the
+pending retries. Redirection's rules and settings stay. With a persistent object cache, a
+generated secret that was never shown stays in the cache until it expires, 10 minutes after it
+was made. Deactivating the plugin only cancels the retries; the settings stay for when it is
+activated again.
+
 ## Options
 
 What the plugin stores, for each site:
 
-| Option                      | What it holds                                                                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `wpdoctor_frontends`        | The frontend URLs, normalized, as a list.                                                            |
-| `wpdoctor_secret`           | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
-| `wpdoctor_modules`          | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
-| `wpdoctor_redirects_status` | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
+| Option                         | What it holds                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `wpdoctor_frontends`           | The frontend URLs, normalized, as a list.                                                            |
+| `wpdoctor_secret`              | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
+| `wpdoctor_modules`             | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+| `wpdoctor_redirects_status`    | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
+| `wpdoctor_redirects_sync_path` | Where each frontend receives the notify, after its URL. Default `/_wpdoctor/redirect-sync`.          |
 
 ## Development
 
@@ -226,11 +273,12 @@ pnpm stan           # PHPStan, level 8
 pnpm test:php       # PHPUnit, unit suite (no WordPress needed)
 pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
 pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
+pnpm test:php:multisite    # PHPUnit, the integration tests that also run on a multisite network
 pnpm smoke:plugin   # the plugin smoke test, in wp-env
 pnpm contract:check # tests/contract/ equals the packages repository's contract/
 pnpm contract:sync  # refreshes tests/contract/ from it
 pnpm check          # everything above that needs no Docker, in order
-pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smoke test
+pnpm check:full     # pnpm check, then wp-env: integration suites and plugin smoke test
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the definition of done that these checks enforce.
@@ -238,15 +286,18 @@ pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smok
 The PHP tools are Composer dev dependencies; their settings are in `phpcs.xml.dist` and
 `phpstan.neon.dist`. PHPStan has no baseline: fix what it finds rather than recording it.
 
-PHPUnit has two suites, each with its own configuration file:
+PHPUnit has three suites, each with its own configuration file:
 
 - `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
 - `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
   The tests use their own table prefix, so the local site's content is left alone.
+- `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
+  network, run by the test library as multisite. Uninstalling is one.
 
 `pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
-front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin. It
-fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
+front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin and
+checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
+so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
 runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
 add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for

@@ -22,6 +22,7 @@ phpcs.xml.dist
 phpstan.neon.dist
 phpunit.xml.dist
 phpunit.integration.xml.dist
+phpunit.multisite.xml.dist
 pnpm-lock.yaml
 pnpm-workspace.yaml
 prettier.config.js
