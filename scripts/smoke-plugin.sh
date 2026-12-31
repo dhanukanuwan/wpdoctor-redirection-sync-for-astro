@@ -20,11 +20,20 @@
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
 # Afterwards both plugins and the plugin's options are put back the way they were, and the
-# Application Password, any retry left and any imported rule left are deleted. wp-env maps this
-# repository in as the plugin's folder, so the uninstall always keeps its files (--skip-delete).
+# Application Password, any retry left and any imported rule left are deleted. The uninstall
+# always keeps the plugin's files (--skip-delete): in the first wp-env they are this repository,
+# mapped in as the plugin's folder.
+#
+# It runs in the first wp-env (.wp-env.json), against this repository. scripts/smoke-zip.sh runs it
+# in the second (.wp-env.zip.json), against the release zip installed there.
 #
 # Usage: sh scripts/smoke-plugin.sh
-# Environment: WP_ENV (default node_modules/.bin/wp-env), WP_URL (default http://localhost:8888).
+# Environment:
+#   WP_ENV         default node_modules/.bin/wp-env
+#   WP_ENV_CONFIG  the wp-env config to use, passed as --config; by default .wp-env.json
+#   WP_URL         default http://localhost:8888
+#   SMOKE_FILES    tests/smoke/ in the cli container, relative to WordPress; by default the
+#                  plugin's own copy, which the release zip leaves out
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -32,6 +41,7 @@ cd "$(dirname "$0")/.."
 SLUG=wpdoctor-astro-headless-bridge
 PLUGIN_DIR=.
 WP_ENV=${WP_ENV:-node_modules/.bin/wp-env}
+WP_ENV_CONFIG=${WP_ENV_CONFIG:-}
 WP_URL=${WP_URL:-http://localhost:8888}
 PLUGIN_CHECK_VERSION=2.2.0
 
@@ -48,8 +58,9 @@ APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 SMOKE_FRONTEND=http://localhost:9
 # The plugin's folder in the cli container, whose working directory is WordPress's.
 PLUGIN_PATH=wp-content/plugins/$SLUG
+SMOKE_FILES=${SMOKE_FILES:-$PLUGIN_PATH/tests/smoke}
 # The WP-CLI import step's frontends, whose notifies the capture file answers and records there.
-CAPTURE=$PLUGIN_PATH/tests/smoke/notify-capture.php
+CAPTURE=$SMOKE_FILES/notify-capture.php
 CAPTURE_RECORD=wp-content/wpdoctor-smoke-notifies.txt
 CAPTURE_FRONTENDS_JSON='["https://www.example.com","https://example.com/shop"]'
 CAPTURE_EXPECTED='https://www.example.com/_wpdoctor/redirect-sync signed
@@ -82,10 +93,19 @@ step() {
 	printf '\n== %s\n' "$1"
 }
 
+# wp-env, with the config WP_ENV_CONFIG names, if any.
+wp_env() {
+	if [ -n "$WP_ENV_CONFIG" ]; then
+		"$WP_ENV" --config="$WP_ENV_CONFIG" "$@"
+	else
+		"$WP_ENV" "$@"
+	fi
+}
+
 # Runs a command in the cli container. wp-env's own progress lines go to stderr; they are shown
 # only when the command fails.
 cli() {
-	if ! "$WP_ENV" run cli "$@" 2>"$TMP/stderr"; then
+	if ! wp_env run cli "$@" 2>"$TMP/stderr"; then
 		grep -v -e '^ℹ Starting' -e '^✔ Ran' -e '^$' "$TMP/stderr" >&2 || true
 		fail "command failed in wp-env: $*"
 	fi
@@ -110,19 +130,19 @@ set_active() {
 # Deletes the admin user's Application Passwords that this script creates, from this run or one
 # that stopped before it could.
 delete_app_passwords() {
-	for uuid in $("$WP_ENV" run cli wp user application-password list admin --name="$APP_PASSWORD_NAME" --field=uuid 2>/dev/null); do
-		"$WP_ENV" run cli wp user application-password delete admin "$uuid" >/dev/null 2>&1 || true
+	for uuid in $(wp_env run cli wp user application-password list admin --name="$APP_PASSWORD_NAME" --field=uuid 2>/dev/null); do
+		wp_env run cli wp user application-password delete admin "$uuid" >/dev/null 2>&1 || true
 	done
 }
 
 # Saves the plugin's options, as JSON, or notes that an option isn't set. Whether it is set is read
 # from the database: `wp option get` gives a registered setting's default when it isn't.
 save_options() {
-	stored=$("$WP_ENV" run cli wp option list --search='wpdoctor_*' --field=option_name 2>/dev/null) || stored=
+	stored=$(wp_env run cli wp option list --search='wpdoctor_*' --field=option_name 2>/dev/null) || stored=
 	for option in $PLUGIN_OPTIONS; do
 		rm -f "$TMP/option-$option"
 		if printf '%s\n' "$stored" | grep -q -x -F "$option"; then
-			"$WP_ENV" run cli wp option get "$option" --format=json >"$TMP/option-$option" 2>/dev/null || rm -f "$TMP/option-$option"
+			wp_env run cli wp option get "$option" --format=json >"$TMP/option-$option" 2>/dev/null || rm -f "$TMP/option-$option"
 		fi
 	done
 	OPTIONS_SAVED=1
@@ -130,12 +150,12 @@ save_options() {
 
 # Puts the plugin's options back: each saved value, or no option. Cancels the retries.
 restore_options() {
-	"$WP_ENV" run cli wp eval 'wp_unschedule_hook( "wpdoctor_redirects_retry" );' >/dev/null 2>&1 || true
+	wp_env run cli wp eval 'wp_unschedule_hook( "wpdoctor_redirects_retry" );' >/dev/null 2>&1 || true
 	for option in $PLUGIN_OPTIONS; do
 		if [ -f "$TMP/option-$option" ]; then
-			"$WP_ENV" run cli wp option update "$option" "$(cat "$TMP/option-$option")" --format=json >/dev/null 2>&1 || true
+			wp_env run cli wp option update "$option" "$(cat "$TMP/option-$option")" --format=json >/dev/null 2>&1 || true
 		else
-			"$WP_ENV" run cli wp option delete "$option" >/dev/null 2>&1 || true
+			wp_env run cli wp option delete "$option" >/dev/null 2>&1 || true
 		fi
 	done
 }
@@ -143,7 +163,7 @@ restore_options() {
 # Saves Redirection's settings, which removing its tables deletes, or notes that there are none.
 save_redirection_options() {
 	rm -f "$TMP/redirection-options"
-	if "$WP_ENV" run cli wp option list --search=redirection_options --field=option_name 2>/dev/null | grep -q -x redirection_options; then
+	if wp_env run cli wp option list --search=redirection_options --field=option_name 2>/dev/null | grep -q -x redirection_options; then
 		wp option get redirection_options --format=json >"$TMP/redirection-options"
 	fi
 }
@@ -151,9 +171,9 @@ save_redirection_options() {
 # Puts Redirection's settings back, or deletes them if there were none.
 restore_redirection_options() {
 	if [ -f "$TMP/redirection-options" ]; then
-		"$WP_ENV" run cli wp option update redirection_options "$(cat "$TMP/redirection-options")" --format=json >/dev/null 2>&1 || true
+		wp_env run cli wp option update redirection_options "$(cat "$TMP/redirection-options")" --format=json >/dev/null 2>&1 || true
 	else
-		"$WP_ENV" run cli wp option delete redirection_options >/dev/null 2>&1 || true
+		wp_env run cli wp option delete redirection_options >/dev/null 2>&1 || true
 	fi
 }
 
@@ -167,21 +187,21 @@ restore() {
 	# (Redirection is still active then), with any notify answered by the capture file. Then its
 	# record.
 	if [ -n "$SMOKE_GROUP" ]; then
-		"$WP_ENV" run cli wp --require="$CAPTURE" eval "global \$wpdb; \$wpdb->query( \"DELETE FROM {\$wpdb->prefix}redirection_items WHERE url LIKE '/wpdoctor-smoke-import-%'\" ); \$group = Red_Group::get( $SMOKE_GROUP ); false === \$group || \$group->delete();" >/dev/null 2>&1 || true
+		wp_env run cli wp --require="$CAPTURE" eval "global \$wpdb; \$wpdb->query( \"DELETE FROM {\$wpdb->prefix}redirection_items WHERE url LIKE '/wpdoctor-smoke-import-%'\" ); \$group = Red_Group::get( $SMOKE_GROUP ); false === \$group || \$group->delete();" >/dev/null 2>&1 || true
 	fi
 	if [ -n "$REDIRECTION_INSTALLED" ]; then
-		"$WP_ENV" run cli wp --require="$CAPTURE" redirection database remove >/dev/null 2>&1 || true
+		wp_env run cli wp --require="$CAPTURE" redirection database remove >/dev/null 2>&1 || true
 		restore_redirection_options
 	fi
-	[ -n "$STATE_SAVED" ] && "$WP_ENV" run cli rm -f "$CAPTURE_RECORD" >/dev/null 2>&1
+	[ -n "$STATE_SAVED" ] && wp_env run cli rm -f "$CAPTURE_RECORD" >/dev/null 2>&1
 	# The updates step's made-up check, and WordPress's check that may have offered it.
 	if [ -n "$UPDATE_SEEDED" ]; then
-		"$WP_ENV" run cli wp eval 'delete_site_transient( "wpdoctor_update_check" ); delete_site_transient( "update_plugins" );' >/dev/null 2>&1 || true
+		wp_env run cli wp eval 'delete_site_transient( "wpdoctor_update_check" ); delete_site_transient( "update_plugins" );' >/dev/null 2>&1 || true
 	fi
 	if [ -n "$STATE_SAVED" ]; then
-		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
-		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
-		[ "$WAS_PLUGIN_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate "$SLUG" >/dev/null 2>&1
+		wp_env run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
+		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && wp_env run cli wp plugin activate redirection >/dev/null 2>&1
+		[ "$WAS_PLUGIN_ACTIVE" = yes ] && wp_env run cli wp plugin activate "$SLUG" >/dev/null 2>&1
 	fi
 	rm -rf "$TMP"
 	exit "$status"
@@ -200,7 +220,7 @@ expect_on_settings() {
 # Fails unless the capture file recorded exactly one signed notify per frontend, which the
 # argument names the cause of.
 expect_captured_notifies() {
-	captured=$("$WP_ENV" run cli cat "$CAPTURE_RECORD" 2>/dev/null) || captured=
+	captured=$(wp_env run cli cat "$CAPTURE_RECORD" 2>/dev/null) || captured=
 	[ "$captured" = "$CAPTURE_EXPECTED" ] || fail "after $1, expected one signed notify per frontend, the capture file recorded: ${captured:-nothing}"
 	printf '  %s: one signed notify per frontend\n' "$1"
 }
@@ -274,7 +294,7 @@ step 'Notify a frontend after a change'
 save_options
 wp option update wpdoctor_frontends "[\"$SMOKE_FRONTEND\"]" --format=json >/dev/null
 wp option update wpdoctor_secret "$(cli php -r 'echo bin2hex(random_bytes(32));')" >/dev/null
-"$WP_ENV" run cli wp option delete wpdoctor_redirects_status >/dev/null 2>&1 || true
+wp_env run cli wp option delete wpdoctor_redirects_status >/dev/null 2>&1 || true
 expect_on_settings 'Not notified yet.' 'the frontend, with no status data'
 # One of Redirection's rule hooks, as its own code fires it: the change is announced at shutdown
 # of this WP-CLI run, and the notify fails to connect.
@@ -306,7 +326,7 @@ expect_on_settings '1 of 1 frontend failed to sync.' 'how Sync now went' '&wpdoc
 
 step 'WP-CLI commands'
 # sync exits with status 1, since the frontend can't be reached.
-if "$WP_ENV" run cli wp wpdoctor redirects sync >"$TMP/sync.out" 2>&1; then
+if wp_env run cli wp wpdoctor redirects sync >"$TMP/sync.out" 2>&1; then
 	fail 'wp wpdoctor redirects sync succeeded, but the frontend is unreachable'
 fi
 grep -q -F "$SMOKE_FRONTEND: Unreachable." "$TMP/sync.out" || {
@@ -344,7 +364,7 @@ group=$(wp --require="$CAPTURE" eval '$group = Red_Group::create( "WPDoctor smok
 [ "$group" -gt 0 ] || fail 'Redirection did not create a group to import into'
 SMOKE_GROUP=$group
 cli rm -f "$CAPTURE_RECORD"
-wp --require="$CAPTURE" redirection import "$PLUGIN_PATH/tests/smoke/import.csv" --format=csv --group="$group" >/dev/null
+wp --require="$CAPTURE" redirection import "$SMOKE_FILES/import.csv" --format=csv --group="$group" >/dev/null
 expect_captured_notifies 'the import'
 # The imported rules are deleted the same way, which is a change too.
 cli rm -f "$CAPTURE_RECORD"

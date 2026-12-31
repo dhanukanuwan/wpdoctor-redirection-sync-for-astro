@@ -1,0 +1,82 @@
+name: Release
+
+# The only workflow that may write to the repository; CI and Contract only read it.
+#
+# On main:
+#   - While changesets are waiting, changesets/action keeps the "Version packages" pull request up
+#     to date (branch changeset-release/main), and runs CI and Contract on it: GitHub starts no
+#     workflow for a pull request that a workflow's own token opened or updated.
+#   - With no changesets waiting, which is after that pull request is merged, scripts/release.sh
+#     releases the version in package.json: the tag v<version>, a GitHub release with the zip and
+#     the version's changelog section. A version already released is left alone.
+# A push to a release-dry-run/ branch makes a draft release instead, which nobody is offered: a dry
+# run. Run by hand, it makes a draft on any branch; on main, with "draft" off, it retries a release
+# that failed.
+on:
+  push:
+    branches: [main, 'release-dry-run/**']
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Make a draft release (a dry run). Off only on main, to retry a failed release.
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      # The version commits, the tag and the release.
+      contents: write
+      # The "Version packages" pull request.
+      pull-requests: write
+      # CI and Contract on that pull request.
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # changesets reads the history for each change's pull request and commit.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - run: pnpm install --frozen-lockfile
+
+      - name: Version packages pull request
+        id: changesets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: changesets/action@v2
+        with:
+          version-script: pnpm version-packages
+          commit-message: Version packages
+          pr-title: Version packages
+        env:
+          # @changesets/changelog-github looks up each change's pull request and author.
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: CI and Contract on the Version packages pull request
+        if: steps.changesets.outputs.pr-number != ''
+        run: |
+          gh workflow run ci.yml --ref changeset-release/main
+          gh workflow run contract.yml --ref changeset-release/main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Release
+        if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' || steps.changesets.outputs.has-changesets == 'false'
+        run: sh scripts/release.sh ${{ (github.ref != 'refs/heads/main' || inputs.draft) && '--draft' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}

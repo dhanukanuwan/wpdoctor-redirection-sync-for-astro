@@ -4,7 +4,9 @@
 #
 #   pnpm check        everything that needs no Docker
 #   pnpm check:full   the same, then starts wp-env and runs the PHPUnit integration suite (single
-#                     site, then the multisite part) and the plugin smoke test
+#                     site, then the multisite part) and the plugin smoke test; then builds the
+#                     release zip, installs it in a second, clean wp-env and runs the smoke test
+#                     there too
 #
 # Usage: sh scripts/check.sh [--full]
 set -eu
@@ -37,6 +39,8 @@ run 'Leak check, working tree' sh scripts/leak-check.sh --tree
 run 'Leak check, staged changes' sh scripts/leak-check.sh --staged
 run 'Prettier' $PNPM lint
 run 'Contract copy equals the packages repository' $PNPM contract:check
+run 'Version and requirements agree in every file' $PNPM version:check
+run 'Script tests' $PNPM test:scripts
 run 'PHP_CodeSniffer (WPCS, PHPCompatibilityWP)' $PNPM lint:php
 run 'PHPStan' $PNPM stan
 run 'PHPUnit, unit suite' $PNPM test:php
@@ -46,6 +50,7 @@ if [ "$FULL" = yes ]; then
 	run 'PHPUnit, integration suite' $PNPM test:php:integration
 	run 'PHPUnit, integration suite on multisite' $PNPM test:php:multisite
 	run 'Plugin smoke test' sh scripts/smoke-plugin.sh
+	run 'Release zip, installed in a clean wp-env, smoke test' sh scripts/smoke-zip.sh
 fi
 
 printf '\ncheck: OK\n'

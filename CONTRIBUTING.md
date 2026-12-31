@@ -39,6 +39,8 @@ own feature works.
    - the leak check, on the working tree and on the staged changes
    - Prettier
    - the contract check: `tests/contract/` equals the packages repository's `contract/`
+   - the version check: the version and the requirements are written the same in every file
+   - the tests of the Node scripts
    - PHP_CodeSniffer with WPCS and PHPCompatibilityWP, then PHPStan
    - PHPUnit's unit suite
 2. **`pnpm check:full` passes.** It runs `pnpm check`, then, in wp-env with Docker:
@@ -49,12 +51,83 @@ own feature works.
      it deactivates and uninstalls and leaves nothing behind,
      `debug.log` stays empty,
      and Plugin Check reports no errors
+   - the same smoke test against the release zip (`pnpm smoke:zip`), installed in a second, clean
+     wp-env; the zip must hold only what ships
 3. **CI is green** on the pull request. CI runs the checks on PHP 8.3 and the newest PHP.
 4. **Tests cover the change.** Every new behavior has a test. No skipped or focused tests, and no
    PHPStan baseline. A `phpcs:ignore` carries a comment that says why.
 5. **A changeset** (`pnpm changeset`) is added when users will notice the change.
 6. **Docs follow the code.** A changed option, command, hook or endpoint is updated in the README.
 7. **The leak check is clean.** All fixtures and examples use invented data, such as `example.com`.
+
+## Releasing
+
+Merge the **Version packages** pull request once its CI is green; the Release workflow tags the
+version and creates its GitHub release with the zip (see the
+[README](README.md#releases)). Never create a release, or a `v…` tag, by hand: every site updates
+to whatever zip the newest release carries. A dry run is a push to a `release-dry-run/…` branch,
+which makes a draft.
+
+## Dashboard update, end to end
+
+This checks what a site sees: a newer release in Dashboard → Updates that installs in one click
+into the same folder, and WordPress's auto-updates. Run it when the updater, the release zip or
+the release workflow changes. It uses a scratch repository, never the plugin's own: every site
+installs the newest release from there.
+
+1. **A public scratch repository** on GitHub. It must be public: the updater downloads release
+   zips without a token. It holds only the test's commits of `readme.txt`. Create one, or make the
+   one from the last run public again:
+
+   ```sh
+   gh repo create <you>/wpdoctor-ahb-update-test --public
+   gh repo edit <you>/wpdoctor-ahb-update-test --visibility public --accept-visibility-change-consequences
+   ```
+
+2. **Docker running**, `pnpm install` and `composer install` done, and `gh` signed in with write
+   access to the scratch repository.
+3. **Run the test.** It must end with `update-test: OK`.
+
+   ```sh
+   pnpm test:update <you>/wpdoctor-ahb-update-test
+   ```
+
+   `scripts/update-test.sh`:
+   - builds two zips of this checkout, 0.0.1 and 0.0.2, whose `Update URI` names the scratch
+     repository, and releases them there as `v0.0.1` and `v0.0.2`
+   - installs 0.0.1 in the second wp-env (`.wp-env.zip.json`, http://localhost:8891) with a fresh
+     database
+   - checks that Dashboard → Updates offers 0.0.2 and that **View details** shows both releases'
+     notes, presses **Update Plugins**, and checks that
+     0.0.2 is installed in `wp-content/plugins/wpdoctor-astro-headless-bridge`, active, with no
+     second copy
+   - installs 0.0.1 again with auto-updates on, checks that the Plugins screen shows them on, runs
+     WordPress's automatic updates in WP-Cron, and checks the same of 0.0.2
+   - fails on any PHP error in `debug.log`, or an update WordPress rolled back
+   - deletes the two releases and their tags from the scratch repository
+
+4. **To look for yourself**, run it with `--keep`, which leaves the releases, then sign in to
+   http://localhost:8891/wp-admin (admin / password):
+   - [ ] Plugins: WPDoctor Astro Headless Bridge 0.0.2, active, with **Disable auto-updates** in
+         its row.
+   - [ ] Install 0.0.1 again (below). Dashboard → Updates lists 0.0.2; tick it and press **Update
+         Plugins**. The Plugins screen shows 0.0.2, active, once.
+   - [ ] The plugin's **View details** shows v0.0.2 and its notes.
+   - [ ] Delete the releases (below).
+
+   ```sh
+   pnpm wp-env --config=.wp-env.zip.json run cli wp plugin install \
+     wp-content/wpdoctor-dist/update-test/0.0.1/wpdoctor-astro-headless-bridge.zip --force --activate
+   gh release delete v0.0.1 --repo <you>/wpdoctor-ahb-update-test --cleanup-tag --yes
+   gh release delete v0.0.2 --repo <you>/wpdoctor-ahb-update-test --cleanup-tag --yes
+   ```
+
+5. **Afterwards**, make the scratch repository private, or delete it, and stop the second wp-env:
+
+   ```sh
+   gh repo edit <you>/wpdoctor-ahb-update-test --visibility private --accept-visibility-change-consequences
+   pnpm wp-env --config=.wp-env.zip.json stop
+   ```
 
 ## The leak check
 

@@ -16,9 +16,17 @@ WPDoctor Astro Headless Bridge connects a WordPress site that is used as a headl
 
 The first feature is redirect sync: editors keep managing redirects in the Redirection plugin, and the Astro frontend applies them within about a minute of every change.
 
-The plugin is in development. Nothing is released yet.
+The plugin is released on GitHub, not on wordpress.org, and updates from there like any other plugin: new versions show in Dashboard → Updates. Until version 1.0, a release may change how the plugin is set up; its release notes say how.
 
 Documentation: [wpdoctor.se](https://wpdoctor.se/).
+
+== Installation ==
+
+1. Download `wpdoctor-astro-headless-bridge.zip` from the newest release on [GitHub](https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge/releases). Not the "Source code" zip: WordPress would install that as a second plugin.
+2. In WordPress, go to Plugins → Add New Plugin → Upload Plugin, choose the zip, and install and activate it.
+3. Set it up under Settings → WPDoctor Astro Headless Bridge.
+
+Later versions show in Dashboard → Updates, and WordPress's "Enable auto-updates" switch works for the plugin.
 
 == Changelog ==
 
