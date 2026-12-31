@@ -101,6 +101,23 @@ final class ContractFilesTest extends TestCase {
 	}
 
 	/**
+	 * The payload example has Redirection's options and rows, and a payload with the contract's
+	 * fields: the plugin's tests insert the rows and compare.
+	 */
+	public function test_payload_example_has_rows_and_a_payload(): void {
+		$example = $this->read_json( 'payload.json' );
+
+		$this->assertIsArray( $example['redirection']['options'] ?? null );
+		$this->assertIsArray( $example['redirection']['items'] ?? null );
+		$this->assertNotEmpty( $example['redirection']['items'] );
+		$this->assertSame( array( 'schema', 'version', 'generatedAt', 'rules', 'skipped' ), array_keys( $example['payload'] ?? array() ) );
+		foreach ( $example['payload']['rules'] as $r => $rule ) {
+			$this->assertSame( array_keys( self::RULE_FIELDS ), array_keys( $rule ), "rule {$r}" );
+		}
+		$this->assertSame( array( 'condition', 'action', 'code', 'empty-target' ), array_keys( $example['payload']['skipped']['byReason'] ?? array() ) );
+	}
+
+	/**
 	 * The copy says where it comes from and how to refresh it.
 	 */
 	public function test_copy_has_its_readme(): void {

@@ -11,8 +11,12 @@ parameters:
 			- node_modules (?)
 			# Stand-ins for a few WordPress functions in the unit suite; PHPStan uses the real stubs.
 			- tests/Unit/wordpress-stubs.php
+			# Stubs for the parts of Redirection the integration suite calls; scanned below.
+			- tests/stubs
 	scanFiles:
 		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
 		# The WordPress test library, which wp-env provides for the integration suite.
 		- vendor/php-stubs/wordpress-tests-stubs/wordpress-tests-stubs.php
+		# Redirection, which wp-env installs and the integration suite loads.
+		- tests/stubs/redirection.php
 	reportUnmatchedIgnoredErrors: true

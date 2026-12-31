@@ -61,6 +61,74 @@ The plugin is built from modules that can each be switched on and off. Redirect 
 module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
 plugin shows an admin notice to administrators and loads nothing else.
 
+### Redirect sync
+
+The module reads the [Redirection](https://redirection.me/) plugin's rules straight from its
+table, `{prefix}redirection_items`, and its default flags from the `redirection_options` option.
+It doesn't call Redirection's classes, so it reads the same data whichever of Redirection's two
+code trees is loaded (`REDIRECTION_REFACTOR`). Like Redirection's own front end, it takes every
+enabled rule, whatever its group, ordered by position and then by ID.
+
+While Redirection isn't active, or its table is missing, the frontends get no rules, and
+administrators see a notice on the Dashboard, the Plugins screen and the settings screen.
+
+Each rule's flags are resolved as Redirection resolves them: the site's defaults, then the
+rule's stored flags. A rule whose stored flags lack `flag_regex` is matched as a plain path even
+when its `regex` column is set, as Redirection matches it, and a regex always matches the query
+exactly. Rules the frontend can't serve are left out and counted, under the first reason that
+applies:
+
+| Reason         | The rule                                                                       |
+| -------------- | ------------------------------------------------------------------------------ |
+| `condition`    | Matches on more than the URL (login state, referrer, cookie, …)                |
+| `action`       | Doesn't redirect to a URL (an error, a pass-through, a random post, nothing)   |
+| `code`         | Has a status outside 300–399, which WordPress won't redirect with              |
+| `empty-target` | Has no target and isn't a regex, so Redirection never redirects with it either |
+
+### Rules endpoint
+
+`GET /wp-json/wpdoctor/v1/redirects` (`/?rest_route=/wpdoctor/v1/redirects` without pretty
+permalinks) answers the rules the frontends apply:
+
+```json
+{
+  "schema": 1,
+  "version": "df826c7a…",
+  "generatedAt": "2027-01-01T00:00:00Z",
+  "rules": [
+    {
+      "id": 1,
+      "source": "/old-page",
+      "key": "/old-page",
+      "target": "/new-page",
+      "status": 301,
+      "regex": false,
+      "ignoreCase": true,
+      "ignoreTrailing": true,
+      "query": "exact"
+    }
+  ],
+  "skipped": { "total": 0, "byReason": { "condition": 0, "action": 0, "code": 0, "empty-target": 0 } }
+}
+```
+
+`version` is the SHA-256 of the rules, so it changes exactly when they do. It is also the
+response's `ETag`, and a request with `If-None-Match` set to it gets `304 Not Modified` with no
+body. The response carries `Cache-Control: no-store`, so no cache in between keeps a copy.
+
+The endpoint answers a request [signed](#request-signature) with the shared secret, or a user who
+can manage options, for example with an
+[Application Password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/).
+Anyone else gets `401` (`403` for a logged-in user without the capability). A signature that
+fails says why in `data.signature`: `bad-signature`, `malformed`, or `expired` and `future`,
+which mean the secret is right but a clock is off. The signed path is the one WordPress receives,
+so a proxy in front of WordPress must not rewrite it. If Redirection's table can't be read, the
+answer is `503`, and the frontends keep the rules they have.
+
+The payload's full description, with an example and the rows it comes from, is in
+[tests/contract/payload.json](tests/contract/payload.json) and its
+[README](tests/contract/README.md), shared with the Astro packages.
+
 ## Options
 
 What the plugin stores, for each site:

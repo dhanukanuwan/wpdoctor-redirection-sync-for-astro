@@ -51,9 +51,11 @@ final class RedirectsModule implements Module {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * The rules endpoint and the change watcher hook in here as they are built.
+	 * The change watcher hooks in here once it is built.
 	 */
 	public function register(): void {
+		( new SourceNotice( RuleSource::from_wordpress( ... ) ) )->register();
+		( new RulesEndpoint() )->register();
 	}
 
 	/**
