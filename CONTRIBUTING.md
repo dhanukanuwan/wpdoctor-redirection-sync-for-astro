@@ -60,6 +60,14 @@ own feature works.
 6. **Docs follow the code.** A changed option, command, hook or endpoint is updated in the README.
 7. **The leak check is clean.** All fixtures and examples use invented data, such as `example.com`.
 
+## Releasing
+
+Merge the **Version packages** pull request once its CI is green; the Release workflow tags the
+version and creates its GitHub release with the zip (see the
+[README](README.md#releases)). Never create a release, or a `v…` tag, by hand: every site updates
+to whatever zip the newest release carries. A dry run is a push to a `release-dry-run/…` branch,
+which makes a draft.
+
 ## The leak check
 
 A pre-commit hook, a commit-message hook and CI check every change against a private list of

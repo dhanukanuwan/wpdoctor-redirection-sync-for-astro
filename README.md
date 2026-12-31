@@ -402,9 +402,35 @@ Add one with every change that users will notice:
 pnpm changeset
 ```
 
-The plugin is a private package, so changesets versions it and tags each release (`v1.2.3`) without
-publishing it to npm. `pnpm version-packages` also copies the version into the plugin header, the
-`WPDOCTOR_AHB_VERSION` constant and the readme's Stable tag.
+The plugin is a private package: changesets versions it, and it is never published to npm.
+`pnpm version-packages` also copies the version into the plugin header, the `WPDOCTOR_AHB_VERSION`
+constant and the readme's Stable tag.
+
+The Release workflow (`.github/workflows/release.yml`) does the rest, and is the only workflow
+that may write to the repository:
+
+1. On every push to `main` with changesets waiting, it opens or updates the **Version packages**
+   pull request, which runs `pnpm version-packages`: the new version, and its section in
+   `CHANGELOG.md`. A pull request that a workflow opens starts no other workflow, so it runs CI and
+   Contract on it itself.
+2. Merging that pull request releases the version (`scripts/release.sh`): GitHub tags the merge
+   commit `v1.2.3` and creates a release with the zip from `pnpm build:zip` attached and the
+   version's changelog section as its notes. Sites see the update within 12 hours, or at once
+   with **Check for updates**.
+
+A version that is already released is left alone, so a push to `main` without changesets does
+nothing. A published release is only ever made on `main`, in Actions: `scripts/release.sh`
+refuses anywhere else.
+
+For a dry run, push a branch named `release-dry-run/…` with the version already bumped (run
+`pnpm version-packages` on it and commit). The workflow makes a **draft** release of it, with the
+tag name, notes and zip a real one would have. GitHub makes no tag for a draft, and the updater
+never offers one. The workflow can also be run by hand (Actions → Release → Run workflow): on any
+branch it makes a draft; on `main`, with "draft" off, it retries a release that failed. Delete the
+draft afterwards.
+
+The workflow's token must be allowed to open pull requests: Settings → Actions → General →
+Workflow permissions → **Allow GitHub Actions to create and approve pull requests**.
 
 ## History
 
