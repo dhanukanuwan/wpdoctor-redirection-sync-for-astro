@@ -28,6 +28,9 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
   normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
   valid URL, the list isn't changed and the screen names the line that is wrong.
 - **Modules:** a switch for each module.
+- **Sync path** (Redirect sync): where each frontend receives the [notify](#notify), after its
+  URL. `/_wpdoctor/redirect-sync` unless you set another, and then it must equal the `syncPath`
+  option of the frontends' integration.
 - **Shared secret:** signs the requests between WordPress and its frontends. The screen shows only
   whether a secret is set and where it comes from. **Generate a secret** stores a new random one
   (64 hex characters) and shows it once, to the user who generated it, to copy to each frontend's
@@ -166,8 +169,11 @@ X-WPDoctor-Signature: sha256=…
 {"event":"redirects.changed"}
 ```
 
-A frontend below a path gets it there: `https://example.com/shop` is sent
-`/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
+The path after the frontend's URL is the **Sync path** setting, `/_wpdoctor/redirect-sync`
+unless you change it to match the frontends' `syncPath` option. It is `/` and one or more
+segments of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, with no trailing slash, at most 200
+characters; an empty field saves the default. A frontend below a path gets it there:
+`https://example.com/shop` is sent `/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
 another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
 frontend is kept in `wpdoctor_redirects_status`, with the rule count and the rules it couldn't
 compile from its answer, and the number of rules the payload skips:
@@ -204,12 +210,13 @@ The request and every answer are described in
 
 What the plugin stores, for each site:
 
-| Option                      | What it holds                                                                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `wpdoctor_frontends`        | The frontend URLs, normalized, as a list.                                                            |
-| `wpdoctor_secret`           | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
-| `wpdoctor_modules`          | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
-| `wpdoctor_redirects_status` | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
+| Option                         | What it holds                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `wpdoctor_frontends`           | The frontend URLs, normalized, as a list.                                                            |
+| `wpdoctor_secret`              | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
+| `wpdoctor_modules`             | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+| `wpdoctor_redirects_status`    | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
+| `wpdoctor_redirects_sync_path` | Where each frontend receives the notify, after its URL. Default `/_wpdoctor/redirect-sync`.          |
 
 ## Development
 

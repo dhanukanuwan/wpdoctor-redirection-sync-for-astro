@@ -14,9 +14,9 @@ use WPDoctor\AstroHeadlessBridge\Core\Secret;
 use WPDoctor\AstroHeadlessBridge\Core\Signer;
 
 /**
- * Sends each frontend a signed `POST {frontend}/_wpdoctor/redirect-sync` with
- * `{"event":"redirects.changed"}`, as tests/contract/notify.json describes, when the change
- * watcher announces a change. The frontend then pulls the rules from the rules endpoint. Each
+ * Sends each frontend a signed `POST {frontend}{sync path}` with `{"event":"redirects.changed"}`,
+ * as tests/contract/notify.json describes, when the change watcher announces a change. The sync
+ * path is the site's (SyncPath), `/_wpdoctor/redirect-sync` unless it sets another. The frontend then pulls the rules from the rules endpoint. Each
  * frontend's result goes to the StatusStore, with the number of rules the payload skips.
  *
  * The frontends are sent one after another, each with a TIMEOUT-second limit, from shutdown, after
@@ -30,11 +30,6 @@ use WPDoctor\AstroHeadlessBridge\Core\Signer;
  * @phpstan-type NotifyRequest array{url: string, path: string, headers: array<string, string>, body: string}
  */
 final class Notifier {
-
-	/**
-	 * The frontend's sync route, after the frontend URL's own path.
-	 */
-	public const SYNC_PATH = '/_wpdoctor/redirect-sync';
 
 	/**
 	 * The body of every notify, exactly.
@@ -80,6 +75,13 @@ final class Notifier {
 	private readonly Closure $clock;
 
 	/**
+	 * Gives the sync path, valid.
+	 *
+	 * @var Closure(): string
+	 */
+	private readonly Closure $sync_path;
+
+	/**
 	 * Sets up the notifier.
 	 *
 	 * @param StatusStore  $status    Where each frontend's result goes.
@@ -88,11 +90,13 @@ final class Notifier {
 	 * @param Closure|null $skipped   Gives how many enabled rules the payload skips. Default: from
 	 *                                the site's rules.
 	 * @param Closure|null $clock     Gives the time, in Unix seconds. Default: time().
+	 * @param Closure|null $sync_path Gives the sync path, valid. Default: the stored one.
 	 * @param RetryQueue   $retries   Schedules and cancels the retries.
 	 * @phpstan-param (Closure(): list<string>)|null $frontends
 	 * @phpstan-param (Closure(): Secret)|null $secret
 	 * @phpstan-param (Closure(): (int|null))|null $skipped
 	 * @phpstan-param (Closure(): int)|null $clock
+	 * @phpstan-param (Closure(): string)|null $sync_path
 	 */
 	public function __construct(
 		private readonly StatusStore $status,
@@ -100,12 +104,14 @@ final class Notifier {
 		?Closure $secret = null,
 		?Closure $skipped = null,
 		?Closure $clock = null,
+		?Closure $sync_path = null,
 		private readonly RetryQueue $retries = new RetryQueue(),
 	) {
 		$this->frontends = $frontends ?? FrontendUrls::stored( ... );
 		$this->secret    = $secret ?? Secret::from_wordpress( ... );
 		$this->skipped   = $skipped ?? self::skipped_on_site( ... );
 		$this->clock     = $clock ?? time( ... );
+		$this->sync_path = $sync_path ?? SyncPath::stored( ... );
 	}
 
 	/**
@@ -189,7 +195,7 @@ final class Notifier {
 		$this->retries->cancel( $frontend );
 		$now    = ( $this->clock )();
 		$signer = ( $this->secret )()->signer();
-		$result = null === $signer ? NotifyResult::no_secret() : self::send( self::request( $frontend, $signer, $now ) );
+		$result = null === $signer ? NotifyResult::no_secret() : self::send( self::request( $frontend, $signer, $now, ( $this->sync_path )() ) );
 		$this->status->put( $frontend, $result, $now, $skipped, $attempt );
 		if ( ! $result->succeeded() && NotifyResult::NO_SECRET !== $result->result ) {
 			$this->retries->schedule( $frontend, $attempt + 1, $now );
@@ -200,17 +206,18 @@ final class Notifier {
 	/**
 	 * The notify for a frontend, signed at a time.
 	 *
-	 * @param string $frontend The frontend's URL, normalized: no trailing slash, query or fragment.
-	 * @param Signer $signer   Signs it.
-	 * @param int    $now      The time of signing, in Unix seconds.
+	 * @param string $frontend  The frontend's URL, normalized: no trailing slash, query or fragment.
+	 * @param Signer $signer    Signs it.
+	 * @param int    $now       The time of signing, in Unix seconds.
+	 * @param string $sync_path The sync path, valid.
 	 * @return array
 	 * @phpstan-return NotifyRequest
 	 */
-	public static function request( string $frontend, Signer $signer, int $now ): array {
+	public static function request( string $frontend, Signer $signer, int $now, string $sync_path = SyncPath::DEFAULT ): array {
 		$own_path = wp_parse_url( $frontend, PHP_URL_PATH );
-		$path     = ( is_string( $own_path ) ? $own_path : '' ) . self::SYNC_PATH;
+		$path     = ( is_string( $own_path ) ? $own_path : '' ) . $sync_path;
 		return array(
-			'url'     => $frontend . self::SYNC_PATH,
+			'url'     => $frontend . $sync_path,
 			'path'    => $path,
 			'headers' => array( 'Content-Type' => 'application/json' ) + $signer->headers( 'POST', $path, self::BODY, $now ),
 			'body'    => self::BODY,

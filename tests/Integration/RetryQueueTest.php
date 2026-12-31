@@ -16,6 +16,7 @@ use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
 use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsModule;
 use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
 use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
+use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
 
 /**
  * A failed notify is retried by WP-Cron, a minute later each time, at most ten times, for each
@@ -83,7 +84,7 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public function answer_request( mixed $preempt, mixed $args, mixed $url ): array|WP_Error {
-		$frontend     = substr( is_string( $url ) ? $url : '', 0, -strlen( Notifier::SYNC_PATH ) );
+		$frontend     = substr( is_string( $url ) ? $url : '', 0, -strlen( SyncPath::DEFAULT ) );
 		$this->sent[] = $frontend;
 		if ( ! ( $this->up[ $frontend ] ?? false ) ) {
 			return new WP_Error( 'http_request_failed', 'cURL error 7: Connection refused' );

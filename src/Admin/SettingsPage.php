@@ -213,7 +213,7 @@ final class SettingsPage {
 			return $parsed['urls'];
 		}
 
-		$this->add_error(
+		self::add_error(
 			FrontendUrls::OPTION,
 			'invalid-url',
 			sprintf(
@@ -453,7 +453,7 @@ final class SettingsPage {
 	 * @param string $message The message, as plain text.
 	 * @return void
 	 */
-	private function add_error( string $setting, string $code, string $message ): void {
+	public static function add_error( string $setting, string $code, string $message ): void {
 		foreach ( get_settings_errors( $setting ) as $error ) {
 			if ( $error['code'] === $code ) {
 				return;
