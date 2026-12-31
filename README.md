@@ -310,10 +310,14 @@ pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), wit
 pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
 pnpm test:php:multisite    # PHPUnit, the integration tests that also run on a multisite network
 pnpm smoke:plugin   # the plugin smoke test, in wp-env
+pnpm build:zip      # the release zip, in dist/
+pnpm smoke:zip      # the release zip, installed in a second, clean wp-env, and the smoke test there
+pnpm version:check  # the version and the requirements are written the same in every file
+pnpm test:scripts   # tests of the Node scripts in scripts/ (node --test)
 pnpm contract:check # tests/contract/ equals the packages repository's contract/
 pnpm contract:sync  # refreshes tests/contract/ from it
 pnpm check          # everything above that needs no Docker, in order
-pnpm check:full     # pnpm check, then wp-env: integration suites and plugin smoke test
+pnpm check:full     # pnpm check, then wp-env: integration suites, smoke test, release zip
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the definition of done that these checks enforce.
@@ -343,6 +347,31 @@ runs on the files that ship: it skips the paths in `.distignore`, and the one ch
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
 add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for
 example `WP_ENV_PHP_VERSION=8.6 pnpm wp-env start`.
+
+### The release zip
+
+`pnpm build:zip` builds `dist/wpdoctor-astro-headless-bridge.zip`, the file a release carries,
+with `wpdoctor-astro-headless-bridge/` as its top folder. It holds the files git knows of, less the
+paths `.distignore` lists, and a `vendor/` folder from `composer install --no-dev`: Composer's
+autoloader and nothing else. The build fails if the version or the requirements disagree between
+files (below), and checks the zip against its own list of what ships (`SHIPPED_FILES` and
+`SHIPPED_FOLDERS` in `scripts/build-plugin-zip.sh`): a new file that ships is added there, and one
+that doesn't is added to `.distignore`.
+
+`pnpm smoke:zip` builds the zip and installs it with `wp plugin install` in a second wp-env,
+`.wp-env.zip.json` on http://localhost:8891. It has the same WordPress, PHP and Redirection as the
+first, a fresh database, and no mapping of this repository. Then it runs the smoke test against
+the installed copy. CI does the same on every pull request and keeps the zip as an artifact for a
+week. Stop the second wp-env with `pnpm wp-env --config=.wp-env.zip.json stop`.
+
+`pnpm version:check` fails unless each of these is written the same in every file that holds it:
+
+- the version: `package.json`, the plugin header, the `WPDOCTOR_AHB_VERSION` constant, and the
+  readme's `Stable tag`
+- the oldest PHP: the header's and the readme's `Requires PHP`, `Requirements::PHP`, and
+  `composer.json`'s `php` requirement
+- the oldest WordPress: the header's and the readme's `Requires at least`, and
+  `Requirements::WORDPRESS`
 
 ### Contract with the Astro packages
 

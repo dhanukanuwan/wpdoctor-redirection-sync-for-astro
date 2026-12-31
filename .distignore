@@ -1,6 +1,8 @@
 # Files in this repository that are for development only and stay out of the release zip.
-# One path per line, relative to the repository root. `wp dist-archive` reads this file, and
-# scripts/smoke-plugin.sh skips the same paths when it runs Plugin Check.
+# One path per line, a file or a folder, relative to the repository root; no wildcards.
+# scripts/build-plugin-zip.sh leaves these paths out of the zip (and checks the zip against its own
+# list of what ships), scripts/smoke-plugin.sh skips them when it runs Plugin Check, and
+# `wp dist-archive` reads this file too.
 .changeset
 .distignore
 .editorconfig
@@ -12,10 +14,12 @@
 .phpunit.cache
 .prettierignore
 .wp-env.json
+.wp-env.zip.json
+CHANGELOG.md
 CONTRIBUTING.md
 README.md
-composer.json
 composer.lock
+dist
 node_modules
 package.json
 phpcs.xml.dist

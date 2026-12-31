@@ -39,6 +39,8 @@ own feature works.
    - the leak check, on the working tree and on the staged changes
    - Prettier
    - the contract check: `tests/contract/` equals the packages repository's `contract/`
+   - the version check: the version and the requirements are written the same in every file
+   - the tests of the Node scripts
    - PHP_CodeSniffer with WPCS and PHPCompatibilityWP, then PHPStan
    - PHPUnit's unit suite
 2. **`pnpm check:full` passes.** It runs `pnpm check`, then, in wp-env with Docker:
@@ -49,6 +51,8 @@ own feature works.
      it deactivates and uninstalls and leaves nothing behind,
      `debug.log` stays empty,
      and Plugin Check reports no errors
+   - the same smoke test against the release zip (`pnpm smoke:zip`), installed in a second, clean
+     wp-env; the zip must hold only what ships
 3. **CI is green** on the pull request. CI runs the checks on PHP 8.3 and the newest PHP.
 4. **Tests cover the change.** Every new behavior has a test. No skipped or focused tests, and no
    PHPStan baseline. A `phpcs:ignore` carries a comment that says why.

@@ -8,3 +8,4 @@ vendor/
 .wp-env.override.json
 *.log
 .phpunit.cache/
+dist/
