@@ -42,9 +42,11 @@ own feature works.
    - PHP_CodeSniffer with WPCS and PHPCompatibilityWP, then PHPStan
    - PHPUnit's unit suite
 2. **`pnpm check:full` passes.** It runs `pnpm check`, then, in wp-env with Docker:
-   - PHPUnit's integration suite, with the WordPress test library
+   - PHPUnit's integration suite, with the WordPress test library, then the part of it that must
+     also pass on a multisite network (`pnpm test:php:multisite`)
    - the plugin smoke test (`pnpm smoke:plugin`): the plugin activates with Redirection active and
-     inactive, its screens and routes load, it deactivates and uninstalls, `debug.log` stays empty,
+     inactive, its screens and routes load, it deactivates and uninstalls and leaves nothing behind,
+     `debug.log` stays empty,
      and Plugin Check reports no errors
 3. **CI is green** on the pull request. CI runs the checks on PHP 8.3 and the newest PHP.
 4. **Tests cover the change.** Every new behavior has a test. No skipped or focused tests, and no

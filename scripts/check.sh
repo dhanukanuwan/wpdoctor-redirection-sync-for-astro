@@ -3,8 +3,8 @@
 # that fails.
 #
 #   pnpm check        everything that needs no Docker
-#   pnpm check:full   the same, then starts wp-env and runs the PHPUnit integration suite and the
-#                     plugin smoke test
+#   pnpm check:full   the same, then starts wp-env and runs the PHPUnit integration suite (single
+#                     site, then the multisite part) and the plugin smoke test
 #
 # Usage: sh scripts/check.sh [--full]
 set -eu
@@ -44,6 +44,7 @@ run 'PHPUnit, unit suite' $PNPM test:php
 if [ "$FULL" = yes ]; then
 	run 'Start wp-env' $PNPM wp-env start
 	run 'PHPUnit, integration suite' $PNPM test:php:integration
+	run 'PHPUnit, integration suite on multisite' $PNPM test:php:multisite
 	run 'Plugin smoke test' sh scripts/smoke-plugin.sh
 fi
 

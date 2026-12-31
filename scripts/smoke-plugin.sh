@@ -9,12 +9,13 @@
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
 #      runs. The settings screen's status panel is loaded before and after, and its Sync now
 #      button pressed. Then the WP-CLI commands run: sync, status and export.
-#   2. Deactivates and uninstalls the plugin.
+#   2. Deactivates and uninstalls the plugin, and checks that none of its options, transients or
+#      scheduled events are left.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
-# Afterwards both plugins and the options the notify step sets are put back the way they were,
-# and the Application Password and any retry the notify step left are deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
+# Afterwards both plugins and the plugin's options are put back the way they were, and the
+# Application Password and any retry left are deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
 # files (--skip-delete).
 #
 # Usage: sh scripts/smoke-plugin.sh
@@ -40,8 +41,9 @@ APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 
 # The notify step's frontend: a port nothing listens on, so the notify fails at once.
 SMOKE_FRONTEND=http://localhost:9
-# The options it sets, saved first and put back afterwards.
-NOTIFY_OPTIONS='wpdoctor_frontends wpdoctor_secret wpdoctor_redirects_status'
+# The plugin's options, which the notify step changes and uninstalling deletes: saved first and
+# put back afterwards. Keep equal to Uninstaller::OPTIONS.
+PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_modules wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
 
 # Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
 # Each with its reason:
@@ -97,20 +99,23 @@ delete_app_passwords() {
 	done
 }
 
-# Saves the notify step's options, as JSON, or notes that an option isn't set.
+# Saves the plugin's options, as JSON, or notes that an option isn't set. Whether it is set is read
+# from the database: `wp option get` gives a registered setting's default when it isn't.
 save_options() {
-	for option in $NOTIFY_OPTIONS; do
-		if ! "$WP_ENV" run cli wp option get "$option" --format=json >"$TMP/option-$option" 2>/dev/null; then
-			rm -f "$TMP/option-$option"
+	stored=$("$WP_ENV" run cli wp option list --search='wpdoctor_*' --field=option_name 2>/dev/null) || stored=
+	for option in $PLUGIN_OPTIONS; do
+		rm -f "$TMP/option-$option"
+		if printf '%s\n' "$stored" | grep -q -x -F "$option"; then
+			"$WP_ENV" run cli wp option get "$option" --format=json >"$TMP/option-$option" 2>/dev/null || rm -f "$TMP/option-$option"
 		fi
 	done
 	OPTIONS_SAVED=1
 }
 
-# Puts the notify step's options back: each saved value, or no option. Cancels its retries.
+# Puts the plugin's options back: each saved value, or no option. Cancels the retries.
 restore_options() {
 	"$WP_ENV" run cli wp eval 'wp_unschedule_hook( "wpdoctor_redirects_retry" );' >/dev/null 2>&1 || true
-	for option in $NOTIFY_OPTIONS; do
+	for option in $PLUGIN_OPTIONS; do
 		if [ -f "$TMP/option-$option" ]; then
 			"$WP_ENV" run cli wp option update "$option" "$(cat "$TMP/option-$option")" --format=json >/dev/null 2>&1 || true
 		else
@@ -119,8 +124,8 @@ restore_options() {
 	done
 }
 
-# Puts Redirection, this plugin, Plugin Check and the notify step's options back the way they
-# were, and deletes the Application Password.
+# Puts Redirection, this plugin, Plugin Check and the plugin's options back the way they were,
+# and deletes the Application Password.
 restore() {
 	status=$?
 	[ -n "$APP_PASSWORD" ] && delete_app_passwords
@@ -277,9 +282,16 @@ load_pages
 
 step 'Deactivate and uninstall'
 set_active "$SLUG" no
+# Something of each kind for the uninstall to remove: options (the settings), a pending retry and
+# a generated secret not yet seen.
+wp eval 'update_option( "wpdoctor_redirects_sync_path", "/hooks/redirect-sync" ); wp_schedule_single_event( time() + HOUR_IN_SECONDS, "wpdoctor_redirects_retry", array( "http://localhost:9" ) ); set_transient( "wpdoctor_new_secret_1", "smoke", MINUTE_IN_SECONDS );' >/dev/null
 wp plugin uninstall "$SLUG" --skip-delete >/dev/null
 is_active "$SLUG" && fail 'the plugin is still active after uninstall'
-printf '  done\n'
+left=$(wp option list --search='*wpdoctor_*' --field=option_name)
+[ -z "$left" ] || fail "uninstall left these options: $(printf '%s' "$left" | tr '\n' ' ')"
+retries=$(wp cron event list --hook=wpdoctor_redirects_retry --format=count)
+[ "$retries" = 0 ] || fail "uninstall left $retries retries scheduled"
+printf '  done: no options, transients or scheduled events left\n'
 
 step 'debug.log'
 cli sh -c 'cat wp-content/debug.log 2>/dev/null || true' >"$TMP/debug.log"

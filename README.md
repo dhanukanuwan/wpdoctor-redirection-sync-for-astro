@@ -237,6 +237,15 @@ above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompil
 `message`. `export` warns on standard error when Redirection isn't active, so standard output
 stays JSON, and exits with status 1 when Redirection's table can't be read.
 
+## Uninstall
+
+Deleting the plugin (Plugins → Delete, or `wp plugin uninstall`) removes everything it keeps, on
+every site of a network: the options below, the generated secret waiting to be shown, and the
+pending retries. Redirection's rules and settings stay. With a persistent object cache, a
+generated secret that was never shown stays in the cache until it expires, 10 minutes after it
+was made. Deactivating the plugin only cancels the retries; the settings stay for when it is
+activated again.
+
 ## Options
 
 What the plugin stores, for each site:
@@ -264,11 +273,12 @@ pnpm stan           # PHPStan, level 8
 pnpm test:php       # PHPUnit, unit suite (no WordPress needed)
 pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
 pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
+pnpm test:php:multisite    # PHPUnit, the integration tests that also run on a multisite network
 pnpm smoke:plugin   # the plugin smoke test, in wp-env
 pnpm contract:check # tests/contract/ equals the packages repository's contract/
 pnpm contract:sync  # refreshes tests/contract/ from it
 pnpm check          # everything above that needs no Docker, in order
-pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smoke test
+pnpm check:full     # pnpm check, then wp-env: integration suites and plugin smoke test
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the definition of done that these checks enforce.
@@ -276,15 +286,18 @@ pnpm check:full     # pnpm check, then wp-env: integration suite and plugin smok
 The PHP tools are Composer dev dependencies; their settings are in `phpcs.xml.dist` and
 `phpstan.neon.dist`. PHPStan has no baseline: fix what it finds rather than recording it.
 
-PHPUnit has two suites, each with its own configuration file:
+PHPUnit has three suites, each with its own configuration file:
 
 - `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
 - `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
   The tests use their own table prefix, so the local site's content is left alone.
+- `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
+  network, run by the test library as multisite. Uninstalling is one.
 
 `pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
-front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin. It
-fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
+front page, the admin screens and the REST routes, then it deactivates and uninstalls the plugin and
+checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
+so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
 runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
 only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
 add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for

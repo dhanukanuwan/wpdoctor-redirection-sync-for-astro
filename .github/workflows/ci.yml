@@ -95,5 +95,7 @@ jobs:
         run: pnpm wp-env start
       - name: PHPUnit, integration suite
         run: pnpm test:php:integration
+      - name: PHPUnit, integration suite on multisite
+        run: pnpm test:php:multisite
       - name: Plugin smoke test
         run: pnpm smoke:plugin
