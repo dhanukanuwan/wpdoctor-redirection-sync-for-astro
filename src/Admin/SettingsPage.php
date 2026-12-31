@@ -7,13 +7,20 @@
 
 namespace WPDoctor\AstroHeadlessBridge\Admin;
 
+use Closure;
 use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
+use WPDoctor\AstroHeadlessBridge\Core\Secret;
 use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
 use WPDoctor\AstroHeadlessBridge\Plugin;
 
 /**
- * The settings screen, through the Settings API: the frontend URLs, the module switches and a
- * link to the documentation. Only users who can manage options see or change it.
+ * The settings screen, through the Settings API: the frontend URLs, the module switches, the
+ * shared secret and a link to the documentation. Only users who can manage options see or change
+ * it.
+ *
+ * The screen never shows the secret, only whether one is set and where it comes from. A newly
+ * generated secret is shown once, to the user who generated it, so it can be copied to the
+ * frontends.
  */
 final class SettingsPage {
 
@@ -43,11 +50,31 @@ final class SettingsPage {
 	private const FRONTENDS_FIELD_ID = 'wpdoctor-frontends';
 
 	/**
+	 * The admin-post.php action and nonce action that generate a secret.
+	 */
+	public const GENERATE_SECRET_ACTION = 'wpdoctor_generate_secret';
+
+	/**
+	 * The transient that holds a new secret until its user has seen it once, followed by the
+	 * user's ID.
+	 */
+	private const NEW_SECRET_TRANSIENT = 'wpdoctor_new_secret_';
+
+	/**
+	 * Gives the site's secret.
+	 *
+	 * @var Closure(): Secret
+	 */
+	private Closure $secret;
+
+	/**
 	 * Sets up the screen.
 	 *
-	 * @param Plugin $plugin The running plugin.
+	 * @param Plugin                   $plugin The running plugin.
+	 * @param (Closure(): Secret)|null $secret Gives the site's secret. Default: Secret::from_wordpress().
 	 */
-	public function __construct( private readonly Plugin $plugin ) {
+	public function __construct( private readonly Plugin $plugin, ?Closure $secret = null ) {
+		$this->secret = $secret ?? static fn (): Secret => Secret::from_wordpress();
 	}
 
 	/**
@@ -60,6 +87,7 @@ final class SettingsPage {
 		add_action( 'init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'register_fields' ) );
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
+		add_action( 'admin_post_' . self::GENERATE_SECRET_ACTION, array( $this, 'handle_generate_secret' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->plugin->file() ), array( $this, 'action_links' ) );
 	}
 
@@ -240,7 +268,132 @@ final class SettingsPage {
 		do_settings_sections( self::SLUG );
 		submit_button();
 		echo '</form>';
+
+		$this->render_secret_section();
 		echo '</div>';
+	}
+
+	/**
+	 * Prints the shared secret's section: where the secret comes from, a new secret once, and the
+	 * button that generates one.
+	 *
+	 * @return void
+	 */
+	private function render_secret_section(): void {
+		$secret = ( $this->secret )();
+
+		echo '<h2>' . esc_html__( 'Shared secret', 'wpdoctor-astro-headless-bridge' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Signs the requests between this site and its frontends. Each frontend needs the same secret, as its WPDOCTOR_SECRET environment variable.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+		printf(
+			'<p><span class="dashicons %s" aria-hidden="true"></span> %s</p>',
+			esc_attr( $secret->is_usable() ? 'dashicons-yes-alt' : 'dashicons-warning' ),
+			esc_html( self::secret_status( $secret ) )
+		);
+
+		$transient = self::NEW_SECRET_TRANSIENT . get_current_user_id();
+		$new       = get_transient( $transient );
+		if ( is_string( $new ) && '' !== $new ) {
+			delete_transient( $transient );
+			echo '<div class="notice notice-success inline"><p>';
+			echo esc_html__( 'A new secret was generated. Copy it now and set it on each frontend: it is not shown again.', 'wpdoctor-astro-headless-bridge' );
+			echo '</p><p>';
+			printf(
+				'<label class="screen-reader-text" for="wpdoctor-new-secret">%s</label><input type="text" id="wpdoctor-new-secret" class="large-text code" readonly value="%s" onfocus="this.select()">',
+				esc_html__( 'New secret', 'wpdoctor-astro-headless-bridge' ),
+				esc_attr( $new )
+			);
+			echo '</p></div>';
+		}
+
+		if ( Secret::SOURCE_CONSTANT === $secret->source() ) {
+			echo '<p class="description">' . esc_html__( 'To generate a secret here instead, remove WPDOCTOR_SECRET from wp-config.php.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+			return;
+		}
+
+		echo '<form action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" method="post">';
+		echo '<input type="hidden" name="action" value="' . esc_attr( self::GENERATE_SECRET_ACTION ) . '">';
+		wp_nonce_field( self::GENERATE_SECRET_ACTION );
+		if ( $secret->is_set() ) {
+			submit_button(
+				__( 'Replace the secret', 'wpdoctor-astro-headless-bridge' ),
+				'secondary',
+				'submit',
+				false,
+				array( 'onclick' => 'return confirm(' . wp_json_encode( __( 'Replace the secret? Every frontend stops syncing until it has the new one.', 'wpdoctor-astro-headless-bridge' ) ) . ');' )
+			);
+		} else {
+			submit_button( __( 'Generate a secret', 'wpdoctor-astro-headless-bridge' ), 'secondary', 'submit', false );
+		}
+		echo '</form>';
+	}
+
+	/**
+	 * One sentence on where the secret comes from and whether it is used.
+	 *
+	 * @param Secret $secret The secret.
+	 * @return string
+	 */
+	public static function secret_status( Secret $secret ): string {
+		$min = Secret::MIN_LENGTH;
+		if ( Secret::SOURCE_CONSTANT === $secret->source() ) {
+			if ( ! $secret->is_set() ) {
+				return __( 'WPDOCTOR_SECRET is defined in wp-config.php but empty, so nothing is signed. The secret in the settings, if any, is ignored.', 'wpdoctor-astro-headless-bridge' );
+			}
+			if ( ! $secret->is_usable() ) {
+				/* translators: %d: the shortest secret allowed, in characters. */
+				return sprintf( __( 'WPDOCTOR_SECRET in wp-config.php is shorter than %d characters, so nothing is signed.', 'wpdoctor-astro-headless-bridge' ), $min );
+			}
+			return __( 'A secret is set, by WPDOCTOR_SECRET in wp-config.php. It overrides the settings.', 'wpdoctor-astro-headless-bridge' );
+		}
+		if ( Secret::SOURCE_OPTION === $secret->source() ) {
+			if ( ! $secret->is_usable() ) {
+				/* translators: %d: the shortest secret allowed, in characters. */
+				return sprintf( __( 'The secret in the settings is shorter than %d characters, so nothing is signed. Replace it.', 'wpdoctor-astro-headless-bridge' ), $min );
+			}
+			return __( 'A secret is set, in the settings.', 'wpdoctor-astro-headless-bridge' );
+		}
+		return __( 'No secret is set, so nothing is signed. Generate one here, or define WPDOCTOR_SECRET in wp-config.php.', 'wpdoctor-astro-headless-bridge' );
+	}
+
+	/**
+	 * The Generate button's handler on admin-post.php: generates a secret, then goes back to the
+	 * screen, which shows it once.
+	 *
+	 * @return void
+	 */
+	public function handle_generate_secret(): void {
+		wp_safe_redirect( $this->generate_secret() );
+		exit;
+	}
+
+	/**
+	 * Checks the request's nonce and the user's capability, then stores a new secret and keeps it
+	 * for the user to see once. Stops with wp_die() when a check fails or WPDOCTOR_SECRET is
+	 * defined.
+	 *
+	 * @return string Where to go next: the screen.
+	 */
+	public function generate_secret(): string {
+		check_admin_referer( self::GENERATE_SECRET_ACTION );
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-astro-headless-bridge' ), '', array( 'response' => 403 ) );
+		}
+		if ( Secret::SOURCE_CONSTANT === ( $this->secret )()->source() ) {
+			wp_die(
+				esc_html__( 'WPDOCTOR_SECRET is defined in wp-config.php, and it overrides the settings, so no secret was generated.', 'wpdoctor-astro-headless-bridge' ),
+				'',
+				array(
+					'response'  => 409,
+					'back_link' => true,
+				)
+			);
+		}
+
+		$new = Secret::generate();
+		update_option( Secret::OPTION, $new, false );
+		set_transient( self::NEW_SECRET_TRANSIENT . get_current_user_id(), $new, 10 * MINUTE_IN_SECONDS );
+
+		return self::url();
 	}
 
 	/**

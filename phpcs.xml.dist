@@ -49,4 +49,10 @@
 	-->
 	<config name="testVersion" value="8.3-"/>
 	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- For the same reason it doesn't know enums (PHP 8.1), and takes $this in an enum's method
+	for $this in a plain function. -->
+	<rule ref="PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext">
+		<exclude-pattern>*/src/Core/Verification.php</exclude-pattern>
+	</rule>
 </ruleset>

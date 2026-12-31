@@ -28,7 +28,32 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
   normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
   valid URL, the list isn't changed and the screen names the line that is wrong.
 - **Modules:** a switch for each module.
+- **Shared secret:** signs the requests between WordPress and its frontends. The screen shows only
+  whether a secret is set and where it comes from. **Generate a secret** stores a new random one
+  (64 hex characters) and shows it once, to the user who generated it, to copy to each frontend's
+  `WPDOCTOR_SECRET` environment variable.
 - A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
+
+### `WPDOCTOR_SECRET`
+
+Define the secret in `wp-config.php` instead, and it overrides the one in the settings:
+
+```php
+define( 'WPDOCTOR_SECRET', 'the same value as on the frontends' );
+```
+
+The constant wins even when it is empty, so a staging site with a copy of production's database
+doesn't sign with production's secret: define it there with the staging secret, or empty to sign
+nothing. A secret shorter than 32 characters isn't used, from either place.
+
+### Request signature
+
+Requests between the two sides carry `X-WPDoctor-Timestamp` (Unix seconds) and
+`X-WPDoctor-Signature: sha256=<hex>`, the HMAC-SHA256 of `timestamp.METHOD.path.body` keyed with
+the secret. The path is the request target as sent, query string included. A receiver refuses a
+timestamp more than 300 seconds from its own clock, and checks the signature first, so it can tell
+clock skew apart from a wrong secret. The full rules and test vectors are in
+[tests/contract/signing.json](tests/contract/signing.json), shared with the Astro packages.
 
 ## Modules
 
@@ -36,9 +61,14 @@ The plugin is built from modules that can each be switched on and off. Redirect 
 module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
 plugin shows an admin notice to administrators and loads nothing else.
 
+## Options
+
+What the plugin stores, for each site:
+
 | Option               | What it holds                                                                                        |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
 | `wpdoctor_frontends` | The frontend URLs, normalized, as a list.                                                            |
+| `wpdoctor_secret`    | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
 | `wpdoctor_modules`   | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
 
 ## Development
