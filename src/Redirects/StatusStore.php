@@ -12,7 +12,7 @@ namespace WPDoctor\AstroHeadlessBridge\Redirects;
  * autoloaded: only the status panel and WP-CLI read it. Keyed by the frontend's normalized URL.
  *
  * @phpstan-import-type NotifyFields from NotifyResult
- * @phpstan-type Status array{frontend: string, time: int, result: NotifyResult, skipped: int|null}
+ * @phpstan-type Status array{frontend: string, time: int, result: NotifyResult, skipped: int|null, attempt: int}
  */
 final class StatusStore {
 
@@ -59,13 +59,15 @@ final class StatusStore {
 	 * @param int          $time     When the notify was sent, in Unix seconds.
 	 * @param int|null     $skipped  How many enabled rules the payload leaves out, or null when
 	 *                               they couldn't be read.
+	 * @param int          $attempt  0 for a notify after a change, n for retry n.
 	 * @return void
 	 */
-	public function put( string $frontend, NotifyResult $result, int $time, ?int $skipped ): void {
+	public function put( string $frontend, NotifyResult $result, int $time, ?int $skipped, int $attempt = 0 ): void {
 		$stored              = $this->stored();
 		$stored[ $frontend ] = array(
 			'time'    => $time,
 			'skipped' => $skipped,
+			'attempt' => $attempt,
 		) + $result->to_array();
 		update_option( self::OPTION, $stored, false );
 	}
@@ -110,11 +112,13 @@ final class StatusStore {
 			return null;
 		}
 		$skipped = $entry['skipped'] ?? null;
+		$attempt = $entry['attempt'] ?? 0;
 		return array(
 			'frontend' => $frontend,
 			'time'     => $time,
 			'result'   => $result,
 			'skipped'  => is_int( $skipped ) ? $skipped : null,
+			'attempt'  => is_int( $attempt ) && $attempt > 0 ? $attempt : 0,
 		);
 	}
 }

@@ -186,6 +186,16 @@ compile from its answer, and the number of rules the payload skips:
 | `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
 | `no-secret`          | This site has no usable secret, so nothing was sent                   |
 
+A notify that fails is retried by WP-Cron, for each frontend on its own (the
+`wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute
+after the failure, retry 2 two minutes after retry 1, and so on up to retry 10, about 55 minutes
+after the change. A success ends the retries, and a newer change starts them again from the
+beginning. Nothing is retried while this site has no secret: set one, then sync. The status keeps
+which attempt the result is from. WP-Cron runs only when the site gets visits, so on a quiet site
+the retries come later; a [real cron job](https://developer.wordpress.org/plugins/cron/hooking-wp-cron-into-the-system-task-scheduler/)
+keeps them on time. Deactivating the plugin or switching the module off cancels every pending
+retry.
+
 The request and every answer are described in
 [tests/contract/notify.json](tests/contract/notify.json) and its
 [README](tests/contract/README.md), shared with the Astro packages.
