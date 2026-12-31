@@ -50,19 +50,20 @@ final class RedirectsModule implements Module {
 
 	/**
 	 * {@inheritDoc}
-	 *
-	 * The change watcher hooks in here once it is built.
 	 */
 	public function register(): void {
 		( new SourceNotice( RuleSource::from_wordpress( ... ) ) )->register();
 		( new RulesEndpoint() )->register();
+		( new ChangeWatcher() )->register();
+		( new Notifier( new StatusStore() ) )->register();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * The retry queue's scheduled events are cleared here once it exists.
+	 * Cancels every pending retry.
 	 */
 	public function deactivate(): void {
+		( new RetryQueue() )->cancel_all();
 	}
 }

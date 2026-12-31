@@ -1,0 +1,21 @@
+{
+  "path": "/_wpdoctor/redirect-sync",
+  "body": "{\"event\":\"redirects.changed\"}",
+  "secret": "contract-test-secret-0123456789abcdef",
+  "now": 1798761600,
+  "requests": [
+    {"name":"a frontend at the root of its host","frontend":"https://www.example.com","method":"POST","url":"https://www.example.com/_wpdoctor/redirect-sync","path":"/_wpdoctor/redirect-sync","headers":{"Content-Type":"application/json","X-WPDoctor-Timestamp":"1798761600","X-WPDoctor-Signature":"sha256=aad7cc8fba2198bd4c1542d7775acd1d2d1e953e0d649d929f2319bfbf678dec"},"body":"{\"event\":\"redirects.changed\"}"},
+    {"name":"a frontend below a path: the path is signed too","frontend":"https://example.com/shop","method":"POST","url":"https://example.com/shop/_wpdoctor/redirect-sync","path":"/shop/_wpdoctor/redirect-sync","headers":{"Content-Type":"application/json","X-WPDoctor-Timestamp":"1798761600","X-WPDoctor-Signature":"sha256=1b55244da11c8cea1d83b6509f763a7f1f9df29ed3f36cb0ce9ab5a0f4d64b77"},"body":"{\"event\":\"redirects.changed\"}"}
+  ],
+  "answers": [
+    {"name":"synced","when":"The frontend pulled the rules and stored a version it didn't have","status":200,"body":{"version":"a12f51289dd321fec5b727fc0bf811b018242ca1f62934c3ddec52d08420e41a","count":8,"changed":true,"uncompilable":[13]}},
+    {"name":"unchanged","when":"The frontend pulled the rules and already had their version","status":200,"body":{"version":"a12f51289dd321fec5b727fc0bf811b018242ca1f62934c3ddec52d08420e41a","count":8,"changed":false,"uncompilable":[13]}},
+    {"name":"expired","when":"The signature check gave expired","status":401,"body":{"error":"signature","signature":"expired","message":"The signature is right, but it is more than 300 seconds old by this site's clock."}},
+    {"name":"future","when":"The signature check gave future","status":401,"body":{"error":"signature","signature":"future","message":"The signature is right, but it is more than 300 seconds ahead of this site's clock."}},
+    {"name":"bad-signature","when":"The signature check gave bad-signature","status":401,"body":{"error":"signature","signature":"bad-signature","message":"The signature doesn't match: WordPress and this site have different secrets."}},
+    {"name":"malformed","when":"The signature check gave malformed","status":401,"body":{"error":"signature","signature":"malformed","message":"The signature headers are missing or malformed."}},
+    {"name":"no-secret","when":"The frontend has no secret configured","status":503,"body":{"error":"no-secret","message":"This site has no WPDOCTOR_SECRET to check the signature with."}},
+    {"name":"wordpress","when":"Pulling the rules from WordPress failed","status":502,"body":{"error":"wordpress","message":"WordPress answered 503 (wpdoctor_rules_unavailable) to the rules request."}},
+    {"name":"storage","when":"Storing the rules failed","status":502,"body":{"error":"storage","message":"The rules could not be written to storage."}}
+  ]
+}

@@ -25,6 +25,11 @@ namespace Redirection\Database\Schema {
 namespace {
 
 	/**
+	 * Redirection's main plugin file.
+	 */
+	const REDIRECTION_FILE = '';
+
+	/**
 	 * A redirect rule, built from a row of the rules table.
 	 */
 	class Red_Item {
@@ -76,6 +81,57 @@ namespace {
 		 * @return string
 		 */
 		public function get_action_data() {}
+
+		/**
+		 * Adds a rule.
+		 *
+		 * @param array<string, mixed> $details The rule's fields.
+		 * @return Red_Item|WP_Error
+		 */
+		public static function create( array $details ) {}
+
+		/**
+		 * A stored rule.
+		 *
+		 * @param int $id The rule's ID.
+		 * @return Red_Item|false
+		 */
+		public static function get_by_id( $id ) {}
+
+		/**
+		 * @return void
+		 */
+		public function enable() {}
+
+		/**
+		 * @return void
+		 */
+		public function disable() {}
+
+		/**
+		 * @return void
+		 */
+		public function delete() {}
+	}
+
+	/**
+	 * A group of rules.
+	 */
+	class Red_Group {
+		/**
+		 * Adds a group.
+		 *
+		 * @param string $name      Group name.
+		 * @param int    $module_id Module ID: 1 for WordPress.
+		 * @param bool   $enabled   Whether the group is enabled.
+		 * @return Red_Group|false
+		 */
+		public static function create( $name, $module_id, $enabled = true ) {}
+
+		/**
+		 * @return int
+		 */
+		public function get_id() {}
 	}
 
 	/**
@@ -133,4 +189,12 @@ namespace {
 		 */
 		public static function reset() {}
 	}
+
+	/**
+	 * Stores Redirection's settings, merged with the ones already stored.
+	 *
+	 * @param array<string, mixed> $settings The settings to change.
+	 * @return array<string, mixed> All the settings.
+	 */
+	function red_set_options( array $settings = array() ) {}
 }

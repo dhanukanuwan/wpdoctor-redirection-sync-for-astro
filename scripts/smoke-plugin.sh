@@ -5,12 +5,15 @@
 #      each time loads the front page, the admin screens and the REST routes listed below. The
 #      plugin's own routes must refuse an anonymous request (401) and answer an administrator
 #      who signs in with an Application Password (200).
+#      With Redirection active it also makes a change and checks that the notify to a frontend
+#      that can't be reached is recorded as unreachable, and that its retry is scheduled and
+#      runs.
 #   2. Deactivates and uninstalls the plugin.
 #   3. Fails if wp-content/debug.log holds anything: errors, warnings, notices or deprecations.
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
-# Afterwards both plugins are put back the way they were, and the Application Password is
-# deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
+# Afterwards both plugins and the options the notify step sets are put back the way they were,
+# and the Application Password and any retry the notify step left are deleted. wp-env maps this repository in as the plugin's folder, so the uninstall always keeps its
 # files (--skip-delete).
 #
 # Usage: sh scripts/smoke-plugin.sh
@@ -33,6 +36,11 @@ REST_ROUTES='/'
 ADMIN_REST_ROUTES='/wpdoctor/v1/redirects'
 APP_PASSWORD_NAME=wpdoctor-smoke-plugin
 
+# The notify step's frontend: a port nothing listens on, so the notify fails at once.
+SMOKE_FRONTEND=http://localhost:9
+# The options it sets, saved first and put back afterwards.
+NOTIFY_OPTIONS='wpdoctor_frontends wpdoctor_secret wpdoctor_redirects_status'
+
 # Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
 # Each with its reason:
 #   plugin_updater: the plugin is released on GitHub and updates itself from there, through the
@@ -43,6 +51,7 @@ TMP=$(mktemp -d)
 COOKIES=$TMP/cookies.txt
 STATE_SAVED=
 APP_PASSWORD=
+OPTIONS_SAVED=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -86,11 +95,34 @@ delete_app_passwords() {
 	done
 }
 
-# Puts Redirection, this plugin and Plugin Check back the way they were, and deletes the
-# Application Password.
+# Saves the notify step's options, as JSON, or notes that an option isn't set.
+save_options() {
+	for option in $NOTIFY_OPTIONS; do
+		if ! "$WP_ENV" run cli wp option get "$option" --format=json >"$TMP/option-$option" 2>/dev/null; then
+			rm -f "$TMP/option-$option"
+		fi
+	done
+	OPTIONS_SAVED=1
+}
+
+# Puts the notify step's options back: each saved value, or no option. Cancels its retries.
+restore_options() {
+	"$WP_ENV" run cli wp eval 'wp_unschedule_hook( "wpdoctor_redirects_retry" );' >/dev/null 2>&1 || true
+	for option in $NOTIFY_OPTIONS; do
+		if [ -f "$TMP/option-$option" ]; then
+			"$WP_ENV" run cli wp option update "$option" "$(cat "$TMP/option-$option")" --format=json >/dev/null 2>&1 || true
+		else
+			"$WP_ENV" run cli wp option delete "$option" >/dev/null 2>&1 || true
+		fi
+	done
+}
+
+# Puts Redirection, this plugin, Plugin Check and the notify step's options back the way they
+# were, and deletes the Application Password.
 restore() {
 	status=$?
 	[ -n "$APP_PASSWORD" ] && delete_app_passwords
+	[ -n "$OPTIONS_SAVED" ] && restore_options
 	if [ -n "$STATE_SAVED" ]; then
 		"$WP_ENV" run cli wp plugin deactivate plugin-check >/dev/null 2>&1 || true
 		[ "$WAS_REDIRECTION_ACTIVE" = yes ] && "$WP_ENV" run cli wp plugin activate redirection >/dev/null 2>&1
@@ -166,6 +198,25 @@ set_active redirection yes
 set_active "$SLUG" no
 set_active "$SLUG" yes
 load_pages
+
+step 'Notify a frontend after a change'
+save_options
+wp option update wpdoctor_frontends "[\"$SMOKE_FRONTEND\"]" --format=json >/dev/null
+wp option update wpdoctor_secret "$(cli php -r 'echo bin2hex(random_bytes(32));')" >/dev/null
+"$WP_ENV" run cli wp option delete wpdoctor_redirects_status >/dev/null 2>&1 || true
+# One of Redirection's rule hooks, as its own code fires it: the change is announced at shutdown
+# of this WP-CLI run, and the notify fails to connect.
+wp eval 'do_action( "redirection_redirect_deleted", null );' >/dev/null
+result=$(wp eval "\$status = ( new WPDoctor\\AstroHeadlessBridge\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['result']->result;")
+[ "$result" = unreachable ] || fail "the notify to $SMOKE_FRONTEND was recorded as \"$result\", expected unreachable"
+printf '  %s: unreachable, as expected\n' "$SMOKE_FRONTEND"
+retries=$(wp cron event list --hook=wpdoctor_redirects_retry --format=count)
+[ "$retries" = 1 ] || fail "expected 1 retry scheduled, found $retries"
+wp cron event run wpdoctor_redirects_retry >/dev/null
+attempt=$(wp eval "\$status = ( new WPDoctor\\AstroHeadlessBridge\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['attempt'];")
+[ "$attempt" = 1 ] || fail "the retry was recorded as attempt $attempt, expected 1"
+printf '  retry 1 ran and failed, as expected\n'
+restore_options
 
 step 'Activate with Redirection inactive'
 set_active redirection no
