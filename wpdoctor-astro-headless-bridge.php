@@ -20,3 +20,21 @@ defined( 'ABSPATH' ) || exit;
 
 define( 'WPDOCTOR_AHB_VERSION', '0.0.0' );
 define( 'WPDOCTOR_AHB_FILE', __FILE__ );
+
+// Checked first, with a class that parses on PHP 7.0 and later: the rest of the plugin needs 8.3.
+require_once __DIR__ . '/src/Requirements.php';
+
+$wpdoctor_ahb_unmet = WPDoctor\AstroHeadlessBridge\Requirements::unmet( PHP_VERSION, (string) get_bloginfo( 'version' ) );
+if ( array() !== $wpdoctor_ahb_unmet ) {
+	WPDoctor\AstroHeadlessBridge\Requirements::show_notice( $wpdoctor_ahb_unmet );
+	return;
+}
+unset( $wpdoctor_ahb_unmet );
+
+if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
+	WPDoctor\AstroHeadlessBridge\Requirements::show_missing_autoloader_notice();
+	return;
+}
+require_once __DIR__ . '/vendor/autoload.php';
+
+WPDoctor\AstroHeadlessBridge\Plugin::start( __FILE__ );

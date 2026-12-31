@@ -18,6 +18,16 @@ later versions show up in Dashboard → Updates like any other plugin's.
 
 Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https://wpdoctor.se/).
 
+## Modules
+
+The plugin is built from modules that can each be switched on and off. Redirect sync is the first
+module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
+plugin shows an admin notice to administrators and loads nothing else.
+
+| Option             | What it holds                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `wpdoctor_modules` | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
+
 ## Development
 
 You need Node 24 (`nvm use`), pnpm (`corepack enable`, or `npx pnpm@12`), PHP 8.3 or later with

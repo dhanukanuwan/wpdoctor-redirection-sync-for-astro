@@ -1,0 +1,66 @@
+<?php
+/**
+ * The redirect sync module.
+ *
+ * @package WPDoctor\AstroHeadlessBridge
+ */
+
+namespace WPDoctor\AstroHeadlessBridge\Redirects;
+
+use WPDoctor\AstroHeadlessBridge\Module;
+
+/**
+ * Redirect sync: serves the Redirection plugin's enabled rules to the Astro frontend, and tells
+ * the frontend when they change. On by default, since it is the plugin's first feature.
+ */
+final class RedirectsModule implements Module {
+
+	/**
+	 * The module's ID.
+	 */
+	public const ID = 'redirects';
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function id(): string {
+		return self::ID;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function label(): string {
+		return __( 'Redirect sync', 'wpdoctor-astro-headless-bridge' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function description(): string {
+		return __( 'Applies the Redirection plugin\'s redirects on the Astro frontend, and updates them there within about a minute of every change.', 'wpdoctor-astro-headless-bridge' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function enabled_by_default(): bool {
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The rules endpoint and the change watcher hook in here as they are built.
+	 */
+	public function register(): void {
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The retry queue's scheduled events are cleared here once it exists.
+	 */
+	public function deactivate(): void {
+	}
+}

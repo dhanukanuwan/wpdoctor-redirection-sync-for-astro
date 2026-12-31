@@ -8,6 +8,7 @@
 namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use WPDoctor\AstroHeadlessBridge\Plugin;
 
 /**
  * The plugin loads, defines its constants, and its header agrees with the other places that state
@@ -27,6 +28,30 @@ final class PluginFileTest extends TestCase {
 	public function test_plugin_defines_its_constants(): void {
 		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/', WPDOCTOR_AHB_VERSION );
 		$this->assertSame( realpath( self::PLUGIN_DIR . '/wpdoctor-astro-headless-bridge.php' ), realpath( WPDOCTOR_AHB_FILE ) );
+	}
+
+	/**
+	 * On a supported PHP and WordPress, with the autoloader in place, the main file starts the
+	 * plugin: activation, deactivation and plugins_loaded, all on the one running instance.
+	 */
+	public function test_main_file_starts_the_plugin(): void {
+		$plugin = Plugin::instance();
+		$this->assertNotNull( $plugin );
+		$this->assertSame( realpath( WPDOCTOR_AHB_FILE ), realpath( $plugin->file() ) );
+
+		$hooks = array();
+		foreach ( $GLOBALS['wpdoctor_unit_hooks'] as $hook ) {
+			$hooks[ $hook[0] ] = $hook[1];
+		}
+		$this->assertSame(
+			array(
+				'activate_wpdoctor-astro-headless-bridge.php' => array( $plugin, 'activate' ),
+				'deactivate_wpdoctor-astro-headless-bridge.php' => array( $plugin, 'deactivate' ),
+				'plugins_loaded' => array( $plugin, 'boot' ),
+			),
+			$hooks
+		);
+		$this->assertSame( $plugin, Plugin::start( WPDOCTOR_AHB_FILE ), 'starting again gives the same plugin' );
 	}
 
 	/**
