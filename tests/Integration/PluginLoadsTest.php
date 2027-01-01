@@ -34,6 +34,7 @@ final class PluginLoadsTest extends WP_UnitTestCase {
 		$this->assertSame( 'wpdoctor-redirection-sync-for-astro', $data['TextDomain'] );
 		$this->assertSame( '8.3', $data['RequiresPHP'] );
 		$this->assertSame( '6.7', $data['RequiresWP'] );
+		$this->assertSame( 'redirection', $data['RequiresPlugins'] );
 	}
 
 	/**

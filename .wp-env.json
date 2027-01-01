@@ -3,7 +3,7 @@
   "testsEnvironment": false,
   "core": "https://wordpress.org/wordpress-7.2.zip",
   "phpVersion": "8.3",
-  "plugins": [".", "https://downloads.wordpress.org/plugin/redirection.5.10.1.zip"],
+  "plugins": ["https://downloads.wordpress.org/plugin/redirection.5.10.1.zip", "."],
   "config": {
     "WP_DEBUG": true,
     "WP_DEBUG_LOG": true,

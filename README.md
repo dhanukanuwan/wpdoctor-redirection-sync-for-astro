@@ -10,8 +10,9 @@ that use WordPress as a headless CMS with an Astro frontend. Published by
 Editors keep managing redirects in Redirection, and the Astro frontend applies them within about a
 minute of every change. The plugin serves the rules and tells the frontend when they change.
 
-The plugin does only this. It needs Redirection, doesn't work with other redirect plugins, and
-doesn't connect anything else in WordPress to Astro.
+The plugin does only this. It needs Redirection: its header says `Requires Plugins: redirection`,
+so WordPress won't activate it without Redirection active. It doesn't work with other redirect
+plugins, and it doesn't connect anything else in WordPress to Astro.
 
 On the Astro side, the
 [`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge) integration
@@ -87,8 +88,11 @@ It doesn't call Redirection's classes, so it reads the same data whichever of Re
 code trees is loaded (`REDIRECTION_REFACTOR`). Like Redirection's own front end, it takes every
 enabled rule, whatever its group, ordered by position and then by ID.
 
-While Redirection isn't active, or its table is missing, the frontends get no rules, and
-administrators see a notice on the Dashboard, the Plugins screen and the settings screen.
+WordPress won't activate the plugin without Redirection active (`Requires Plugins: redirection`),
+and the Plugins screen doesn't offer to deactivate Redirection while the plugin is active. Redirection
+can still be deactivated in other ways, such as `wp plugin deactivate`, and its table can be
+missing. Then the frontends get no rules, and administrators see a notice on the Dashboard, the
+Plugins screen and the settings screen.
 
 Each rule's flags are resolved as Redirection resolves them: the site's defaults, then the
 rule's stored flags. A rule whose stored flags lack `flag_regex` is matched as a plain path even
@@ -384,8 +388,10 @@ PHPUnit has three suites, each with its own configuration file:
 - `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
   network, run by the test library as multisite. Uninstalling is one.
 
-`pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
-front page, the admin screens and the REST routes. With Redirection active it also runs
+`pnpm smoke:plugin` activates the plugin with Redirection active, and loads the front page, the
+admin screens and the REST routes. Later it checks that WordPress refuses to activate the plugin
+while Redirection is inactive, and loads the same pages again after Redirection is deactivated
+under the active plugin. With Redirection active it also runs
 Redirection's own `wp redirection import`, and checks that it sends exactly one signed notify to
 each frontend (`tests/smoke/notify-capture.php` answers them). With the REST API locked to
 logged-in users (`tests/smoke/rest-login-required.php`, a must-use plugin for that step), a signed

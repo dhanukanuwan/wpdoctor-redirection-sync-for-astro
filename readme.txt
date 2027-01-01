@@ -14,7 +14,7 @@ Syncs the redirects managed in the Redirection plugin to a headless Astro site.
 
 For a WordPress site that is used as a headless CMS with an Astro frontend, and whose redirects are managed in the [Redirection](https://wordpress.org/plugins/redirection/) plugin. Editors keep managing redirects in Redirection, and the Astro site applies them within about a minute of every change.
 
-The plugin does only this. It needs Redirection. It doesn't work with other redirect plugins, and it doesn't connect anything else in WordPress to Astro.
+The plugin does only this. It needs Redirection, and WordPress won't activate it without Redirection active. It doesn't work with other redirect plugins, and it doesn't connect anything else in WordPress to Astro.
 
 On the Astro site, the `@wpdoctor/astro-redirect-sync` integration receives the rules and applies them in Astro's middleware.
 
@@ -24,7 +24,7 @@ Documentation: [wpdoctor.se](https://wpdoctor.se/).
 
 == Installation ==
 
-1. Install and activate the [Redirection](https://wordpress.org/plugins/redirection/) plugin, if the site doesn't have it yet.
+1. Install and activate the [Redirection](https://wordpress.org/plugins/redirection/) plugin, if the site doesn't have it yet. WordPress won't activate this plugin without it.
 2. Download `wpdoctor-redirection-sync-for-astro.zip` from the newest release on [GitHub](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/releases). Not the "Source code" zip: WordPress would install that as a second plugin.
 3. In WordPress, go to Plugins → Add New Plugin → Upload Plugin, choose the zip, and install and activate it.
 4. Set it up under Settings → Redirection Sync for Astro.

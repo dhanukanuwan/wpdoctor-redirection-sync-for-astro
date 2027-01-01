@@ -1,8 +1,10 @@
 #!/bin/sh
 # Smoke test for the WordPress plugin, in a running wp-env (`pnpm wp-env start`).
 #
-#   1. Activates the plugin with Redirection active, then again with Redirection inactive, and
-#      each time loads the front page, the admin screens and the REST routes listed below. The
+#   1. Activates the plugin with Redirection active and loads the front page, the admin screens
+#      and the REST routes listed below. Later, WordPress must refuse to activate it while
+#      Redirection is inactive (its Requires Plugins header); and when Redirection is deactivated
+#      after it, as WP-CLI can, the same pages must still load. The
 #      plugin's own routes must refuse an anonymous request (401) and answer an administrator
 #      who signs in with an Application Password (200).
 #      With Redirection active it also makes a change and checks that the notify to a frontend
@@ -307,13 +309,13 @@ expect_on_settings 'Not notified yet.' 'the frontend, with no status data'
 # One of Redirection's rule hooks, as its own code fires it: the change is announced at shutdown
 # of this WP-CLI run, and the notify fails to connect.
 wp eval 'do_action( "redirection_redirect_deleted", null );' >/dev/null
-result=$(wp eval "\$status = ( new WPDoctor\\AstroHeadlessBridge\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['result']->result;")
+result=$(wp eval "\$status = ( new WPDoctor\\RedirectionSync\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['result']->result;")
 [ "$result" = unreachable ] || fail "the notify to $SMOKE_FRONTEND was recorded as \"$result\", expected unreachable"
 printf '  %s: unreachable, as expected\n' "$SMOKE_FRONTEND"
 retries=$(wp cron event list --hook=wpdoctor_redirects_retry --format=count)
 [ "$retries" = 1 ] || fail "expected 1 retry scheduled, found $retries"
 wp cron event run wpdoctor_redirects_retry >/dev/null
-attempt=$(wp eval "\$status = ( new WPDoctor\\AstroHeadlessBridge\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['attempt'];")
+attempt=$(wp eval "\$status = ( new WPDoctor\\RedirectionSync\\Redirects\\StatusStore() )->get( '$SMOKE_FRONTEND' ); echo null === \$status ? 'none' : \$status['attempt'];")
 [ "$attempt" = 1 ] || fail "the retry was recorded as attempt $attempt, expected 1"
 printf '  retry 1 ran and failed, as expected\n'
 expect_on_settings '<strong>Unreachable</strong>' 'the unreachable result'
@@ -344,7 +346,7 @@ rules_url="$WP_URL/wp-json$ADMIN_REST_ROUTES"
 expect_status 401 "$rules_url"
 grep -q -F '"rest_not_logged_in"' "$TMP/body" || fail 'the REST lock did not refuse an unsigned request for the rules'
 # One header per line, as curl's -H @file reads them.
-wp eval "foreach ( WPDoctor\\AstroHeadlessBridge\\Core\\Secret::from_wordpress()->signer()->headers( 'GET', '/wp-json$ADMIN_REST_ROUTES' ) as \$name => \$value ) { echo \$name, ': ', \$value, PHP_EOL; }" >"$TMP/signed-headers"
+wp eval "foreach ( WPDoctor\\RedirectionSync\\Core\\Secret::from_wordpress()->signer()->headers( 'GET', '/wp-json$ADMIN_REST_ROUTES' ) as \$name => \$value ) { echo \$name, ': ', \$value, PHP_EOL; }" >"$TMP/signed-headers"
 expect_200 "$rules_url" -H "@$TMP/signed-headers"
 grep -q -F '"rules"' "$TMP/body" || fail 'the signed request got past the REST lock but not the rules'
 sed 's/^\(X-WPDoctor-Signature: \).*/\1sha256=0000000000000000000000000000000000000000000000000000000000000000/' "$TMP/signed-headers" >"$TMP/bad-headers"
@@ -417,9 +419,9 @@ step 'Updates from GitHub'
 # show without asking GitHub. WordPress's own check runs again when the Plugins screen loads.
 UPDATE_SEEDED=1
 wp eval '
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
-use WPDoctor\AstroHeadlessBridge\Updater\UpdateCheck;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\UpdateCheck;
+use WPDoctor\RedirectionSync\Updater\Updater;
 $repository = ( new Updater( WPDOCTOR_RSA_FILE ) )->own_repository();
 $release    = new Release( "99.0.0", "v99.0.0", Release::package_url( $repository, "v99.0.0" ), "https://github.com/" . $repository . "/releases/tag/v99.0.0", "2027-01-15T10:00:00Z", "### Minor Changes\n\n- A release made up by the smoke test." );
 $readme     = "=== WPDoctor Redirection Sync for Astro ===\nRequires at least: 6.7\nTested up to: 7.2\nRequires PHP: 8.3\n\n== Description ==\n\nThe smoke test'"'"'s description.\n";
@@ -453,9 +455,20 @@ grep -q -F "View version 99.0.0 details" "$TMP/body" && fail 'the made-up update
 printf '  Check for updates: GitHub asked again; the notice says "%s"\n' "$(grep -o "<div class=\"notice[^>]*><p>[^<]*" "$TMP/body" | grep -F "$notice" | head -n 1 | sed 's/.*<p>//')"
 
 step 'Activate with Redirection inactive'
-set_active redirection no
 set_active "$SLUG" no
+set_active redirection no
+if wp_env run cli wp plugin activate "$SLUG" >"$TMP/activate" 2>&1; then
+	fail 'WordPress activated the plugin while Redirection is inactive'
+fi
+grep -q -F 'requires 1 plugin to be installed and activated: Redirection' "$TMP/activate" ||
+	fail "activating without Redirection did not fail for the missing Redirection: $(cat "$TMP/activate")"
+is_active "$SLUG" && fail 'the plugin is active after WordPress refused to activate it'
+printf '  refused: the plugin requires Redirection\n'
+
+step 'Redirection deactivated after the plugin'
+set_active redirection yes
 set_active "$SLUG" yes
+set_active redirection no
 load_pages
 
 step 'Deactivate and uninstall'

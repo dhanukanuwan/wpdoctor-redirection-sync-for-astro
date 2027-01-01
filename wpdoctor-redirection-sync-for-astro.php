@@ -6,6 +6,7 @@
  * Version:           0.0.0
  * Requires at least: 6.7
  * Requires PHP:      8.3
+ * Requires Plugins:  redirection
  * Author:            Dhanuka Gunarathna
  * Author URI:        https://wpdoctor.se/
  * License:           GPL-3.0-or-later
