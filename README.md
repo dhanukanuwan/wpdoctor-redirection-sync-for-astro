@@ -1,498 +1,291 @@
 # WPDoctor Redirection Sync for Astro
 
-A WordPress plugin that syncs the redirects managed in the
-[Redirection](https://wordpress.org/plugins/redirection/) plugin to a headless Astro site. For sites
-that use WordPress as a headless CMS with an Astro frontend. Published by
-[WPDoctor](https://wpdoctor.se/).
+Keeps the redirects you manage in the [Redirection](https://wordpress.org/plugins/redirection/)
+plugin working on a headless Astro site. Published by [WPDoctor](https://wpdoctor.se/).
 
 **Status:** in development. Nothing is released yet.
 
-Editors keep managing redirects in Redirection, and the Astro frontend applies them within about a
-minute of every change. The plugin serves the rules and tells the frontend when they change.
+## Why this exists
 
-The plugin does only this. It needs Redirection: its header says `Requires Plugins: redirection`,
-so WordPress won't activate it without Redirection active. It doesn't work with other redirect
-plugins, and it doesn't connect anything else in WordPress to Astro.
+Many sites use WordPress as a headless CMS: editors write in WordPress, and an Astro site shows the
+pages to visitors. Visitors never reach WordPress, so the redirects editors make in the Redirection
+plugin stop working. A visitor who opens an old link gets a 404 from the Astro site.
 
-On the Astro side, the
-[`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge) integration
-receives the rules; it lives in its own repository,
-[astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge), with the other
-Astro packages.
+The usual workarounds all take redirects out of editors' hands. Developers copy the rules into the
+Astro config or the host's redirect file, and every change then waits for a developer and a deploy.
 
-The plugin is released on GitHub, not on wordpress.org. Install the zip from a release once, and
-later versions show up in Dashboard → Updates like any other plugin's.
+This plugin, with the Astro package
+[`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync),
+fixes that:
 
-Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https://wpdoctor.se/).
+- Editors keep managing redirects in Redirection, as they always have.
+- The Astro site applies every change within about a minute, with no rebuild and no deploy.
+- Each redirect behaves on the Astro site as it does in WordPress: same match, same target, same
+  status. The Astro package's matching is tested against Redirection itself.
+
+The plugin does only this. It needs the Redirection plugin, doesn't work with other redirect plugins,
+and doesn't connect anything else in WordPress to Astro.
+
+## How it works, in short
+
+1. An editor changes a redirect in Redirection.
+2. The plugin tells each Astro site that the rules changed, with a request signed by a secret the two
+   sites share.
+3. The Astro site fetches the new rules from WordPress and stores them.
+4. From then on, the Astro site answers old URLs with the redirect, as WordPress would.
+
+If a notice fails, the plugin retries it for about an hour, and the settings screen shows what went
+wrong.
+
+## What you need
+
+- **WordPress 6.7** or later, on **PHP 8.3** or later.
+- The **Redirection** plugin, installed and active. WordPress won't activate this plugin without it.
+- An **Astro site** with the
+  [`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync)
+  package. Its README covers the Astro side; you can set up both sides in the order below.
+- The two sites must reach each other. WordPress sends requests to the Astro site's address, over
+  `https` (plain `http` works only for `localhost`). The Astro site's server fetches the rules from
+  WordPress.
+
+## Install and set up
+
+### Step 1: Install and activate Redirection
+
+If the site doesn't have it yet: **Plugins → Add New Plugin**, search for **Redirection** (by John
+Godley), then **Install Now** and **Activate**. Open **Tools → Redirection** once, and finish its
+setup wizard so that it creates its database tables.
+
+### Step 2: Install this plugin
+
+1. Download `wpdoctor-redirection-sync-for-astro.zip` from the newest release on
+   [GitHub](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/releases). Take the
+   file with that name, **not** "Source code (zip)": WordPress would install that one as a broken,
+   second plugin.
+2. In WordPress, go to **Plugins → Add New Plugin → Upload Plugin**, choose the zip, then press
+   **Install Now** and **Activate Plugin**.
+
+Updates then show in **Dashboard → Updates** like any other plugin's, and WordPress's "Enable
+auto-updates" link works for it.
+
+### Step 3: Create the shared secret
+
+The secret signs every request between WordPress and the Astro site, so nobody else can trigger a
+sync or read your rules.
+
+1. Go to **Settings → Redirection Sync for Astro**.
+2. Under **Shared secret**, press **Generate a secret**.
+3. **Copy the secret now.** It is shown only once. You need it for the Astro site in step 4.
+
+Instead, you can set the secret in `wp-config.php`, which is handy when each environment needs its
+own (see [The secret in wp-config.php](#the-secret-in-wp-configphp)).
+
+### Step 4: Set up the Astro site
+
+Follow the
+[Astro package's setup](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync#install-and-set-up).
+You give the Astro site two values:
+
+- `WPDOCTOR_SECRET`: the secret from step 3.
+- `WPDOCTOR_WORDPRESS_URL`: this WordPress site's address, such as `https://cms.example.com`.
+
+Deploy the Astro site before you go on: WordPress can only notify a site that is running the
+package.
+
+### Step 5: Add the Astro site's address
+
+1. Back in **Settings → Redirection Sync for Astro**, under **Frontends**, enter the Astro site's
+   address in **Frontend URLs**, such as `https://www.example.com`. If the Astro site has a `base`
+   (it lives below a path), include it: `https://example.com/shop`.
+2. Several Astro sites can use the same WordPress: put one address per line.
+3. Press **Save Changes**.
+
+### Step 6: Sync and check
+
+1. At the top of the same screen, press **Sync now**.
+2. In the **Sync status** table, the **Result** column should say **Synced: new rules** (or
+   **Synced: already up to date**), and **Rules** should show how many redirects the Astro site
+   holds.
+3. If the result says something else, look it up in [Troubleshooting](#troubleshooting).
+
+### Step 7: Test a redirect
+
+Pick a redirect from **Tools → Redirection**, such as `/old-page/` to `/new-page/`, and open the old
+URL on the Astro site. Or, in a terminal:
+
+```sh
+curl -I https://www.example.com/old-page/
+```
+
+You should see the redirect's status and target:
+
+```http
+HTTP/2 301
+location: /new-page/
+x-redirect-by: redirection
+```
+
+From now on, every change in Redirection reaches the Astro site within about a minute. Nothing else
+needs doing.
 
 ## Settings
 
-**Settings → Redirection Sync for Astro**, for users who can manage options:
+All settings are in **Settings → Redirection Sync for Astro**, for users who can manage options.
 
-- **Sync status** (Redirect sync), at the top: for each frontend, its last
-  [notify](#notify) and when it was, the result, the rules it holds, the rules the payload skips,
-  the rules it couldn't compile (each linked to the rule in Redirection), and the next retry.
-  **Sync now** notifies every frontend, and each row's **Sync** button its own frontend; the
-  screen then says how many synced. Each frontend has up to 15 seconds to answer, so it can take
-  a moment.
-- **Frontend URLs:** the Astro sites that use this WordPress, one per line, such as
-  `https://www.example.com`. Each must use `https`, except on `localhost`, `*.localhost`,
-  `127.0.0.1` and `[::1]`, and may have a path but no query string or fragment. URLs are stored
-  normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
-  valid URL, the list isn't changed and the screen names the line that is wrong.
-- **Sync path** (Redirect sync): where each frontend receives the [notify](#notify), after its
-  URL. `/_wpdoctor/redirect-sync` unless you set another, and then it must equal the `syncPath`
-  option of the frontends' integration.
-- **Shared secret:** signs the requests between WordPress and its frontends. The screen shows only
-  whether a secret is set and where it comes from. **Generate a secret** stores a new random one
-  (64 hex characters) and shows it once, to the user who generated it, to copy to each frontend's
-  `WPDOCTOR_SECRET` environment variable.
-- A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
+| Setting           | What it is                                                                                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sync status**   | Each Astro site's last sync: when, the result, how many rules it holds, and any rules it can't use. **Sync now** syncs every site; each row's **Sync** button syncs one.                                                   |
+| **Frontend URLs** | The Astro sites to keep in sync, one address per line. `https` is required, except for `localhost`. Include the site's `base` path if it has one.                                                                          |
+| **Sync path**     | Where each Astro site receives the sync request, after its address. Leave it empty for the default, `/_wpdoctor/redirect-sync`. Change it only together with the Astro site's `syncPath` option; the two must be the same. |
+| **Shared secret** | Shows whether a secret is set and where it comes from. **Generate a secret** (or **Replace the secret**) makes a new one and shows it once.                                                                                |
 
-Redirect sync prints its status at the top of the screen, outside its settings form, on the
-`wpdoctor_settings_before_form` action.
+### The secret in wp-config.php
 
-### `WPDOCTOR_SECRET`
-
-Define the secret in `wp-config.php` instead, and it overrides the one in the settings:
+Define the secret in `wp-config.php`, and it takes the place of the one in the settings:
 
 ```php
-define( 'WPDOCTOR_SECRET', 'the same value as on the frontends' );
+define( 'WPDOCTOR_SECRET', 'the same value as on the Astro site' );
 ```
 
-The constant wins even when it is empty, so a staging site with a copy of production's database
-doesn't sign with production's secret: define it there with the staging secret, or empty to sign
-nothing. A secret shorter than 32 characters isn't used, from either place.
+- It must be at least 32 characters long. To make one, run `openssl rand -hex 32` in a terminal.
+- Use a different secret for each environment. A staging site with a copy of the production
+  database would otherwise sign with production's secret. On a copy that must not sync at all,
+  define it as an empty string: nothing is signed or sent.
+- Replacing the secret stops syncing until every Astro site has the new one.
 
-### Request signature
+### Trailing slashes
 
-Requests between the two sides carry `X-WPDoctor-Timestamp` (Unix seconds) and
-`X-WPDoctor-Signature: sha256=<hex>`, the HMAC-SHA256 of `timestamp.METHOD.path.body` keyed with
-the secret. The path is the request target as sent, query string included. A receiver refuses a
-timestamp more than 300 seconds from its own clock, and checks the signature first, so it can tell
-clock skew apart from a wrong secret. The full rules and test vectors are in
-[tests/contract/signing.json](tests/contract/signing.json), shared with the Astro packages.
+Keep Redirection's **Ignore trailing slashes** option switched on, both in Redirection's settings and
+in each redirect. It is on by default. A redirect then works whether the visitor's URL ends with a
+slash or not.
 
-## Redirect sync
+With it off, a redirect can fail on the Astro site even though it works in WordPress. This happens
+when the Astro site's `trailingSlash` setting adds or removes the slash before it looks at the
+redirects:
 
-Redirect sync is the whole plugin: there is nothing to switch on. On a site whose PHP or WordPress
-is older than the plugin needs, the plugin shows an admin notice to administrators and loads
-nothing else.
+| The Astro site's `trailingSlash` | A redirect with "Ignore trailing slashes" off never fires when its source URL |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| `'always'`                       | doesn't end with `/` and has no file extension, such as `/old-page`           |
+| `'never'`                        | ends with `/`, such as `/old-page/`                                           |
+| any                              | ends with two slashes or more, such as `/old-page//`                          |
+| `'ignore'`, Astro's default      | never: every redirect works as in WordPress                                   |
 
-### Redirection's rules
+You don't have to find these yourself. After each sync, the **Trailing slash** column of the sync
+status lists the redirects that can't fire, each linked to the redirect in Redirection, and a
+warning below the table says how to fix them.
 
-The plugin reads the [Redirection](https://redirection.me/) plugin's rules straight from its
-table, `{prefix}redirection_items`, and its default flags from the `redirection_options` option.
-It doesn't call Redirection's classes, so it reads the same data whichever of Redirection's two
-code trees is loaded (`REDIRECTION_REFACTOR`). Like Redirection's own front end, it takes every
-enabled rule, whatever its group, ordered by position and then by ID.
+### Sites that lock the REST API
 
-WordPress won't activate the plugin without Redirection active (`Requires Plugins: redirection`),
-and the Plugins screen doesn't offer to deactivate Redirection while the plugin is active. Redirection
-can still be deactivated in other ways, such as `wp plugin deactivate`, and its table can be
-missing. Then the frontends get no rules, and administrators see a notice on the Dashboard, the
-Plugins screen and the settings screen.
+Some sites allow only logged-in users into the WordPress REST API. The plugin lets the Astro site's
+signed request for the rules past such a lock, with nothing to configure, when the lock is a
+`rest_authentication_errors` filter that respects earlier authentication, as the
+[REST API handbook's example](https://developer.wordpress.org/rest-api/frequently-asked-questions/#require-authentication-for-all-requests)
+does.
 
-Each rule's flags are resolved as Redirection resolves them: the site's defaults, then the
-rule's stored flags. A rule whose stored flags lack `flag_regex` is matched as a plain path even
-when its `regex` column is set, as Redirection matches it, and a regex always matches the query
-exactly. Rules the frontend can't serve are left out and counted, under the first reason that
-applies:
-
-| Reason         | The rule                                                                       |
-| -------------- | ------------------------------------------------------------------------------ |
-| `condition`    | Matches on more than the URL (login state, referrer, cookie, …)                |
-| `action`       | Doesn't redirect to a URL (an error, a pass-through, a random post, nothing)   |
-| `code`         | Has a status outside 300–399, which WordPress won't redirect with              |
-| `empty-target` | Has no target and isn't a regex, so Redirection never redirects with it either |
-
-### Rules endpoint
-
-`GET /wp-json/wpdoctor/v1/redirects` (`/?rest_route=/wpdoctor/v1/redirects` without pretty
-permalinks) answers the rules the frontends apply:
-
-```json
-{
-  "schema": 1,
-  "version": "df826c7a…",
-  "generatedAt": "2027-01-01T00:00:00Z",
-  "rules": [
-    {
-      "id": 1,
-      "source": "/old-page",
-      "key": "/old-page",
-      "target": "/new-page",
-      "status": 301,
-      "regex": false,
-      "ignoreCase": true,
-      "ignoreTrailing": true,
-      "query": "exact"
-    }
-  ],
-  "skipped": { "total": 0, "byReason": { "condition": 0, "action": 0, "code": 0, "empty-target": 0 } }
-}
-```
-
-`version` is the SHA-256 of the rules, so it changes exactly when they do. It is also the
-response's `ETag`, and a request with `If-None-Match` set to it gets `304 Not Modified` with no
-body. The response carries `Cache-Control: no-store`, so no cache in between keeps a copy.
-
-The endpoint answers a request [signed](#request-signature) with the shared secret, or a user who
-can manage options, for example with an
-[Application Password](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/).
-Anyone else gets `401` (`403` for a logged-in user without the capability). A signature that
-fails says why in `data.signature`: `bad-signature`, `malformed`, or `expired` and `future`,
-which mean the secret is right but a clock is off. The signed path is the one WordPress receives,
-so a proxy in front of WordPress must not rewrite it. If Redirection's table can't be read, the
-answer is `503`, and the frontends keep the rules they have.
-
-**Sites that lock the REST API.** Some sites let only logged-in users into the REST API, usually
-with a `rest_authentication_errors` filter like the one in the
-[REST API handbook](https://developer.wordpress.org/rest-api/frequently-asked-questions/#require-authentication-for-all-requests),
-which lets through any request that something before it has authenticated. The plugin
-authenticates a signed request to this route on that same filter, first, so the frontends get
-the rules on a locked site with nothing to configure and no user logged in. A signature that
-fails is refused with the reason above, not the lock's "not logged in". Nothing else gets past the
-lock. Two kinds of lock still refuse the signed request: a filter that refuses anyone not logged in
-without looking at what came before it, and a lock outside WordPress, in the web server or a
-firewall. The frontend reports their `401` with the lock's error code. Let
-`/wp-json/wpdoctor/v1/redirects` through such a lock, or change the filter to keep an earlier
-`true`.
-
-The payload's full description, with an example and the rows it comes from, is in
-[tests/contract/payload.json](tests/contract/payload.json) and its
-[README](tests/contract/README.md), shared with the Astro packages.
-
-### Change detection
-
-The plugin notices when what the rules endpoint serves changes, however the change was made:
-
-- A successful write to Redirection's REST routes for redirects, groups, bulk actions and imports.
-  Group toggles and bulk actions on every rule write to Redirection's table directly, so the route
-  is the only sign of them. Reads, failed requests, import dry runs and resetting hit counts
-  change nothing.
-- Redirection's hooks for a rule created, updated, deleted, enabled or disabled, from wp-admin,
-  WP-CLI, an import or Redirection's post monitor (a redirect added when a slug changes).
-- A change to the default flags in Redirection's settings. Other settings don't change any rule.
-- Redirection activated or deactivated.
-
-However many changes a request makes, they are announced once, at `shutdown`, after the response
-is finished (with `fastcgi_finish_request()` on PHP-FPM), so whoever made them doesn't wait. The
-announcement is an action other code can use too:
-
-```php
-add_action( 'wpdoctor_redirects_changed', function ( array $changes ) {
-	// $changes lists what changed, each once: hook names, `redirection_options`,
-	// `activated_plugin redirection/redirection.php`, or a REST method and route.
-} );
-```
-
-### Notify
-
-After a change, each frontend gets a signed request telling it to pull the rules:
-
-```http
-POST https://www.example.com/_wpdoctor/redirect-sync
-Content-Type: application/json
-X-WPDoctor-Timestamp: 1798761600
-X-WPDoctor-Signature: sha256=…
-
-{"event":"redirects.changed"}
-```
-
-The path after the frontend's URL is the **Sync path** setting, `/_wpdoctor/redirect-sync`
-unless you change it to match the frontends' `syncPath` option. It is `/` and one or more
-segments of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, with no trailing slash, at most 200
-characters; an empty field saves the default. A frontend below a path gets it there:
-`https://example.com/shop` is sent `/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
-another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
-frontend is kept in `wpdoctor_redirects_status`, with the rule count, the rules it couldn't
-compile and its trailing slash setting with the rules that setting keeps from firing (see
-[Trailing slashes](#trailing-slashes)), from its answer, and the number of rules the payload
-skips:
-
-| Result               | What happened                                                         |
-| -------------------- | --------------------------------------------------------------------- |
-| `ok`                 | The frontend pulled and stored the rules                              |
-| `clock-skew`         | The frontend found the signature right, but more than 300 seconds off |
-| `unauthorized`       | The frontend refused the signature: another secret                    |
-| `frontend-no-secret` | The frontend has no secret                                            |
-| `wordpress-failed`   | The frontend couldn't pull the rules from WordPress                   |
-| `storage-failed`     | The frontend couldn't store the rules                                 |
-| `invalid-response`   | A `200` answer that isn't the contract's                              |
-| `http-error`         | Any other answer, such as a proxy's error page; its status is kept    |
-| `timeout`            | No answer within 15 seconds                                           |
-| `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
-| `no-secret`          | This site has no usable secret, so nothing was sent                   |
-
-The status panel shows each result in words, with what to do about it. `clock-skew` is shown as
-clock skew, not as a refused signature: the secret is right, and only the clocks of the two sites
-are more than 5 minutes apart.
-
-#### Trailing slashes
-
-Keep Redirection's **Ignore trailing slashes** switched on, its default, both in Redirection's
-options and in each rule. Then a rule redirects on the Astro site whether its source URL is
-written with a trailing slash or without: `/old-page` and `/old-page/` alike.
-
-With it off, whether a rule can fire depends on the Astro site's `trailingSlash` setting. An Astro
-site with `trailingSlash: 'always'` adds the slash to every URL before it tries the redirects, and
-one with `'never'` takes it away. A rule that matches only the other spelling never fires there,
-though it works in WordPress:
-
-| The Astro site's `trailingSlash` | A rule with "Ignore trailing slashes" off never fires when                |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `'always'`                       | Its source doesn't end with `/` and has no file extension, as `/old-page` |
-| `'never'`                        | Its source ends with `/`, as `/old-page/`                                 |
-| any                              | Its source ends with two slashes or more, as `/old-page//`                |
-| `'ignore'`, Astro's default      | Nothing else: every rule works as in WordPress                            |
-
-The Astro site checks its rules on every sync and answers with the ones that can't fire. The
-status panel shows each frontend's setting in its **Trailing slash** column, with those rules
-linked to them in Redirection, and a warning below the table that says how to fix them: switch on
-"Ignore trailing slashes" in the rule, or write its source the way the Astro site spells URLs. For
-a regex rule, end the pattern with `/?$`. `wp wpdoctor redirects sync` says the same. For a regex
-rule, the Astro site reports only what it can be sure of from the pattern, such as `^/old-page$`.
-
-A notify that fails is retried by WP-Cron, for each frontend on its own (the
-`wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute
-after the failure, retry 2 two minutes after retry 1, and so on up to retry 10, about 55 minutes
-after the change. A success ends the retries, and a newer change starts them again from the
-beginning. Nothing is retried while this site has no secret: set one, then sync. The status keeps
-which attempt the result is from. WP-Cron runs only when the site gets visits, so on a quiet site
-the retries come later; a [real cron job](https://developer.wordpress.org/plugins/cron/hooking-wp-cron-into-the-system-task-scheduler/)
-keeps them on time. Deactivating the plugin cancels every pending retry.
-
-The request and every answer are described in
-[tests/contract/notify.json](tests/contract/notify.json) and its
-[README](tests/contract/README.md), shared with the Astro packages.
+Two kinds of lock still refuse it: a filter that refuses everyone not logged in, whatever came before,
+and a lock outside WordPress (the web server, a firewall, a security service). Allow
+`/wp-json/wpdoctor/v1/redirects` through such a lock. The sync status shows **The frontend couldn't
+pull the rules** until you do.
 
 ### WP-CLI
 
-The plugin adds these commands:
-
 ```sh
-wp wpdoctor redirects sync                     # notify every frontend now, as after a change
-wp wpdoctor redirects sync --frontend=<url>    # notify one frontend in the settings
-wp wpdoctor redirects status [--format=json]   # each frontend's last result: table, json, csv or yaml
-wp wpdoctor redirects export [--pretty]        # the payload the rules endpoint serves, as JSON
+wp wpdoctor redirects sync                     # sync every Astro site now
+wp wpdoctor redirects sync --frontend=<url>    # sync one Astro site from the settings
+wp wpdoctor redirects status [--format=json]   # each site's last result (table, json, csv or yaml)
+wp wpdoctor redirects export [--pretty]        # the rules the Astro sites get, as JSON
 ```
 
-`sync` writes a line per frontend and exits with status 1 when any fails to sync; a frontend that
-failed is retried by WP-Cron, as after a change. `status` lists every frontend in the settings
-with `frontend`, `result` (`not-notified` before the first notify, otherwise one of the results
-above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable`,
-`trailing_slash`, `unreachable` and `message`. `export` warns on standard error when Redirection isn't active, so standard output
-stays JSON, and exits with status 1 when Redirection's table can't be read.
+`sync` exits with status 1 when any site fails to sync, and prints why.
+
+## Troubleshooting
+
+### The result in the sync status
+
+The **Result** column shows each Astro site's last sync. Below the result it says what to do, and,
+after "Said:", the error the Astro site or the connection gave.
+
+| Result                                         | What it means                                                                                            | How to fix it                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Synced: new rules** / **already up to date** | All good.                                                                                                | Nothing.                                                                                                                                                                                                                                                                                                    |
+| **Not notified yet**                           | The site was added and no change has happened since.                                                     | Press **Sync now**.                                                                                                                                                                                                                                                                                         |
+| **Not sent: no secret**                        | WordPress has no usable secret, so it sent nothing.                                                      | Generate one (step 3), or fix `WPDOCTOR_SECRET` in `wp-config.php`: it must be at least 32 characters. Then press **Sync now**.                                                                                                                                                                             |
+| **The frontend has no secret**                 | The Astro site has no `WPDOCTOR_SECRET`, or one shorter than 32 characters.                              | Set `WPDOCTOR_SECRET` on the Astro site's server to the same value as WordPress's, and restart or redeploy it.                                                                                                                                                                                              |
+| **Signature refused**                          | The two sites have different secrets.                                                                    | Copy the secret again so both are exactly the same. Watch for spaces or line breaks at the ends. If you lost it, **Replace the secret** and set the new one on the Astro site.                                                                                                                              |
+| **Clock skew**                                 | The secret is right, but the two servers' clocks are more than 5 minutes apart.                          | Make both servers keep the time with NTP.                                                                                                                                                                                                                                                                   |
+| **The frontend couldn't pull the rules**       | The Astro site got the notice, but its request for the rules failed.                                     | Check that the Astro site's `WPDOCTOR_WORDPRESS_URL` is this site's address, that its server can reach it, and that no lock or firewall refuses `/wp-json/wpdoctor/v1/redirects` (see [Sites that lock the REST API](#sites-that-lock-the-rest-api)). The Astro site's server log says exactly what failed. |
+| **The frontend couldn't store the rules**      | The Astro site got the rules, but its storage refused them.                                              | Check the storage the Astro site uses (a Cloudflare KV namespace, Redis, Netlify Blobs…): that it exists, is connected, and has room. The Astro site's server log says why.                                                                                                                                 |
+| **Unexpected answer**                          | Something answered that isn't the Astro package, or an older version of it.                              | Check the frontend URL and the **Sync path**. Update `@wpdoctor/astro-redirect-sync` to the newest version, and the plugin too: the two must be current together.                                                                                                                                           |
+| **HTTP error** (with a number)                 | Something else answered: 404 if the address or sync path is wrong, or a proxy's error page.              | Check the frontend URL, including its `base` path, and that the **Sync path** equals the Astro site's `syncPath`. A 404 can also mean the Astro site has no adapter, so it has no server routes.                                                                                                            |
+| **Timed out**                                  | The Astro site didn't answer within 15 seconds.                                                          | Check that it's running and not overloaded. The plugin retries on its own.                                                                                                                                                                                                                                  |
+| **Unreachable**                                | WordPress couldn't connect at all: a wrong address, DNS, a refused connection, or a certificate problem. | Check the address, and that the WordPress server can open it: `curl -I https://www.example.com/` on that server. `http://` works only for `localhost`.                                                                                                                                                      |
+
+A site that failed is retried automatically: a minute later, then two minutes after that, and so on,
+for about an hour. A line such as **Retry 2 of 10 in 3 mins** below the result means a retry is waiting. Retries
+run on WP-Cron, which runs only when the site gets visits, so on a quiet site they can come later.
+
+### Other columns
+
+- **Skipped:** redirects the Astro site can't serve, so they aren't sent: those that match on more
+  than the URL (login state, referrer, cookie…), that don't redirect to a URL (an error page, a
+  pass-through), that have a status outside 300–399, or that have no target. Redirection doesn't
+  redirect with the last kind either.
+- **Can't compile:** regex redirects that use a feature JavaScript lacks, such as possessive
+  quantifiers. Each links to the redirect; rewrite its pattern.
+- **Trailing slash:** the Astro site's `trailingSlash` setting, and any redirects it keeps from firing.
+  See [Trailing slashes](#trailing-slashes).
+
+### Notices and errors in WordPress
+
+| You see                                                                                             | What to do                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "WPDoctor Redirection Sync for Astro requires 1 plugin to be installed and activated: Redirection." | Install and activate Redirection first (step 1), then activate this plugin.                                                                                                                                                  |
+| "Redirect sync needs the Redirection plugin, and it isn't active"                                   | Redirection was deactivated. Activate it again; until then the Astro sites get no redirects.                                                                                                                                 |
+| "Redirect sync can't find Redirection's table"                                                      | Redirection's setup isn't finished. Open **Tools → Redirection** and complete its setup.                                                                                                                                     |
+| "Redirect sync couldn't read Redirection's rules from the database"                                 | A database error. The Astro sites keep the rules they have. Check the database, then press **Sync now**.                                                                                                                     |
+| "… is not running. It needs PHP 8.3 or later" (or WordPress 6.7)                                    | Ask your host to upgrade PHP, or update WordPress.                                                                                                                                                                           |
+| "… is not running: its vendor folder is missing"                                                    | You installed GitHub's "Source code" zip. Delete the plugin and install `wpdoctor-redirection-sync-for-astro.zip` from the release (step 2).                                                                                 |
+| "The frontend URLs were not changed, because this URL is not valid"                                 | Each line must be a full address that starts with `https://` (`http://` only for `localhost`), with no `?query` or `#fragment`. Nothing was saved; fix the line named.                                                       |
+| "The sync path was not changed, because … is not a valid path"                                      | Use a path like `/_wpdoctor/redirect-sync`: it starts with `/`, has no trailing slash, and uses only letters, digits, `.`, `_`, `~` and `-`.                                                                                 |
+| "… is shorter than 32 characters, so nothing is signed"                                             | The secret is too short. Generate a new one, or make `WPDOCTOR_SECRET` in `wp-config.php` longer.                                                                                                                            |
+| "GitHub's rate limit for this server is used up" (when checking for updates)                        | Many sites on your host share GitHub's limit of 60 checks an hour. Wait, or add a GitHub token: `define( 'WPDOCTOR_GITHUB_TOKEN', 'github_pat_…' );` in `wp-config.php`. A fine-grained token with no permissions is enough. |
+
+### A redirect works in WordPress but not on the Astro site
+
+Go through these in order:
+
+1. **Is the redirect enabled** in Redirection, and does it redirect to a URL? Disabled redirects, and
+   those counted under **Skipped**, aren't sent.
+2. **Did the last sync succeed?** Press **Sync now** and check the result.
+3. **Is it listed under Can't compile or Trailing slash?** Fix it as the warning says.
+4. **Is the old URL a page that still exists on the Astro site?** The Astro site serves its own
+   prerendered pages before it looks at the redirects. Delete the page, or make it render on demand.
+5. **Is the URL excluded** by the Astro site's `exclude` option?
+6. **Is there a cache** (a CDN, the browser) serving an older answer? Test with `curl -I`, which
+   skips the browser cache.
 
 ## Updates
 
-The plugin updates itself from its GitHub releases, like a plugin from wordpress.org: the update
-shows in Dashboard → Updates and on the Plugins screen, installs in one click, and WordPress's
-"Enable auto-updates" switch works. Its `Update URI` header,
-`https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro`, names the repository, and keeps
-WordPress from offering a wordpress.org plugin with the same slug as an update.
+New versions show in **Dashboard → Updates** and on the Plugins screen, and install in one click.
+WordPress's **Enable auto-updates** link works for the plugin too. WordPress checks for a new version
+twice a day. To check at once, press **Check for updates** in the plugin's row on the Plugins screen.
 
-WordPress's own update check asks the plugin, which reads the repository's releases from GitHub's
-API. It offers the newest release that is:
-
-- published, and not a draft or a pre-release
-- tagged `v` and three numbers, such as `v1.2.3`
-- carrying the release zip, `wpdoctor-redirection-sync-for-astro.zip`, as an attachment. GitHub's
-  source zip is never used: its folder name holds the commit hash, so WordPress would install it
-  as a second plugin.
-
-`Requires at least`, `Requires PHP` and `Tested up to` come from that release's `readme.txt`, so
-WordPress won't install a release the site's PHP or WordPress is too old for.
-
-The plugin's "View details" window shows the newest release: its version, requirements and date,
-the Description section of its `readme.txt`, and a changelog of the newest releases (up to 10)
-with their release notes. The plugin's row on the Plugins screen has a **Check for updates** link
-for users who may update plugins: it checks GitHub again at once, and says whether a newer
-version is available, the plugin is up to date, or why the check failed.
-
-Each check is kept for 12 hours, and a failed one for an hour, in the `wpdoctor_update_check` site
-transient. Without a token, GitHub allows 60 requests an hour per IP address, which the sites on a
-shared host share. To raise the limit, define a token in `wp-config.php`; a fine-grained token
-with no permissions is enough for a public repository:
-
-```php
-define( 'WPDOCTOR_GITHUB_TOKEN', 'github_pat_…' );
-```
+Update the plugin and the Astro package together: each release's notes say when one needs a newer
+version of the other.
 
 ## Uninstall
 
-Deleting the plugin (Plugins → Delete, or `wp plugin uninstall`) removes everything it keeps, on
-every site of a network: the options below, the generated secret waiting to be shown, the
-pending retries, and the last update check. Redirection's rules and settings stay. With a persistent object cache, a
-generated secret that was never shown stays in the cache until it expires, 10 minutes after it
-was made. Deactivating the plugin only cancels the retries; the settings stay for when it is
-activated again.
+Deactivating the plugin stops syncing and cancels pending retries. The settings stay, for when it is
+activated again. Deleting it (**Plugins → Delete**) also removes its settings, secret and sync
+status, on every site of a network. Your redirects in Redirection are never touched.
 
-## Options
+## For developers
 
-What the plugin stores, for each site:
-
-| Option                         | What it holds                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `wpdoctor_frontends`           | The frontend URLs, normalized, as a list.                                                   |
-| `wpdoctor_secret`              | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.           |
-| `wpdoctor_redirects_status`    | Each frontend's last notify result, by frontend URL. Not autoloaded.                        |
-| `wpdoctor_redirects_sync_path` | Where each frontend receives the notify, after its URL. Default `/_wpdoctor/redirect-sync`. |
-
-## Development
-
-You need Node 24 (`nvm use`), pnpm (`corepack enable`, or `npx pnpm@12`), PHP 8.3 or later with
-Composer, and Docker for the local WordPress. Keep the clone's folder name,
-`wpdoctor-redirection-sync-for-astro`: wp-env names the plugin's folder after it.
-
-```sh
-pnpm install        # wp-env, Prettier and changesets; also points git at the hooks in .githooks
-composer install    # PHP tools
-pnpm lint           # Prettier; `pnpm format` fixes formatting
-pnpm lint:php       # WordPress Coding Standards and PHPCompatibilityWP (phpcs)
-pnpm stan           # PHPStan, level 8
-pnpm test:php       # PHPUnit, unit suite (no WordPress needed)
-pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
-pnpm test:php:integration  # PHPUnit, integration suite, in wp-env
-pnpm test:php:multisite    # PHPUnit, the integration tests that also run on a multisite network
-pnpm smoke:plugin   # the plugin smoke test, in wp-env
-pnpm build:zip      # the release zip, in dist/
-pnpm smoke:zip      # the release zip, installed in a second, clean wp-env, and the smoke test there
-pnpm test:update <owner>/<repository>  # the dashboard update test, against a public scratch repository
-pnpm version:check  # the version and the requirements are written the same in every file
-pnpm test:scripts   # tests of the Node scripts in scripts/ (node --test)
-pnpm contract:check # tests/contract/ equals the packages repository's contract/
-pnpm contract:sync  # refreshes tests/contract/ from it
-pnpm check          # everything above that needs no Docker, in order
-pnpm check:full     # pnpm check, then wp-env: integration suites, smoke test, release zip
-```
-
-[CONTRIBUTING.md](CONTRIBUTING.md) has the definition of done that these checks enforce.
-
-The PHP tools are Composer dev dependencies; their settings are in `phpcs.xml.dist` and
-`phpstan.neon.dist`. PHPStan has no baseline: fix what it finds rather than recording it.
-
-PHPUnit has three suites, each with its own configuration file:
-
-- `unit` (`phpunit.xml.dist`): plain PHPUnit, no WordPress. It runs anywhere.
-- `integration` (`phpunit.integration.xml.dist`): the WordPress test library that wp-env provides.
-  The tests use their own table prefix, so the local site's content is left alone. Its acceptance
-  tests (`tests/Integration/AcceptanceTest.php`) make each kind of change an editor or a script
-  makes through Redirection's own routes and classes: a single edit, a bulk enable, disable and
-  delete, a group toggle, an import, a settings change, a slug change that adds a redirect, and a
-  WP-CLI import. Each must send exactly one signed notify to each frontend.
-- `multisite` (`phpunit.multisite.xml.dist`): the integration tests that must also pass on a
-  network, run by the test library as multisite. Uninstalling is one.
-
-`pnpm smoke:plugin` activates the plugin with Redirection active, and loads the front page, the
-admin screens and the REST routes. Later it checks that WordPress refuses to activate the plugin
-while Redirection is inactive, and loads the same pages again after Redirection is deactivated
-under the active plugin. With Redirection active it also runs
-Redirection's own `wp redirection import`, and checks that it sends exactly one signed notify to
-each frontend (`tests/smoke/notify-capture.php` answers them). With the REST API locked to
-logged-in users (`tests/smoke/rest-login-required.php`, a must-use plugin for that step), a signed
-request for the rules must get past the lock, and unsigned or wrongly signed ones must not. Then it deactivates and uninstalls
-the plugin and checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
-so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
-runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies
-only to plugins hosted on wordpress.org. The script lists the admin screens and REST routes to load;
-add each new one there. To run it on another PHP version, start wp-env with `WP_ENV_PHP_VERSION`, for
-example `WP_ENV_PHP_VERSION=8.6 pnpm wp-env start`.
-
-### The release zip
-
-`pnpm build:zip` builds `dist/wpdoctor-redirection-sync-for-astro.zip`, the file a release carries,
-with `wpdoctor-redirection-sync-for-astro/` as its top folder. It holds the files git knows of, less the
-paths `.distignore` lists, and a `vendor/` folder from `composer install --no-dev`: Composer's
-autoloader and nothing else. The build fails if the version or the requirements disagree between
-files (below), and checks the zip against its own list of what ships (`SHIPPED_FILES` and
-`SHIPPED_FOLDERS` in `scripts/build-plugin-zip.sh`): a new file that ships is added there, and one
-that doesn't is added to `.distignore`.
-
-`pnpm smoke:zip` builds the zip and installs it with `wp plugin install` in a second wp-env,
-`.wp-env.zip.json` on http://localhost:8891. It has the same WordPress, PHP and Redirection as the
-first, a fresh database, and no mapping of this repository. Then it runs the smoke test against
-the installed copy. CI does the same on every pull request and keeps the zip as an artifact for a
-week. Stop the second wp-env with `pnpm wp-env --config=.wp-env.zip.json stop`.
-
-`pnpm test:update <owner>/<repository>` checks the updates a site sees, end to end, with two
-releases of the zip in a public scratch repository: Dashboard → Updates, one click, and
-auto-updates. CONTRIBUTING.md has the checklist it belongs to ("Dashboard update, end to end").
-
-`pnpm version:check` fails unless each of these is written the same in every file that holds it:
-
-- the version: `package.json`, the plugin header, the `WPDOCTOR_RSA_VERSION` constant, and the
-  readme's `Stable tag`
-- the oldest PHP: the header's and the readme's `Requires PHP`, `Requirements::PHP`, and
-  `composer.json`'s `php` requirement
-- the oldest WordPress: the header's and the readme's `Requires at least`, and
-  `Requirements::WORDPRESS`
-
-### Contract with the Astro packages
-
-`tests/contract/` is a copy of `contract/` in the packages repository: the test data both sides
-must agree on, such as the rules the plugin's endpoint must produce from a given set of
-Redirection rules. Its [README](tests/contract/README.md) describes each file. Don't edit the copy:
-change the packages repository, then run `pnpm contract:sync`.
-
-`pnpm contract:check` (part of `pnpm check`) and the Contract workflow (on every pull request, and
-daily) fail when the copy differs from the packages repository's `main`. While that repository is
-private, they read it with a token: `CROSS_REPO_READ_TOKEN` in CI, and locally that variable,
-`GITHUB_TOKEN` or the GitHub CLI's login. To check against a branch there, set `CONTRACT_REF`.
-
-### Leak check
-
-A pre-commit hook, a commit-message hook and CI check every change against a private list of
-forbidden text. The list is not in the repository: the hooks read
-`~/.config/wpdoctor/leak-patterns.txt`, and CI reads the `LEAK_PATTERNS` secret. Without the list,
-set `LEAK_CHECK_SKIP=1` to skip the local hooks; CI still runs the check. All fixtures and examples
-use invented domains and paths, such as `example.com`.
-
-### Releases
-
-Versions and changelogs are managed with [changesets](https://github.com/changesets/changesets).
-Add one with every change that users will notice:
-
-```sh
-pnpm changeset
-```
-
-The plugin is a private package: changesets versions it, and it is never published to npm.
-`pnpm version-packages` also copies the version into the plugin header, the `WPDOCTOR_RSA_VERSION`
-constant and the readme's Stable tag.
-
-The Release workflow (`.github/workflows/release.yml`) does the rest, and is the only workflow
-that may write to the repository:
-
-1. On every push to `main` with changesets waiting, it opens or updates the **Version packages**
-   pull request, which runs `pnpm version-packages`: the new version, and its section in
-   `CHANGELOG.md`. A pull request that a workflow opens starts no other workflow, so it runs CI and
-   Contract on it itself.
-2. Merging that pull request releases the version (`scripts/release.sh`): GitHub tags the merge
-   commit `v1.2.3` and creates a release with the zip from `pnpm build:zip` attached and the
-   version's changelog section as its notes. Sites see the update within 12 hours, or at once
-   with **Check for updates**.
-
-A version that is already released is left alone, so a push to `main` without changesets does
-nothing. A published release is only ever made on `main`, in Actions: `scripts/release.sh`
-refuses anywhere else.
-
-For a dry run, push a branch named `release-dry-run/…` with the version already bumped (run
-`pnpm version-packages` on it and commit). The workflow makes a **draft** release of it, with the
-tag name, notes and zip a real one would have. GitHub makes no tag for a draft, and the updater
-never offers one. The workflow can also be run by hand (Actions → Release → Run workflow): on any
-branch it makes a draft; on `main`, with "draft" off, it retries a release that failed. Delete the
-draft afterwards.
-
-The workflow's token must be allowed to open pull requests: Settings → Actions → General →
-Workflow permissions → **Allow GitHub Actions to create and approve pull requests**.
-
-## History
-
-The plugin started in the [astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge)
-repository and moved here with its history. Pull request numbers in the older commit messages refer
-to that repository.
+- [docs/development.md](docs/development.md): setting up the repository, tests, the release zip and
+  releases.
+- [docs/how-it-works.md](docs/how-it-works.md): the rules endpoint, change detection, the sync
+  request and its answers, the updater and what the plugin stores.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how changes are made and when they are done.
 
 ## Licence
 
