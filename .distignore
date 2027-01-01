@@ -20,6 +20,7 @@ CONTRIBUTING.md
 README.md
 composer.lock
 dist
+docs
 node_modules
 package.json
 phpcs.xml.dist
