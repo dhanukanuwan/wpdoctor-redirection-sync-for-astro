@@ -3,7 +3,7 @@
  * Plugin Name:       WPDoctor Redirection Sync for Astro
  * Plugin URI:        https://wpdoctor.se/en/docs/redirect-sync/
  * Description:       Syncs the redirects managed in the Redirection plugin to a headless Astro site.
- * Version:           0.0.0
+ * Version:           0.1.0
  * Requires at least: 6.7
  * Requires PHP:      8.3
  * Requires Plugins:  redirection
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPDOCTOR_RSA_VERSION', '0.0.0' );
+define( 'WPDOCTOR_RSA_VERSION', '0.1.0' );
 define( 'WPDOCTOR_RSA_FILE', __FILE__ );
 
 // Checked first, with a class that parses on PHP 7.0 and later: the rest of the plugin needs 8.3.
