@@ -4,7 +4,7 @@ Thank you for helping. This file says how to set up the repository, how changes 
 a change is done.
 
 The Astro packages that work with this plugin live in
-[astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge). A change to what
+[astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync). A change to what
 the two sides exchange, such as the rules payload or the request signature, needs a pull request in
 each repository: first the data in the packages repository's `contract/`, then here, `pnpm
 contract:sync` and the plugin changes that make the tests pass against the new copy.
@@ -21,7 +21,8 @@ composer install
 pnpm wp-env start   # WordPress on http://localhost:8888 (admin / password), with Redirection
 ```
 
-The [README](README.md#development) lists every command.
+[docs/development.md](docs/development.md) lists every command, and
+[docs/how-it-works.md](docs/how-it-works.md) describes how the plugin works inside.
 
 ## Branches and pull requests
 
@@ -57,14 +58,17 @@ own feature works.
 4. **Tests cover the change.** Every new behavior has a test. No skipped or focused tests, and no
    PHPStan baseline. A `phpcs:ignore` carries a comment that says why.
 5. **A changeset** (`pnpm changeset`) is added when users will notice the change.
-6. **Docs follow the code.** A changed option, command, hook or endpoint is updated in the README.
+6. **Docs follow the code.** What users see or set up (a setting, a message, a command, a step)
+   is updated in the README, with its fix in Troubleshooting if it is an error. Internals (an
+   endpoint, a hook, what is stored) are updated in `docs/how-it-works.md`, and tooling in
+   `docs/development.md`.
 7. **The leak check is clean.** All fixtures and examples use invented data, such as `example.com`.
 
 ## Releasing
 
 Merge the **Version packages** pull request once its CI is green; the Release workflow tags the
-version and creates its GitHub release with the zip (see the
-[README](README.md#releases)). Never create a release, or a `v…` tag, by hand: every site updates
+version and creates its GitHub release with the zip (see
+[Releases](docs/development.md#releases)). Never create a release, or a `v…` tag, by hand: every site updates
 to whatever zip the newest release carries. A dry run is a push to a `release-dry-run/…` branch,
 which makes a draft.
 
@@ -133,4 +137,4 @@ installs the newest release from there.
 
 A pre-commit hook, a commit-message hook and CI check every change against a private list of
 forbidden text. Without the list, set `LEAK_CHECK_SKIP=1` to skip the local hooks; CI still runs
-the check. See the [README](README.md#leak-check).
+the check. See [Leak check](docs/development.md#leak-check).

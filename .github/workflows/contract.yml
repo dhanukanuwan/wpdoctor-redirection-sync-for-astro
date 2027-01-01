@@ -1,6 +1,6 @@
 name: Contract
 
-# tests/contract/ must equal contract/ in the packages repository (astro-headless-bridge) on main.
+# tests/contract/ must equal contract/ in the packages repository (astro-redirect-sync) on main.
 # Runs daily as well, so a contract change merged there shows up here without waiting for a push.
 on:
   push:

@@ -1,4 +1,4 @@
-// Keeps tests/contract/ equal to contract/ in the packages repository, astro-headless-bridge: the
+// Keeps tests/contract/ equal to contract/ in the packages repository, astro-redirect-sync: the
 // test data the plugin and the Astro packages must agree on (see tests/contract/README.md).
 //
 //   node scripts/sync-contract.mjs            copy the packages repository's main into tests/contract/
@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const REPOSITORY = 'dhanukanuwan/astro-headless-bridge';
+const REPOSITORY = 'dhanukanuwan/astro-redirect-sync';
 const FOLDER = 'contract';
 const dir = fileURLToPath(new URL('../tests/contract/', import.meta.url));
 

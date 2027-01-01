@@ -2,7 +2,7 @@
 
 Test data that the Astro packages and the WordPress plugin must agree on. It lives in the
 packages repository,
-[astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge), in `contract/`.
+[astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync), in `contract/`.
 The plugin repository,
 [wpdoctor-redirection-sync-for-astro](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro),
 keeps a copy in `tests/contract/`, and its CI fails when the copy differs from the packages
