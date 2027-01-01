@@ -3,7 +3,8 @@
 Keeps the redirects you manage in the [Redirection](https://wordpress.org/plugins/redirection/)
 plugin working on a headless Astro site. Published by [WPDoctor](https://wpdoctor.se/).
 
-**Status:** in development. Nothing is released yet.
+**Documentation:** [wpdoctor.se/en/docs/redirect-sync](https://wpdoctor.se/en/docs/redirect-sync/), with a guide for each host (Node,
+Cloudflare, Netlify and Vercel) and troubleshooting.
 
 ## Why this exists
 
@@ -35,7 +36,9 @@ and doesn't connect anything else in WordPress to Astro.
 4. From then on, the Astro site answers old URLs with the redirect, as WordPress would.
 
 If a notice fails, the plugin retries it for about an hour, and the settings screen shows what went
-wrong.
+wrong:
+
+![The sync status on the plugin's settings screen: two Astro sites, each synced, with 28 rules](docs/images/sync-status.png)
 
 ## What you need
 
@@ -71,6 +74,8 @@ on GitHub instead, and that doesn't mean it gets less care:
 
 ## Install and set up
 
+The same steps are in the documentation: [Install Redirect Sync](https://wpdoctor.se/en/docs/redirect-sync/install/).
+
 ### Step 1: Install and activate Redirection
 
 If the site doesn't have it yet: **Plugins → Add New Plugin**, search for **Redirection** (by John
@@ -104,8 +109,8 @@ own (see [The secret in wp-config.php](#the-secret-in-wp-configphp)).
 ### Step 4: Set up the Astro site
 
 Follow the
-[Astro package's setup](https://github.com/dhanukanuwan/astro-redirect-sync/tree/main/packages/astro-redirect-sync#install-and-set-up).
-You give the Astro site two values:
+[Astro package's setup](https://github.com/dhanukanuwan/astro-redirect-sync/tree/main/packages/astro-redirect-sync#install-and-set-up),
+or the [guide for your host](https://wpdoctor.se/en/docs/redirect-sync/hosts/): Node, Cloudflare, Netlify or Vercel. You give the Astro site two values:
 
 - `WPDOCTOR_SECRET`: the secret from step 3.
 - `WPDOCTOR_WORDPRESS_URL`: this WordPress site's address, such as `https://cms.example.com`.
@@ -152,7 +157,11 @@ needs doing.
 
 ## Settings
 
-All settings are in **Settings → Redirection Sync for Astro**, for users who can manage options.
+All settings are in **Settings → Redirection Sync for Astro**, for users who can manage options. The
+[WordPress reference](https://wpdoctor.se/en/docs/redirect-sync/wordpress/) in the documentation covers them, the sync status and WP-CLI
+in more detail.
+
+![The settings screen: the sync status, the frontend URLs, the sync path and the shared secret](docs/images/settings-screen.png)
 
 | Setting           | What it is                                                                                                                                                                                                                 |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -224,6 +233,9 @@ wp wpdoctor redirects export [--pretty]        # the rules the Astro sites get, 
 
 ## Troubleshooting
 
+The documentation has a [troubleshooting page](https://wpdoctor.se/en/docs/redirect-sync/troubleshooting/) for both sides, and the
+[limits and gotchas](https://wpdoctor.se/en/docs/redirect-sync/limits/) worth knowing before you start.
+
 ### The result in the sync status
 
 The **Result** column shows each Astro site's last sync. Below the result it says what to do, and,
@@ -289,6 +301,18 @@ Go through these in order:
 6. **Is there a cache** (a CDN, the browser) serving an older answer? Test with `curl -I`, which
    skips the browser cache.
 
+## Documentation
+
+The full documentation is on [wpdoctor.se](https://wpdoctor.se/en/docs/redirect-sync/):
+
+- [Install](https://wpdoctor.se/en/docs/redirect-sync/install/): both sides, from the start to a working redirect.
+- Host guides: [Node](https://wpdoctor.se/en/docs/redirect-sync/hosts/node/), [Cloudflare](https://wpdoctor.se/en/docs/redirect-sync/hosts/cloudflare/),
+  [Netlify](https://wpdoctor.se/en/docs/redirect-sync/hosts/netlify/) and [Vercel](https://wpdoctor.se/en/docs/redirect-sync/hosts/vercel/).
+- [WordPress reference](https://wpdoctor.se/en/docs/redirect-sync/wordpress/): the settings, the sync status, `wp-config.php` and WP-CLI.
+- [Astro reference](https://wpdoctor.se/en/docs/redirect-sync/astro/): the integration's options, storage and runtime API.
+- [How it works](https://wpdoctor.se/en/docs/redirect-sync/how-it-works/), [Troubleshooting](https://wpdoctor.se/en/docs/redirect-sync/troubleshooting/) and
+  [Limits and gotchas](https://wpdoctor.se/en/docs/redirect-sync/limits/).
+
 ## Report a bug, a security issue or a feature request
 
 - **A security issue:** please don't open an issue, because issues are public. Report it privately
@@ -335,3 +359,6 @@ status, on every site of a network. Your redirects in Redirection are never touc
 ## Licence
 
 GPL-3.0-or-later. Copyright (C) 2026 Dhanuka Gunarathna. See [LICENSE](LICENSE).
+
+[Redirection](https://redirection.me/) is a plugin by John Godley, and Astro is made by the Astro
+team. This plugin works with both, and is not made or endorsed by either.

@@ -64,7 +64,7 @@ final class DetailsWindowTest extends WP_UnitTestCase {
 		$this->assertSame( Updater::SLUG, $information->slug );
 		$this->assertSame( '0.1.0', $information->version );
 		$this->assertSame( '<a href="https://wpdoctor.se/">Dhanuka Gunarathna</a>', $information->author );
-		$this->assertSame( 'https://wpdoctor.se/', $information->homepage );
+		$this->assertSame( 'https://wpdoctor.se/en/docs/redirect-sync/', $information->homepage );
 		$this->assertSame( '6.8', $information->requires );
 		$this->assertSame( '8.4', $information->requires_php );
 		$this->assertSame( '7.3', $information->tested );

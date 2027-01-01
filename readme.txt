@@ -24,7 +24,7 @@ The plugin does only this. It needs Redirection, and WordPress won't activate it
 
 The plugin is released on GitHub, not on wordpress.org, and updates from there like any other plugin: new versions show in Dashboard → Updates. Until version 1.0, a release may change how the plugin is set up; its release notes say how.
 
-The full guide, with troubleshooting, is in the [README on GitHub](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro#readme).
+The documentation, with a guide for each host and troubleshooting, is on [wpdoctor.se](https://wpdoctor.se/en/docs/redirect-sync/). The [README on GitHub](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro#readme) has the same setup steps.
 
 == Installation ==
 
@@ -51,12 +51,12 @@ It is released on GitHub instead, and that doesn't mean it gets less care:
 = How do I report a bug, a security issue or a feature request? =
 
 * A security issue: please don't open a public issue. Report it privately with [Report a vulnerability](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/security/advisories/new) on GitHub. SECURITY.md in the repository says what to include.
-* A bug: check the README's Troubleshooting section first. If it doesn't help, [open a bug report](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=bug_report.yml) on GitHub. Never paste the shared secret in an issue.
+* A bug: check the [troubleshooting page](https://wpdoctor.se/en/docs/redirect-sync/troubleshooting/) first. If it doesn't help, [open a bug report](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=bug_report.yml) on GitHub. Never paste the shared secret in an issue.
 * A feature request: [open a feature request](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=feature_request.yml) on GitHub.
 
 = The sync status shows an error =
 
-The message below the result says what to do. The README's Troubleshooting section lists every result, with its fix.
+The message below the result says what to do. The [troubleshooting page](https://wpdoctor.se/en/docs/redirect-sync/troubleshooting/) lists every result, with its fix.
 
 = A redirect works in WordPress but not on the Astro site =
 

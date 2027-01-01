@@ -41,7 +41,7 @@ final class SettingsPage {
 	/**
 	 * The documentation.
 	 */
-	public const DOCS_URL = 'https://wpdoctor.se/docs/redirect-sync/';
+	public const DOCS_URL = 'https://wpdoctor.se/en/docs/redirect-sync/';
 
 	/**
 	 * The action redirect sync prints its status with, at the top of the screen, before the form.
