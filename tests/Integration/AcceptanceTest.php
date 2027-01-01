@@ -22,7 +22,9 @@ use WPDoctor\RedirectionSync\Core\Signer;
 use WPDoctor\RedirectionSync\Redirects\ChangeWatcher;
 use WPDoctor\RedirectionSync\Redirects\FlagResolver;
 use WPDoctor\RedirectionSync\Redirects\Notifier;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
 use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\StatusStore;
 use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
@@ -70,7 +72,7 @@ final class AcceptanceTest extends WP_UnitTestCase {
 
 	/**
 	 * An administrator, Redirection's REST routes, a group, and the site's frontends, secret and
-	 * sync path. Every frontend answers that it synced.
+	 * sync path. Every frontend accepts its notify.
 	 *
 	 * @throws RuntimeException When Redirection doesn't create the group.
 	 */
@@ -105,8 +107,8 @@ final class AcceptanceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Records an HTTP request and answers as a frontend that pulled the rules. Runs on
-	 * pre_http_request.
+	 * Records an HTTP request and answers as a frontend that accepts the notify: 202 with its ID.
+	 * Runs on pre_http_request.
 	 *
 	 * @param mixed $preempt What another filter returned.
 	 * @param mixed $args    The request's arguments.
@@ -114,27 +116,18 @@ final class AcceptanceTest extends WP_UnitTestCase {
 	 * @return array<string, mixed>
 	 */
 	public function answer_request( mixed $preempt, mixed $args, mixed $url ): array {
+		$args         = is_array( $args ) ? $args : array();
 		$this->sent[] = array(
 			'url'  => is_string( $url ) ? $url : '',
-			'args' => is_array( $args ) ? $args : array(),
+			'args' => $args,
 		);
+		$body         = json_decode( is_string( $args['body'] ?? null ) ? $args['body'] : '', true );
 		return array(
 			'headers'  => array(),
-			'body'     => (string) wp_json_encode(
-				array(
-					'version'       => str_repeat( 'a', 64 ),
-					'count'         => 1,
-					'changed'       => true,
-					'uncompilable'  => array(),
-					'trailingSlash' => array(
-						'setting'     => 'ignore',
-						'unreachable' => array(),
-					),
-				)
-			),
+			'body'     => (string) wp_json_encode( array( 'id' => is_array( $body ) ? ( $body['id'] ?? null ) : null ) ),
 			'response' => array(
-				'code'    => 200,
-				'message' => 'OK',
+				'code'    => 202,
+				'message' => 'Accepted',
 			),
 			'cookies'  => array(),
 			'filename' => null,
@@ -170,8 +163,8 @@ final class AcceptanceTest extends WP_UnitTestCase {
 
 	/**
 	 * Ends the request the way shutdown does, and checks that the change produced exactly one
-	 * signed notify per frontend, to its sync path, and nothing else: no retry, since each
-	 * frontend synced.
+	 * signed notify per frontend, to its sync path, each with its own ID, and nothing else: each
+	 * frontend took its notify, and waits for its report.
 	 *
 	 * @param string $change What the watcher must have seen, among what it saw.
 	 * @return void
@@ -187,21 +180,31 @@ final class AcceptanceTest extends WP_UnitTestCase {
 
 		$signer = new Signer( $this->secret );
 		$urls   = array();
+		$ids    = array();
 		foreach ( $this->sent as $request ) {
 			$urls[] = $request['url'];
+			$body   = $request['args']['body'] ?? null;
+			$this->assertIsString( $body );
 			$this->assertSame( 'POST', $request['args']['method'] ?? null );
-			$this->assertSame( Notifier::BODY, $request['args']['body'] ?? null );
+			$id    = json_decode( $body, true )['id'] ?? '';
+			$ids[] = $id;
+			$this->assertSame( Notifier::body( $id ), $body );
 
 			$headers = $request['args']['headers'] ?? array();
 			$this->assertIsArray( $headers );
 			$path         = (string) wp_parse_url( $request['url'], PHP_URL_PATH );
-			$verification = $signer->verify( 'POST', $path, Notifier::BODY, $headers[ Signer::TIMESTAMP_HEADER ] ?? null, $headers[ Signer::SIGNATURE_HEADER ] ?? null );
+			$verification = $signer->verify( 'POST', $path, $body, $headers[ Signer::TIMESTAMP_HEADER ] ?? null, $headers[ Signer::SIGNATURE_HEADER ] ?? null );
 			$this->assertTrue( $verification->is_valid(), 'The notify to ' . $request['url'] . ' is signed for its path.' );
 		}
 		$expected = array_map( static fn( string $frontend ): string => $frontend . self::SYNC_PATH, self::FRONTENDS );
 		$this->assertSame( $expected, $urls, 'One notify per frontend, in the order of the settings.' );
-		foreach ( self::FRONTENDS as $frontend ) {
-			$this->assertFalse( wp_next_scheduled( RetryQueue::HOOK, array( $frontend ) ), "No retry for {$frontend}." );
+		$this->assertCount( 2, array_unique( $ids ), 'Each notify has its own ID.' );
+		foreach ( self::FRONTENDS as $i => $frontend ) {
+			$status = ( new StatusStore() )->get( $frontend );
+			$this->assertNotNull( $status );
+			$this->assertSame( NotifyResult::PENDING, $status['result']->result, "{$frontend} took its notify." );
+			$this->assertSame( $ids[ $i ], $status['id'] );
+			$this->assertNotFalse( wp_next_scheduled( RetryQueue::HOOK, array( $frontend ) ), "{$frontend} is notified again if its report never comes." );
 		}
 	}
 

@@ -15,7 +15,7 @@ final class RedirectSync {
 
 	/**
 	 * Adds the hooks: the notice, the settings, the rules endpoint, the change watcher, the
-	 * notifier, the status panel and, under WP-CLI, the commands.
+	 * report endpoint, the notifier, the status panel and, under WP-CLI, the commands.
 	 *
 	 * @return void
 	 */
@@ -24,7 +24,8 @@ final class RedirectSync {
 		( new RedirectSettings() )->register();
 		( new RulesEndpoint() )->register();
 		( new ChangeWatcher() )->register();
-		$status   = new StatusStore();
+		$status = new StatusStore();
+		( new ReportEndpoint( $status ) )->register();
 		$notifier = new Notifier( $status );
 		$notifier->register();
 		( new StatusPanel( $notifier, $status ) )->register();

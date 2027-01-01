@@ -52,6 +52,17 @@ final class RedirectsCommand {
 	public const NOT_NOTIFIED = 'not-notified';
 
 	/**
+	 * How many times `sync` looks for the reports of the notifies it sent, a POLL apart: 15
+	 * seconds in all. WP-CLI runs outside the web server's PHP workers, so it can wait for them.
+	 */
+	public const POLLS = 60;
+
+	/**
+	 * How long `sync` waits between looks, in microseconds.
+	 */
+	public const POLL = 250000;
+
+	/**
 	 * Gives the frontend URLs.
 	 *
 	 * @var Closure(): list<string>
@@ -73,6 +84,13 @@ final class RedirectsCommand {
 	private readonly Closure $clock;
 
 	/**
+	 * Waits POLL microseconds.
+	 *
+	 * @var Closure(): void
+	 */
+	private readonly Closure $pause;
+
+	/**
 	 * Sets up the commands.
 	 *
 	 * @param Notifier     $notifier  Sends the notify.
@@ -82,9 +100,11 @@ final class RedirectsCommand {
 	 * @param Closure|null $frontends Gives the frontend URLs. Default: the stored ones.
 	 * @param Closure|null $rules     Gives what RuleSource read. Default: the site's rules.
 	 * @param Closure|null $clock     Gives the time, in Unix seconds. Default: time().
+	 * @param Closure|null $pause     Waits between looks for the reports. Default: usleep(POLL).
 	 * @phpstan-param (Closure(): list<string>)|null $frontends
 	 * @phpstan-param (Closure(): RuleRows)|null $rules
 	 * @phpstan-param (Closure(): int)|null $clock
+	 * @phpstan-param (Closure(): void)|null $pause
 	 */
 	public function __construct(
 		private readonly Notifier $notifier,
@@ -94,10 +114,14 @@ final class RedirectsCommand {
 		?Closure $frontends = null,
 		?Closure $rules = null,
 		?Closure $clock = null,
+		?Closure $pause = null,
 	) {
 		$this->frontends = $frontends ?? FrontendUrls::stored( ... );
 		$this->rules     = $rules ?? static fn(): RuleRows => RuleSource::from_wordpress()->read();
 		$this->clock     = $clock ?? time( ... );
+		$this->pause     = $pause ?? static function (): void {
+			usleep( self::POLL );
+		};
 	}
 
 	/**
@@ -115,8 +139,10 @@ final class RedirectsCommand {
 	/**
 	 * Notifies the frontends now, as after a change.
 	 *
-	 * Records each frontend's result, and exits with status 1 when any fails
-	 * to sync. A frontend that failed is retried by WP-Cron.
+	 * Each frontend takes the notify at once, then fetches the rules and
+	 * reports how that went. The command waits up to 15 seconds for the
+	 * reports, prints each frontend's result, and exits with status 1 when
+	 * any fails to sync or doesn't report in time. WP-Cron retries those.
 	 *
 	 * ## OPTIONS
 	 *
@@ -157,6 +183,7 @@ final class RedirectsCommand {
 			}
 			$results = array( $frontend => $this->notifier->notify( $frontend ) );
 		}
+		$results = $this->await_reports( $results );
 
 		$failed = 0;
 		foreach ( $results as $frontend => $result ) {
@@ -178,6 +205,37 @@ final class RedirectsCommand {
 		}
 		/* translators: 1: how many frontends failed, 2: how many were notified. */
 		$this->output->error( sprintf( _n( '%1$d of %2$d frontend failed to sync. It is retried by WP-Cron.', '%1$d of %2$d frontends failed to sync. They are retried by WP-Cron.', $failed, 'wpdoctor-redirection-sync-for-astro' ), $failed, $sent ) );
+	}
+
+	/**
+	 * The results once the frontends that took the notify have reported, or POLLS looks later.
+	 * A frontend whose status another notify has replaced meanwhile keeps its pending result.
+	 *
+	 * @param array<string, NotifyResult> $results The answers' results, by frontend.
+	 * @return array<string, NotifyResult>
+	 */
+	private function await_reports( array $results ): array {
+		$ids = array();
+		foreach ( $results as $frontend => $result ) {
+			$id = $result->is_pending() ? ( $this->status->get( $frontend )['id'] ?? null ) : null;
+			if ( null !== $id ) {
+				$ids[ $frontend ] = $id;
+			}
+		}
+		for ( $poll = 0; $poll < self::POLLS && array() !== $ids; $poll++ ) {
+			( $this->pause )();
+			$status = $this->status->all();
+			foreach ( $ids as $frontend => $id ) {
+				$entry = $status[ $frontend ] ?? null;
+				if ( null === $entry || $id !== $entry['id'] ) {
+					unset( $ids[ $frontend ] );
+				} elseif ( ! $entry['result']->is_pending() ) {
+					$results[ $frontend ] = $entry['result'];
+					unset( $ids[ $frontend ] );
+				}
+			}
+		}
+		return $results;
 	}
 
 	/**
@@ -357,13 +415,15 @@ final class RedirectsCommand {
 			}
 			return $text . '.';
 		}
-		$help = StatusPanel::help( $result );
+		$help = $result->is_pending()
+			? __( 'The frontend took the notify, but its report didn\'t come within 15 seconds. If none comes, WordPress notifies it again in a minute; its log says why.', 'wpdoctor-redirection-sync-for-astro' )
+			: StatusPanel::help( $result );
 		if ( '' !== $help ) {
 			$text .= ' ' . $help;
 		}
 		if ( null !== $result->error && '' !== $result->error ) {
 			/* translators: %s: the error, as the frontend or the HTTP client gave it. */
-			$text .= ' ' . sprintf( __( 'Said: %s', 'wpdoctor-redirection-sync-for-astro' ), $result->error );
+			$text .= ' ' . ( $result->is_pending() ? $result->error : sprintf( __( 'Said: %s', 'wpdoctor-redirection-sync-for-astro' ), $result->error ) );
 		}
 		return $text;
 	}

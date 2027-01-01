@@ -46,7 +46,7 @@ final class StatusPanelTest extends WP_UnitTestCase {
 	private array $sent = array();
 
 	/**
-	 * The frontends that answer 200; the others are unreachable.
+	 * The frontends that accept the notify; the others are unreachable.
 	 *
 	 * @var list<string>
 	 */
@@ -68,14 +68,14 @@ final class StatusPanelTest extends WP_UnitTestCase {
 	 * Tears down each test.
 	 */
 	public function tear_down(): void {
-		unset( $_REQUEST['_wpnonce'], $_POST[ StatusPanel::FRONTEND_FIELD ], $_GET[ StatusPanel::SENT_ARG ], $_GET[ StatusPanel::SYNCED_ARG ] );
+		unset( $_REQUEST['_wpnonce'], $_POST[ StatusPanel::FRONTEND_FIELD ], $_GET[ StatusPanel::SENT_ARG ], $_GET[ StatusPanel::ACCEPTED_ARG ] );
 		( new RetryQueue() )->cancel_all();
 		parent::tear_down();
 	}
 
 	/**
-	 * Answers a notify: 200 with the contract's synced body for a frontend in $up, otherwise a
-	 * refused connection. Runs on pre_http_request.
+	 * Answers a notify: 202 with its ID for a frontend in $up, otherwise a refused connection.
+	 * Runs on pre_http_request.
 	 *
 	 * @param mixed $preempt What another filter returned.
 	 * @param mixed $args    The request's arguments.
@@ -89,21 +89,17 @@ final class StatusPanelTest extends WP_UnitTestCase {
 		if ( ! in_array( $frontend, $this->up, true ) ) {
 			return new WP_Error( 'http_request_failed', 'cURL error 7: Connection refused' );
 		}
-		foreach ( ContractData::read( 'notify.json' )['answers'] as $answer ) {
-			if ( 'synced' === $answer['name'] ) {
-				return array(
-					'headers'  => array(),
-					'body'     => (string) wp_json_encode( $answer['body'] ),
-					'response' => array(
-						'code'    => 200,
-						'message' => 'OK',
-					),
-					'cookies'  => array(),
-					'filename' => null,
-				);
-			}
-		}
-		self::fail( 'notify.json has no synced answer.' );
+		$body = json_decode( is_array( $args ) && is_string( $args['body'] ?? null ) ? $args['body'] : '', true );
+		return array(
+			'headers'  => array(),
+			'body'     => (string) wp_json_encode( array( 'id' => is_array( $body ) ? ( $body['id'] ?? null ) : null ) ),
+			'response' => array(
+				'code'    => 202,
+				'message' => 'Accepted',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
 	}
 
 	/**
@@ -188,7 +184,7 @@ final class StatusPanelTest extends WP_UnitTestCase {
 
 	/**
 	 * Sync now notifies every frontend, records each result, and goes back to the screen with
-	 * how many were notified and how many synced.
+	 * how many were notified and how many took the notify, without waiting for their reports.
 	 */
 	public function test_sync_now_notifies_every_frontend(): void {
 		$this->log_in_as( 'administrator' );
@@ -197,10 +193,10 @@ final class StatusPanelTest extends WP_UnitTestCase {
 
 		$next = self::panel()->sync_now();
 
-		$this->assertSame( SettingsPage::url() . '&wpdoctor-sent=2&wpdoctor-synced=1', $next );
+		$this->assertSame( SettingsPage::url() . '&wpdoctor-sent=2&wpdoctor-accepted=1', $next );
 		$this->assertSame( array_map( static fn( string $frontend ): string => $frontend . SyncPath::DEFAULT, self::FRONTENDS ), $this->sent );
 		$status = ( new StatusStore() )->all();
-		$this->assertSame( NotifyResult::OK, $status[ self::FRONTENDS[0] ]['result']->result );
+		$this->assertSame( NotifyResult::PENDING, $status[ self::FRONTENDS[0] ]['result']->result );
 		$this->assertSame( NotifyResult::UNREACHABLE, $status[ self::FRONTENDS[1] ]['result']->result );
 	}
 
@@ -213,7 +209,7 @@ final class StatusPanelTest extends WP_UnitTestCase {
 		$_REQUEST['_wpnonce']                 = wp_create_nonce( StatusPanel::SYNC_NOW_ACTION );
 		$_POST[ StatusPanel::FRONTEND_FIELD ] = 'https://Example.com/shop/';
 
-		$this->assertSame( SettingsPage::url() . '&wpdoctor-sent=1&wpdoctor-synced=1', self::panel()->sync_now() );
+		$this->assertSame( SettingsPage::url() . '&wpdoctor-sent=1&wpdoctor-accepted=1', self::panel()->sync_now() );
 		$this->assertSame( array( self::FRONTENDS[1] . SyncPath::DEFAULT ), $this->sent );
 
 		$this->sent                           = array();
@@ -340,12 +336,31 @@ final class StatusPanelTest extends WP_UnitTestCase {
 	 * After Sync now, the screen says how it went.
 	 */
 	public function test_the_notice_after_sync_now(): void {
-		$_GET[ StatusPanel::SENT_ARG ]   = '2';
-		$_GET[ StatusPanel::SYNCED_ARG ] = '2';
-		$this->assertStringContainsString( '<div class="notice notice-success inline"><p>2 frontends synced.</p></div>', self::render() );
+		$_GET[ StatusPanel::SENT_ARG ]     = '2';
+		$_GET[ StatusPanel::ACCEPTED_ARG ] = '2';
+		$this->assertStringContainsString( '<div class="notice notice-success inline"><p>2 frontends notified. They report their syncs within seconds: reload this page to see the results.</p></div>', self::render() );
 
-		$_GET[ StatusPanel::SYNCED_ARG ] = '1';
-		$this->assertStringContainsString( '<div class="notice notice-warning inline"><p>1 of 2 frontend failed to sync. Its result is below.</p></div>', self::render() );
+		$_GET[ StatusPanel::ACCEPTED_ARG ] = '1';
+		$this->assertStringContainsString( '<div class="notice notice-warning inline"><p>1 of 2 frontend didn&#039;t take the notify. Its result is below.</p></div>', self::render() );
+	}
+
+	/**
+	 * A frontend that took the notify shows that it waits for the report, when it is notified
+	 * again if none comes, and, after a report that never came, says so without "Said:".
+	 */
+	public function test_a_pending_row(): void {
+		( new StatusStore() )->put( self::FRONTENDS[0], NotifyResult::pending(), self::NOW, 4, 0, str_repeat( 'a', 32 ) );
+		( new RetryQueue() )->schedule( self::FRONTENDS[0], 1, self::NOW );
+		( new StatusStore() )->put( self::FRONTENDS[1], NotifyResult::pending( 'The frontend accepted the notify before this one, but its report never came.' ), self::NOW, 4, 1, str_repeat( 'b', 32 ) );
+
+		$html = self::render();
+
+		$this->assertSame( 2, substr_count( $html, '<span class="dashicons dashicons-update" aria-hidden="true"></span> <strong>Waiting for the report</strong>' ) );
+		$this->assertStringContainsString( 'The frontend took the notify, and is fetching the rules.', $html );
+		$this->assertStringContainsString( 'If no report comes, it is notified again ' . wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), self::NOW + 60 ), $html );
+		$this->assertStringNotContainsString( 'Retry 1 of 10', $html );
+		$this->assertStringContainsString( '<span class="description">The frontend accepted the notify before this one, but its report never came.</span>', $html );
+		$this->assertStringNotContainsString( 'Said:', $html );
 	}
 
 	/**

@@ -19,8 +19,10 @@ use WPDoctor\RedirectionSync\Core\FrontendUrls;
  * clock skew, not as a bad signature: the secret is right.
  *
  * Sync now notifies every frontend, or the one whose row it is in, through admin-post.php with a
- * nonce, for users who can manage options. The screen then says how many synced. Each frontend
- * has up to Notifier::TIMEOUT seconds, so the button can take a while.
+ * nonce, for users who can manage options. The screen then says how many accepted the notify.
+ * It doesn't wait for their reports, which would keep this PHP worker busy while the frontends'
+ * requests for the rules need another: their rows say they are waiting, and reloading the screen
+ * shows the reports that came.
  *
  * @phpstan-import-type Status from StatusStore
  */
@@ -39,8 +41,8 @@ final class StatusPanel {
 	/**
 	 * The query arguments that bring the counts of a sync back to the screen.
 	 */
-	public const SENT_ARG   = 'wpdoctor-sent';
-	public const SYNCED_ARG = 'wpdoctor-synced';
+	public const SENT_ARG     = 'wpdoctor-sent';
+	public const ACCEPTED_ARG = 'wpdoctor-accepted';
 
 	/**
 	 * Gives the frontend URLs.
@@ -168,7 +170,7 @@ final class StatusPanel {
 
 			printf(
 				'<td><span class="dashicons %s" aria-hidden="true"></span> <strong>%s</strong>',
-				esc_attr( $result->succeeded() ? 'dashicons-yes-alt' : 'dashicons-warning' ),
+				esc_attr( $result->succeeded() ? 'dashicons-yes-alt' : ( $result->is_pending() ? 'dashicons-update' : 'dashicons-warning' ) ),
 				esc_html( self::label( $result ) )
 			);
 			$help = self::help( $result );
@@ -177,10 +179,13 @@ final class StatusPanel {
 			}
 			if ( null !== $result->error && '' !== $result->error ) {
 				/* translators: %s: the error, as the frontend or the HTTP client gave it. */
-				echo '<br><span class="description">' . esc_html( sprintf( __( 'Said: %s', 'wpdoctor-redirection-sync-for-astro' ), $result->error ) ) . '</span>';
+				echo '<br><span class="description">' . esc_html( $result->is_pending() ? $result->error : sprintf( __( 'Said: %s', 'wpdoctor-redirection-sync-for-astro' ), $result->error ) ) . '</span>';
 			}
 			$next = $this->retries->next( $frontend );
-			if ( null !== $next ) {
+			if ( null !== $next && $result->is_pending() ) {
+				/* translators: %s: when, such as "in 1 minute". */
+				echo '<br>' . esc_html( sprintf( __( 'If no report comes, it is notified again %s.', 'wpdoctor-redirection-sync-for-astro' ), $this->when( $next ) ) );
+			} elseif ( null !== $next && ! $result->succeeded() ) {
 				/* translators: 1: the retry's number, 2: the most retries, 3: when, such as "in 3 minutes". */
 				echo '<br>' . esc_html( sprintf( __( 'Retry %1$d of %2$d %3$s.', 'wpdoctor-redirection-sync-for-astro' ), $status['attempt'] + 1, RetryQueue::MAX_ATTEMPTS, $this->when( $next ) ) );
 			}
@@ -216,23 +221,23 @@ final class StatusPanel {
 	 */
 	private function render_sync_notice(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Two counts to show, from the redirect after Sync now, which checked its nonce. Nothing changes.
-		if ( ! isset( $_GET[ self::SENT_ARG ], $_GET[ self::SYNCED_ARG ] ) ) {
+		if ( ! isset( $_GET[ self::SENT_ARG ], $_GET[ self::ACCEPTED_ARG ] ) ) {
 			return;
 		}
-		$sent   = absint( $_GET[ self::SENT_ARG ] );
-		$synced = min( $sent, absint( $_GET[ self::SYNCED_ARG ] ) );
+		$sent     = absint( $_GET[ self::SENT_ARG ] );
+		$accepted = min( $sent, absint( $_GET[ self::ACCEPTED_ARG ] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-		if ( $synced === $sent ) {
-			/* translators: %d: how many frontends synced. */
-			$message = sprintf( _n( '%d frontend synced.', '%d frontends synced.', $sent, 'wpdoctor-redirection-sync-for-astro' ), $sent );
+		if ( $accepted === $sent ) {
+			/* translators: %d: how many frontends were notified. */
+			$message = sprintf( _n( '%d frontend notified. It reports its sync within seconds: reload this page to see the result.', '%d frontends notified. They report their syncs within seconds: reload this page to see the results.', $sent, 'wpdoctor-redirection-sync-for-astro' ), $sent );
 		} else {
-			/* translators: 1: how many frontends failed, 2: how many were notified. */
-			$message = sprintf( _n( '%1$d of %2$d frontend failed to sync. Its result is below.', '%1$d of %2$d frontends failed to sync. Their results are below.', $sent - $synced, 'wpdoctor-redirection-sync-for-astro' ), $sent - $synced, $sent );
+			/* translators: 1: how many frontends refused the notify or didn't answer, 2: how many were notified. */
+			$message = sprintf( _n( '%1$d of %2$d frontend didn\'t take the notify. Its result is below.', '%1$d of %2$d frontends didn\'t take the notify. Their results are below.', $sent - $accepted, 'wpdoctor-redirection-sync-for-astro' ), $sent - $accepted, $sent );
 		}
 		printf(
 			'<div class="notice %s inline"><p>%s</p></div>',
-			esc_attr( $synced === $sent ? 'notice-success' : 'notice-warning' ),
+			esc_attr( $accepted === $sent ? 'notice-success' : 'notice-warning' ),
 			esc_html( $message )
 		);
 	}
@@ -262,6 +267,7 @@ final class StatusPanel {
 			NotifyResult::OK                 => true === $result->changed
 				? __( 'Synced: new rules', 'wpdoctor-redirection-sync-for-astro' )
 				: __( 'Synced: already up to date', 'wpdoctor-redirection-sync-for-astro' ),
+			NotifyResult::PENDING            => __( 'Waiting for the report', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::CLOCK_SKEW         => __( 'Clock skew', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::UNAUTHORIZED       => __( 'Signature refused', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::FRONTEND_NO_SECRET => __( 'The frontend has no secret', 'wpdoctor-redirection-sync-for-astro' ),
@@ -285,13 +291,14 @@ final class StatusPanel {
 	 */
 	public static function help( NotifyResult $result ): string {
 		return match ( $result->result ) {
+			NotifyResult::PENDING            => __( 'The frontend took the notify, and is fetching the rules. It reports how that went within seconds: reload this page.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::CLOCK_SKEW         => __( 'The secret is right, but this site\'s clock and the frontend\'s are more than 5 minutes apart. Check that both keep the time with NTP.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::UNAUTHORIZED       => __( 'The frontend has another secret than this site. Set the same WPDOCTOR_SECRET on both.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::FRONTEND_NO_SECRET => __( 'Set WPDOCTOR_SECRET on the frontend, the same as this site\'s.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::WORDPRESS_FAILED   => __( 'The frontend got the notify, but its request for the rules failed. Check that it can reach this site.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::STORAGE_FAILED     => __( 'The frontend pulled the rules, but its storage refused them.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::INVALID_RESPONSE,
-			NotifyResult::HTTP_ERROR         => __( 'Something other than the redirect sync integration answered. Check the frontend URL and the sync path.', 'wpdoctor-redirection-sync-for-astro' ),
+			NotifyResult::HTTP_ERROR         => __( 'Something other than the redirect sync integration answered, or a version that doesn\'t match this plugin. Check the frontend URL and the sync path, and update both to their newest versions.', 'wpdoctor-redirection-sync-for-astro' ),
 			NotifyResult::NO_SECRET          => __( 'This site has no usable secret to sign with. Set one below, then sync.', 'wpdoctor-redirection-sync-for-astro' ),
 			default                          => '',
 		};
@@ -438,11 +445,11 @@ final class StatusPanel {
 			$results = array( $frontend => $this->notifier->notify( $frontend ) );
 		}
 
-		$synced = count( array_filter( $results, static fn ( NotifyResult $result ): bool => $result->succeeded() ) );
+		$accepted = count( array_filter( $results, static fn ( NotifyResult $result ): bool => $result->is_pending() ) );
 		return add_query_arg(
 			array(
-				self::SENT_ARG   => count( $results ),
-				self::SYNCED_ARG => $synced,
+				self::SENT_ARG     => count( $results ),
+				self::ACCEPTED_ARG => $accepted,
 			),
 			SettingsPage::url()
 		);

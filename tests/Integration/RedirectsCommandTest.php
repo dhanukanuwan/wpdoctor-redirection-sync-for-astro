@@ -24,9 +24,10 @@ use WPDoctor\RedirectionSync\Redirects\StatusStore;
 use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
- * `sync` notifies every frontend or the one named and fails when any does; `status` lists each
- * frontend's last result; `export` prints the payload. Each command is called as WP-CLI calls
- * it, with its output recorded; the smoke script runs them through `wp`.
+ * `sync` notifies every frontend or the one named, waits for their reports, and fails when any
+ * fails or doesn't report; `status` lists each frontend's last result; `export` prints the
+ * payload. Each command is called as WP-CLI calls it, with its output recorded; the smoke script
+ * runs them through `wp`.
  */
 final class RedirectsCommandTest extends WP_UnitTestCase {
 
@@ -54,11 +55,25 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	private array $sent = array();
 
 	/**
-	 * The frontends that answer 200; the others are unreachable.
+	 * The frontends that accept the notify; the others are unreachable.
 	 *
 	 * @var list<string>
 	 */
 	private array $up = array();
+
+	/**
+	 * The frontends that report their sync, the first time the command looks for reports.
+	 *
+	 * @var list<string>
+	 */
+	private array $reporting = array();
+
+	/**
+	 * How many times the command waited for reports.
+	 *
+	 * @var int
+	 */
+	private int $pauses = 0;
 
 	/**
 	 * Where the command writes.
@@ -74,9 +89,11 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		parent::set_up();
 		update_option( Secret::OPTION, str_repeat( 'a', 64 ) );
 		update_option( FrontendUrls::OPTION, self::FRONTENDS );
-		$this->sent   = array();
-		$this->up     = self::FRONTENDS;
-		$this->output = new RecordingOutput();
+		$this->sent      = array();
+		$this->up        = self::FRONTENDS;
+		$this->reporting = self::FRONTENDS;
+		$this->pauses    = 0;
+		$this->output    = new RecordingOutput();
 		add_filter( 'pre_http_request', array( $this, 'answer_request' ), 10, 3 );
 	}
 
@@ -89,8 +106,8 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Answers a notify: the contract's synced answer for a frontend in $up, otherwise a refused
-	 * connection. Runs on pre_http_request.
+	 * Answers a notify: 202 with its ID for a frontend in $up, otherwise a refused connection.
+	 * Runs on pre_http_request.
 	 *
 	 * @param mixed $preempt What another filter returned.
 	 * @param mixed $args    The request's arguments.
@@ -103,12 +120,13 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		if ( ! in_array( substr( $url, 0, -strlen( SyncPath::DEFAULT ) ), $this->up, true ) ) {
 			return new WP_Error( 'http_request_failed', 'cURL error 7: Connection refused' );
 		}
+		$body = json_decode( is_array( $args ) && is_string( $args['body'] ?? null ) ? $args['body'] : '', true );
 		return array(
 			'headers'  => array(),
-			'body'     => (string) wp_json_encode( self::synced_body() ),
+			'body'     => (string) wp_json_encode( array( 'id' => is_array( $body ) ? ( $body['id'] ?? null ) : null ) ),
 			'response' => array(
-				'code'    => 200,
-				'message' => 'OK',
+				'code'    => 202,
+				'message' => 'Accepted',
 			),
 			'cookies'  => array(),
 			'filename' => null,
@@ -116,17 +134,37 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The body of the contract's synced answer.
+	 * The contract's synced report, less its ID, as a result.
 	 *
-	 * @return array<string, mixed>
+	 * @return NotifyResult
 	 */
-	private static function synced_body(): array {
-		foreach ( ContractData::read( 'notify.json' )['answers'] as $answer ) {
-			if ( 'synced' === $answer['name'] ) {
-				return $answer['body'];
+	private static function synced(): NotifyResult {
+		foreach ( ContractData::read( 'notify.json' )['report']['requests'] as $request ) {
+			if ( 'synced' === $request['name'] ) {
+				$report = json_decode( $request['body'], true );
+				unset( $report['id'] );
+				$result = NotifyResult::from_report( $report );
+				if ( null !== $result ) {
+					return $result;
+				}
 			}
 		}
-		self::fail( 'notify.json has no synced answer.' );
+		self::fail( 'notify.json has no synced report.' );
+	}
+
+	/**
+	 * What the command does while it waits for reports: the first time, each frontend in
+	 * $reporting reports the contract's synced report for its last notify.
+	 *
+	 * @return void
+	 */
+	public function pause(): void {
+		if ( 0 === $this->pauses++ ) {
+			$store = new StatusStore();
+			foreach ( $this->reporting as $frontend ) {
+				$store->record_report( (string) ( $store->get( $frontend )['id'] ?? '' ), self::synced(), self::NOW + 1 );
+			}
+		}
 	}
 
 	/**
@@ -139,7 +177,7 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	private function command( ?\Closure $rules = null ): RedirectsCommand {
 		$status   = new StatusStore();
 		$notifier = new Notifier( $status, skipped: static fn(): int => 4, clock: static fn(): int => self::NOW );
-		return new RedirectsCommand( $notifier, $status, $this->output, rules: $rules, clock: static fn(): int => self::NOW );
+		return new RedirectsCommand( $notifier, $status, $this->output, rules: $rules, clock: static fn(): int => self::NOW, pause: $this->pause( ... ) );
 	}
 
 	/**
@@ -158,11 +196,13 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * `sync` notifies every frontend, writes a line for each, and succeeds when all synced.
+	 * `sync` notifies every frontend, waits for their reports, writes a line for each, and
+	 * succeeds when all synced.
 	 */
 	public function test_sync_notifies_every_frontend(): void {
 		$this->command()->sync( array(), array() );
 
+		$this->assertSame( 1, $this->pauses, 'It stops looking once every report came.' );
 		$this->assertSame( array_map( static fn( string $frontend ): string => $frontend . SyncPath::DEFAULT, self::FRONTENDS ), $this->sent );
 		$this->assertSame(
 			array(
@@ -192,6 +232,50 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		$this->assertSame( 'line', $this->output->written[2][0] );
 		$this->assertStringStartsWith( 'https://example.com/shop: Unreachable. Said: cURL error 7', $this->output->written[2][1] );
 		$this->assertNotNull( ( new RetryQueue() )->next( self::FRONTENDS[1] ) );
+	}
+
+	/**
+	 * A frontend that takes the notify but doesn't report within POLLS looks is a failure too,
+	 * and says so; WP-Cron notifies it again.
+	 */
+	public function test_sync_fails_when_a_report_doesnt_come(): void {
+		$this->reporting = array( self::FRONTENDS[0] );
+
+		$error = $this->error_of( fn() => $this->command()->sync( array(), array() ) );
+
+		$this->assertSame( RedirectsCommand::POLLS, $this->pauses );
+		$this->assertSame( '1 of 2 frontend failed to sync. It is retried by WP-Cron.', $error );
+		$this->assertSame(
+			array( 'line', 'https://example.com/shop: Waiting for the report. The frontend took the notify, but its report didn\'t come within 15 seconds. If none comes, WordPress notifies it again in a minute; its log says why.' ),
+			$this->output->written[2]
+		);
+		$this->assertNotNull( ( new RetryQueue() )->next( self::FRONTENDS[1] ) );
+	}
+
+	/**
+	 * A report of a failure is the line for that frontend.
+	 */
+	public function test_sync_shows_a_reported_failure(): void {
+		$store   = new StatusStore();
+		$command = new RedirectsCommand(
+			new Notifier( $store, skipped: static fn(): int => 4, clock: static fn(): int => self::NOW ),
+			$store,
+			$this->output,
+			clock: static fn(): int => self::NOW,
+			pause: static function () use ( $store ): void {
+				foreach ( self::FRONTENDS as $frontend ) {
+					$store->record_report( (string) ( $store->get( $frontend )['id'] ?? '' ), new NotifyResult( NotifyResult::STORAGE_FAILED, error: 'The rules could not be written to storage.' ), self::NOW );
+				}
+			}
+		);
+
+		$error = $this->error_of( static fn() => $command->sync( array(), array() ) );
+
+		$this->assertSame( '2 of 2 frontends failed to sync. They are retried by WP-Cron.', $error );
+		$this->assertSame(
+			array( 'line', 'https://www.example.com: The frontend couldn\'t store the rules. The frontend pulled the rules, but its storage refused them. Said: The rules could not be written to storage.' ),
+			$this->output->written[0]
+		);
 	}
 
 	/**

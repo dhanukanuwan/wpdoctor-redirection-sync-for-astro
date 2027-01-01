@@ -1,9 +1,9 @@
 <?php
 /**
  * For the smoke script, loaded into a WP-CLI run with `wp --require=<this file>`: answers every
- * HTTP request of the run as a frontend that pulled the rules, and appends a line for each to
- * wp-content/wpdoctor-smoke-notifies.txt: its URL, and `signed` when its signature verifies with
- * the site's secret for its path and body, else `unsigned`.
+ * HTTP request of the run as a frontend that accepts the notify (202 with its ID), and appends a
+ * line for each to wp-content/wpdoctor-smoke-notifies.txt: its URL, and `signed` when its
+ * signature verifies with the site's secret for its path and body, else `unsigned`.
  *
  * @package WPDoctor\RedirectionSync
  */
@@ -30,12 +30,13 @@ WP_CLI::add_wp_hook(
 
 		file_put_contents( WP_CONTENT_DIR . '/wpdoctor-smoke-notifies.txt', $url . ' ' . ( $signed ? 'signed' : 'unsigned' ) . "\n", FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A record for the smoke script, outside any request.
 
+		$notify = json_decode( $body, true );
 		return array(
 			'headers'  => array(),
-			'body'     => '{"version":"' . str_repeat( 'a', 64 ) . '","count":1,"changed":true,"uncompilable":[],"trailingSlash":{"setting":"ignore","unreachable":[]}}',
+			'body'     => (string) wp_json_encode( array( 'id' => is_array( $notify ) ? ( $notify['id'] ?? null ) : null ) ),
 			'response' => array(
-				'code'    => 200,
-				'message' => 'OK',
+				'code'    => 202,
+				'message' => 'Accepted',
 			),
 			'cookies'  => array(),
 			'filename' => null,

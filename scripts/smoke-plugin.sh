@@ -328,11 +328,11 @@ answer=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -b "$COOKIES" \
 	--data-urlencode 'action=wpdoctor_redirects_sync_now' --data-urlencode "_wpnonce=$nonce" \
 	"$WP_URL/wp-admin/admin-post.php") || fail 'no answer from admin-post.php'
 case $answer in
-"302 $WP_URL/wp-admin/$SETTINGS_SCREEN&wpdoctor-sent=1&wpdoctor-synced=0") ;;
-*) fail "Sync now answered \"$answer\", expected a redirect to the settings screen with 1 sent and 0 synced" ;;
+"302 $WP_URL/wp-admin/$SETTINGS_SCREEN&wpdoctor-sent=1&wpdoctor-accepted=0") ;;
+*) fail "Sync now answered \"$answer\", expected a redirect to the settings screen with 1 sent and 0 accepted" ;;
 esac
-printf '  Sync now: 1 frontend notified, 0 synced, as expected\n'
-expect_on_settings '1 of 1 frontend failed to sync.' 'how Sync now went' '&wpdoctor-sent=1&wpdoctor-synced=0'
+printf '  Sync now: 1 frontend notified, 0 accepted, as expected\n'
+expect_on_settings '1 of 1 frontend didn' 'how Sync now went' '&wpdoctor-sent=1&wpdoctor-accepted=0'
 
 step 'A REST API locked to logged-in users'
 # The signed request for the rules must get past a lock like the REST API handbook's, as the
@@ -383,7 +383,7 @@ printf '  export: the payload, %s bytes\n' "${#export}"
 
 step 'One signed notify per frontend after a WP-CLI import'
 # Redirection's own command imports three rules into the first group. The capture file answers
-# each notify of the run as a frontend that synced, and records it.
+# each notify of the run as a frontend that accepts it, and records it.
 wp option update wpdoctor_frontends "$CAPTURE_FRONTENDS_JSON" --format=json >/dev/null
 # wp-env activates Redirection without installing its tables. If they are missing, Redirection's
 # own command installs them, and the end of the script removes them again.

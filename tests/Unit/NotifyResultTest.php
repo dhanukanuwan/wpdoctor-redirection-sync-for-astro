@@ -1,6 +1,6 @@
 <?php
 /**
- * Unit tests for reading a frontend's answer to a notify.
+ * Unit tests for reading a frontend's answer to a notify, and its report.
  *
  * @package WPDoctor\RedirectionSync
  */
@@ -13,8 +13,8 @@ use RuntimeException;
 use WPDoctor\RedirectionSync\Redirects\NotifyResult;
 
 /**
- * Every answer in tests/contract/notify.json reads as its result, clock skew apart from a refused
- * signature, and anything else is an error that keeps its status.
+ * Every answer and report in tests/contract/notify.json reads as its result, clock skew apart
+ * from a refused signature, and anything else is an error that keeps its status.
  */
 final class NotifyResultTest extends TestCase {
 
@@ -22,15 +22,24 @@ final class NotifyResultTest extends TestCase {
 	 * The result each of the contract's answers must give.
 	 */
 	private const EXPECTED = array(
-		'synced'        => NotifyResult::OK,
-		'unchanged'     => NotifyResult::OK,
+		'accepted'      => NotifyResult::PENDING,
+		'request'       => NotifyResult::HTTP_ERROR,
 		'expired'       => NotifyResult::CLOCK_SKEW,
 		'future'        => NotifyResult::CLOCK_SKEW,
 		'bad-signature' => NotifyResult::UNAUTHORIZED,
 		'malformed'     => NotifyResult::UNAUTHORIZED,
 		'no-secret'     => NotifyResult::FRONTEND_NO_SECRET,
 		'wordpress'     => NotifyResult::WORDPRESS_FAILED,
-		'storage'       => NotifyResult::STORAGE_FAILED,
+	);
+
+	/**
+	 * The result each of the contract's reports must give.
+	 */
+	private const EXPECTED_REPORTS = array(
+		'synced'    => NotifyResult::OK,
+		'unchanged' => NotifyResult::OK,
+		'wordpress' => NotifyResult::WORDPRESS_FAILED,
+		'storage'   => NotifyResult::STORAGE_FAILED,
 	);
 
 	/**
@@ -44,23 +53,48 @@ final class NotifyResultTest extends TestCase {
 	}
 
 	/**
+	 * The contract's notify example, tests/contract/notify.json.
+	 *
+	 * @return array<string, mixed>
+	 * @throws RuntimeException When notify.json doesn't read.
+	 */
+	private static function example(): array {
+		$example = json_decode( (string) file_get_contents( __DIR__ . '/../contract/notify.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file, and there is no WordPress in the unit suite.
+		if ( ! is_array( $example ) || ! is_array( $example['answers'] ?? null ) || ! is_array( $example['report']['requests'] ?? null ) || ! is_string( $example['id'] ?? null ) ) {
+			throw new RuntimeException( 'tests/contract/notify.json has no answers, reports or ID.' );
+		}
+		return $example;
+	}
+
+	/**
 	 * The contract's answers, by name.
 	 *
 	 * @return array<string, array{array<string, mixed>}>
-	 * @throws RuntimeException When notify.json doesn't read.
 	 */
 	public static function answers(): array {
-		$example = json_decode( (string) file_get_contents( __DIR__ . '/../contract/notify.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file, and there is no WordPress in the unit suite.
-		if ( ! is_array( $example ) || ! is_array( $example['answers'] ?? null ) ) {
-			throw new RuntimeException( 'tests/contract/notify.json has no answers.' );
-		}
 		$answers = array();
-		foreach ( $example['answers'] as $answer ) {
+		foreach ( self::example()['answers'] as $answer ) {
 			if ( is_array( $answer ) && is_string( $answer['name'] ?? null ) ) {
 				$answers[ $answer['name'] ] = array( $answer );
 			}
 		}
 		return $answers;
+	}
+
+	/**
+	 * The contract's reports, by name: each one's name and decoded body.
+	 *
+	 * @return array<string, array{string, array<string, mixed>}>
+	 */
+	public static function reports(): array {
+		$reports = array();
+		foreach ( self::example()['report']['requests'] as $request ) {
+			$body = is_array( $request ) ? json_decode( (string) ( $request['body'] ?? '' ), true ) : null;
+			if ( is_array( $request ) && is_string( $request['name'] ?? null ) && is_array( $body ) ) {
+				$reports[ $request['name'] ] = array( $request['name'], $body );
+			}
+		}
+		return $reports;
 	}
 
 	/**
@@ -75,41 +109,92 @@ final class NotifyResultTest extends TestCase {
 		$this->assertIsArray( $answer['body'] );
 		$this->assertArrayHasKey( $answer['name'], self::EXPECTED, 'Every answer in the contract has an expected result.' );
 
-		$result = NotifyResult::from_answer( $answer['status'], self::json( $answer['body'] ) );
+		$result = NotifyResult::from_answer( $answer['status'], self::json( $answer['body'] ), self::example()['id'] );
 
 		$this->assertSame( self::EXPECTED[ $answer['name'] ], $result->result );
 		$this->assertSame( $answer['status'], $result->status );
-		$this->assertSame( NotifyResult::OK === $result->result, $result->succeeded() );
-		if ( 200 === $answer['status'] ) {
-			$this->assertSame( $answer['body']['version'], $result->version );
-			$this->assertSame( $answer['body']['count'], $result->count );
-			$this->assertSame( $answer['body']['changed'], $result->changed );
-			$this->assertSame( $answer['body']['uncompilable'], $result->uncompilable );
-			$this->assertSame( $answer['body']['trailingSlash']['setting'], $result->trailing_slash );
-			$this->assertSame( $answer['body']['trailingSlash']['unreachable'], $result->unreachable );
+		$this->assertFalse( $result->succeeded(), 'An answer is never the sync itself.' );
+		$this->assertSame( 202 === $answer['status'], $result->is_pending() );
+		$this->assertNull( $result->version );
+		if ( 202 === $answer['status'] ) {
 			$this->assertNull( $result->error );
 		} else {
 			$this->assertSame( $answer['body']['message'], $result->error );
 			$this->assertSame( $answer['body']['signature'] ?? null, $result->signature );
+		}
+	}
+
+	/**
+	 * Each of the contract's reports gives its result, with the frontend's message.
+	 *
+	 * @param string               $name   The report's name.
+	 * @param array<string, mixed> $report The report's body.
+	 */
+	#[DataProvider( 'reports' )]
+	public function test_each_contract_report_reads_as_its_result( string $name, array $report ): void {
+		$this->assertArrayHasKey( $name, self::EXPECTED_REPORTS, 'Every report in the contract has an expected result.' );
+		$this->assertSame( self::example()['id'], $report['id'] );
+		unset( $report['id'] );
+
+		$result = NotifyResult::from_report( $report );
+
+		$this->assertNotNull( $result );
+		$this->assertSame( self::EXPECTED_REPORTS[ $name ], $result->result );
+		$this->assertSame( NotifyResult::OK === $result->result, $result->succeeded() );
+		if ( $result->succeeded() ) {
+			$this->assertSame( $report['version'], $result->version );
+			$this->assertSame( $report['count'], $result->count );
+			$this->assertSame( $report['changed'], $result->changed );
+			$this->assertSame( $report['uncompilable'], $result->uncompilable );
+			$this->assertSame( $report['trailingSlash']['setting'], $result->trailing_slash );
+			$this->assertSame( $report['trailingSlash']['unreachable'], $result->unreachable );
+			$this->assertNull( $result->error );
+		} else {
+			$this->assertSame( $report['message'], $result->error );
 			$this->assertNull( $result->version );
 		}
 	}
 
 	/**
-	 * Every result the plugin expects is in the contract, so none is tested against an answer of
-	 * its own making.
+	 * Every result the plugin expects is in the contract, so none is tested against an answer or a
+	 * report of its own making.
 	 */
-	public function test_the_contract_has_every_answer(): void {
+	public function test_the_contract_has_every_answer_and_report(): void {
 		$this->assertSame( array_keys( self::EXPECTED ), array_keys( self::answers() ) );
+		$this->assertSame( array_keys( self::EXPECTED_REPORTS ), array_keys( self::reports() ) );
 	}
 
 	/**
-	 * A 200 answer that isn't exactly the contract's five fields, each of its type, is invalid.
+	 * A 202 answer accepts only the notify it answers, with exactly its ID; a 200 is no answer the
+	 * contract has, whatever it holds.
+	 */
+	public function test_a_202_answer_must_give_back_the_notifys_id(): void {
+		$id = str_repeat( 'c', 32 );
+		$this->assertTrue( NotifyResult::from_answer( 202, self::json( array( 'id' => $id ) ), $id )->is_pending() );
+		foreach (
+			array(
+				array( 'id' => str_repeat( 'd', 32 ) ),
+				array(
+					'id'    => $id,
+					'count' => 1,
+				),
+				array( 'ID' => $id ),
+			) as $body
+		) {
+			$this->assertEquals( new NotifyResult( NotifyResult::INVALID_RESPONSE, 202 ), NotifyResult::from_answer( 202, self::json( $body ), $id ) );
+		}
+		$this->assertEquals( new NotifyResult( NotifyResult::INVALID_RESPONSE, 202 ), NotifyResult::from_answer( 202, self::json( array( 'id' => '' ) ) ) );
+		$this->assertEquals( new NotifyResult( NotifyResult::INVALID_RESPONSE, 200 ), NotifyResult::from_answer( 200, self::json( array( 'id' => $id ) ), $id ) );
+	}
+
+	/**
+	 * A report of a sync that worked isn't one unless it is exactly the contract's five fields,
+	 * each of its type.
 	 *
-	 * @param array<string, mixed> $changes Fields changed from a valid answer; null removes one.
+	 * @param array<string, mixed> $changes Fields changed from a valid report; null removes one.
 	 */
 	#[DataProvider( 'invalid_successes' )]
-	public function test_a_200_answer_that_isnt_the_contracts_is_invalid( array $changes ): void {
+	public function test_a_report_that_isnt_the_contracts_is_no_report( array $changes ): void {
 		$body = array_filter(
 			array_merge(
 				array(
@@ -127,15 +212,42 @@ final class NotifyResultTest extends TestCase {
 			static fn( mixed $value ): bool => null !== $value
 		);
 
-		$result = NotifyResult::from_answer( 200, self::json( $body ) );
-
-		$this->assertSame( NotifyResult::INVALID_RESPONSE, $result->result );
-		$this->assertSame( 200, $result->status );
-		$this->assertFalse( $result->succeeded() );
+		$this->assertNull( NotifyResult::from_report( $body ) );
 	}
 
 	/**
-	 * 200 answers that aren't the contract's.
+	 * A report of a failure names one of the contract's two errors, with a message and nothing
+	 * else.
+	 */
+	public function test_a_failed_report_that_isnt_the_contracts_is_no_report(): void {
+		$cases = array(
+			array(
+				'error'   => 'signature',
+				'message' => 'x',
+			),
+			array(
+				'error'   => 'storage',
+				'message' => 'x',
+				'status'  => 502,
+			),
+			array( 'error' => 'storage' ),
+			array(
+				'error'   => 'storage',
+				'message' => '   ',
+			),
+			array(
+				'error'   => 7,
+				'message' => 'x',
+			),
+		);
+		foreach ( $cases as $report ) {
+			$this->assertNull( NotifyResult::from_report( $report ), self::json( $report ) );
+		}
+		$this->assertNull( NotifyResult::from_report( array() ) );
+	}
+
+	/**
+	 * Reports of a sync that worked that aren't the contract's.
 	 *
 	 * @return array<string, array{array<string, mixed>}>
 	 */
@@ -200,6 +312,7 @@ final class NotifyResultTest extends TestCase {
 	public function test_a_body_that_isnt_a_json_object(): void {
 		foreach ( array( '', 'OK', '<html>Bad gateway</html>', '[]', '[1]', '"text"', '{' ) as $body ) {
 			$this->assertSame( NotifyResult::INVALID_RESPONSE, NotifyResult::from_answer( 200, $body )->result, $body );
+			$this->assertSame( NotifyResult::INVALID_RESPONSE, NotifyResult::from_answer( 202, $body, str_repeat( 'a', 32 ) )->result, $body );
 			$this->assertEquals( new NotifyResult( NotifyResult::HTTP_ERROR, 401 ), NotifyResult::from_answer( 401, $body ), $body );
 		}
 		$this->assertEquals( new NotifyResult( NotifyResult::HTTP_ERROR, 404 ), NotifyResult::from_answer( 404, '<h1>Not found</h1>' ) );
@@ -229,6 +342,20 @@ final class NotifyResultTest extends TestCase {
 				401,
 				array(
 					'error'   => 'no-secret',
+					'message' => 'Boom.',
+				),
+			),
+			array(
+				502,
+				array(
+					'error'   => 'storage',
+					'message' => 'Boom.',
+				),
+			),
+			array(
+				400,
+				array(
+					'error'   => 'request',
 					'message' => 'Boom.',
 				),
 			),
@@ -272,8 +399,14 @@ final class NotifyResultTest extends TestCase {
 	 * The frontend's message is trimmed, and cut to MAX_ERROR characters.
 	 */
 	public function test_the_message_is_trimmed_and_cut(): void {
-		$long = str_repeat( 'é', NotifyResult::MAX_ERROR + 20 );
-		$body = static fn( mixed $message ): string => self::json(
+		$long   = str_repeat( 'é', NotifyResult::MAX_ERROR + 20 );
+		$body   = static fn( mixed $message ): string => self::json(
+			array(
+				'error'   => 'wordpress',
+				'message' => $message,
+			)
+		);
+		$report = static fn( string $message ): ?NotifyResult => NotifyResult::from_report(
 			array(
 				'error'   => 'storage',
 				'message' => $message,
@@ -284,6 +417,8 @@ final class NotifyResultTest extends TestCase {
 		$this->assertSame( 'Full.', NotifyResult::from_answer( 502, $body( "  Full.\n" ) )->error );
 		$this->assertNull( NotifyResult::from_answer( 502, $body( '   ' ) )->error );
 		$this->assertNull( NotifyResult::from_answer( 502, $body( array( 'Full.' ) ) )->error );
+		$this->assertSame( str_repeat( 'é', NotifyResult::MAX_ERROR ), $report( $long )?->error );
+		$this->assertSame( 'Full.', $report( "  Full.\n" )?->error );
 	}
 
 	/**
@@ -312,6 +447,8 @@ final class NotifyResultTest extends TestCase {
 			new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, false, trailing_slash: 'always', unreachable: array( 2, 7 ) ),
 			new NotifyResult( NotifyResult::CLOCK_SKEW, 401, signature: 'expired', error: 'Old.' ),
 			NotifyResult::no_secret(),
+			NotifyResult::pending(),
+			NotifyResult::pending( 'No report came.' ),
 		);
 		foreach ( $results as $result ) {
 			$this->assertEquals( $result, NotifyResult::from_array( $result->to_array() ) );
