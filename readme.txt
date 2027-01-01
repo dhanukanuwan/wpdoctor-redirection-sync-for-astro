@@ -28,6 +28,12 @@ Documentation: [wpdoctor.se](https://wpdoctor.se/).
 
 Later versions show in Dashboard → Updates, and WordPress's "Enable auto-updates" switch works for the plugin.
 
+== Frequently Asked Questions ==
+
+= A redirect works in WordPress but not on the Astro site =
+
+Check the Trailing slash column of the sync status, at the top of the settings screen. An Astro site with `trailingSlash: 'always'` adds a slash to every URL before it tries the redirects, and one with `'never'` takes it away, so a rule whose "Ignore trailing slashes" is off, and whose source URL is spelled the other way, never fires there. The column lists such rules, and the warning below the table says how to fix them: switch on "Ignore trailing slashes" in the rule, Redirection's default, or spell its source URL the way the Astro site does.
+
 == Changelog ==
 
 See the release notes on [GitHub](https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge/releases).

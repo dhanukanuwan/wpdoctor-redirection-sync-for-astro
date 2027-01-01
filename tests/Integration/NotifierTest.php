@@ -244,7 +244,7 @@ final class NotifierTest extends WP_UnitTestCase {
 			$this->assertSame( $frontend, $entry['frontend'] );
 			$this->assertSame( self::NOW, $entry['time'] );
 			$this->assertSame( $rows['payload']['skipped']['total'], $entry['skipped'] );
-			$this->assertEquals( new NotifyResult( NotifyResult::OK, 200, $synced['body']['version'], 8, true, array( 13 ) ), $entry['result'] );
+			$this->assertEquals( new NotifyResult( NotifyResult::OK, 200, $synced['body']['version'], 8, true, array( 13 ), trailing_slash: 'always', unreachable: array( 2 ) ), $entry['result'] );
 		}
 	}
 

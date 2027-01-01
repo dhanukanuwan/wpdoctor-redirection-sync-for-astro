@@ -44,7 +44,7 @@ final class RedirectsCommand {
 	/**
 	 * The fields of `status`, in order.
 	 */
-	public const STATUS_FIELDS = array( 'frontend', 'result', 'time', 'attempt', 'rules', 'skipped', 'uncompilable', 'next_retry', 'message' );
+	public const STATUS_FIELDS = array( 'frontend', 'result', 'time', 'attempt', 'rules', 'skipped', 'uncompilable', 'trailing_slash', 'unreachable', 'next_retry', 'message' );
 
 	/**
 	 * The result `status` gives a frontend that hasn't been notified yet.
@@ -129,6 +129,9 @@ final class RedirectsCommand {
 	 *     https://www.example.com: Synced: new rules. 8 rules, 1 it can't compile: 13.
 	 *     Success: 1 frontend synced.
 	 *
+	 * A rule the frontend's trailingSlash setting keeps from firing is counted
+	 * in the line, and a warning says how to fix it.
+	 *
 	 *     $ wp wpdoctor redirects sync --frontend=https://www.example.com
 	 *
 	 * @param array $args       The positional arguments: none.
@@ -158,6 +161,10 @@ final class RedirectsCommand {
 		$failed = 0;
 		foreach ( $results as $frontend => $result ) {
 			$this->output->line( $frontend . ': ' . self::describe( $result ) );
+			$unreachable = StatusPanel::unreachable_text( $result );
+			if ( '' !== $unreachable ) {
+				$this->output->warning( sprintf( $unreachable, $frontend, implode( ', ', $result->unreachable ) ) );
+			}
 			if ( ! $result->succeeded() ) {
 				++$failed;
 			}
@@ -202,6 +209,8 @@ final class RedirectsCommand {
 	 * * rules: how many rules the frontend holds, after a sync
 	 * * skipped: how many enabled rules the payload leaves out
 	 * * uncompilable: the IDs of the rules the frontend can't compile
+	 * * trailing_slash: the frontend's trailingSlash setting, after a sync
+	 * * unreachable: the IDs of the rules that setting keeps from firing
 	 * * next_retry: when the next retry runs, if one is pending
 	 * * message: what went wrong, as the frontend or the HTTP client said it
 	 *
@@ -279,15 +288,17 @@ final class RedirectsCommand {
 	private function status_item( string $frontend, ?array $status ): array {
 		$next = $this->retries->next( $frontend );
 		$item = array(
-			'frontend'     => $frontend,
-			'result'       => self::NOT_NOTIFIED,
-			'time'         => null,
-			'attempt'      => null,
-			'rules'        => null,
-			'skipped'      => null,
-			'uncompilable' => array(),
-			'next_retry'   => null === $next ? null : gmdate( 'Y-m-d\TH:i:s\Z', $next ),
-			'message'      => null,
+			'frontend'       => $frontend,
+			'result'         => self::NOT_NOTIFIED,
+			'time'           => null,
+			'attempt'        => null,
+			'rules'          => null,
+			'skipped'        => null,
+			'uncompilable'   => array(),
+			'trailing_slash' => null,
+			'unreachable'    => array(),
+			'next_retry'     => null === $next ? null : gmdate( 'Y-m-d\TH:i:s\Z', $next ),
+			'message'        => null,
 		);
 		if ( null === $status ) {
 			return $item;
@@ -296,13 +307,15 @@ final class RedirectsCommand {
 		return array_merge(
 			$item,
 			array(
-				'result'       => $result->result,
-				'time'         => gmdate( 'Y-m-d\TH:i:s\Z', $status['time'] ),
-				'attempt'      => $status['attempt'],
-				'rules'        => $result->count,
-				'skipped'      => $status['skipped'],
-				'uncompilable' => $result->uncompilable,
-				'message'      => $result->error,
+				'result'         => $result->result,
+				'time'           => gmdate( 'Y-m-d\TH:i:s\Z', $status['time'] ),
+				'attempt'        => $status['attempt'],
+				'rules'          => $result->count,
+				'skipped'        => $status['skipped'],
+				'uncompilable'   => $result->uncompilable,
+				'trailing_slash' => $result->trailing_slash,
+				'unreachable'    => $result->unreachable,
+				'message'        => $result->error,
 			)
 		);
 	}
@@ -336,6 +349,11 @@ final class RedirectsCommand {
 			if ( $bad > 0 ) {
 				/* translators: 1: how many rules the frontend can't compile, 2: their IDs, separated by commas. */
 				$text .= ', ' . sprintf( _n( '%1$d it can\'t compile: %2$s', '%1$d it can\'t compile: %2$s', $bad, 'wpdoctor-astro-headless-bridge' ), $bad, implode( ', ', $result->uncompilable ) );
+			}
+			$never = count( $result->unreachable );
+			if ( $never > 0 ) {
+				/* translators: 1: how many rules never fire on the frontend, 2: their IDs, separated by commas. */
+				$text .= ', ' . sprintf( _n( '%1$d never fires: %2$s', '%1$d never fire: %2$s', $never, 'wpdoctor-astro-headless-bridge' ), $never, implode( ', ', $result->unreachable ) );
 			}
 			return $text . '.';
 		}

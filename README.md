@@ -197,8 +197,10 @@ segments of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, with no trai
 characters; an empty field saves the default. A frontend below a path gets it there:
 `https://example.com/shop` is sent `/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
 another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
-frontend is kept in `wpdoctor_redirects_status`, with the rule count and the rules it couldn't
-compile from its answer, and the number of rules the payload skips:
+frontend is kept in `wpdoctor_redirects_status`, with the rule count, the rules it couldn't
+compile and its trailing slash setting with the rules that setting keeps from firing (see
+[Trailing slashes](#trailing-slashes)), from its answer, and the number of rules the payload
+skips:
 
 | Result               | What happened                                                         |
 | -------------------- | --------------------------------------------------------------------- |
@@ -217,6 +219,31 @@ compile from its answer, and the number of rules the payload skips:
 The status panel shows each result in words, with what to do about it. `clock-skew` is shown as
 clock skew, not as a refused signature: the secret is right, and only the clocks of the two sites
 are more than 5 minutes apart.
+
+#### Trailing slashes
+
+Keep Redirection's **Ignore trailing slashes** switched on, its default, both in Redirection's
+options and in each rule. Then a rule redirects on the Astro site whether its source URL is
+written with a trailing slash or without: `/old-page` and `/old-page/` alike.
+
+With it off, whether a rule can fire depends on the Astro site's `trailingSlash` setting. An Astro
+site with `trailingSlash: 'always'` adds the slash to every URL before it tries the redirects, and
+one with `'never'` takes it away. A rule that matches only the other spelling never fires there,
+though it works in WordPress:
+
+| The Astro site's `trailingSlash` | A rule with "Ignore trailing slashes" off never fires when                |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `'always'`                       | Its source doesn't end with `/` and has no file extension, as `/old-page` |
+| `'never'`                        | Its source ends with `/`, as `/old-page/`                                 |
+| any                              | Its source ends with two slashes or more, as `/old-page//`                |
+| `'ignore'`, Astro's default      | Nothing else: every rule works as in WordPress                            |
+
+The Astro site checks its rules on every sync and answers with the ones that can't fire. The
+status panel shows each frontend's setting in its **Trailing slash** column, with those rules
+linked to them in Redirection, and a warning below the table that says how to fix them: switch on
+"Ignore trailing slashes" in the rule, or write its source the way the Astro site spells URLs. For
+a regex rule, end the pattern with `/?$`. `wp wpdoctor redirects sync` says the same. For a regex
+rule, the Astro site reports only what it can be sure of from the pattern, such as `^/old-page$`.
 
 A notify that fails is retried by WP-Cron, for each frontend on its own (the
 `wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute
@@ -246,8 +273,8 @@ wp wpdoctor redirects export [--pretty]        # the payload the rules endpoint 
 `sync` writes a line per frontend and exits with status 1 when any fails to sync; a frontend that
 failed is retried by WP-Cron, as after a change. `status` lists every frontend in the settings
 with `frontend`, `result` (`not-notified` before the first notify, otherwise one of the results
-above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable` and
-`message`. `export` warns on standard error when Redirection isn't active, so standard output
+above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable`,
+`trailing_slash`, `unreachable` and `message`. `export` warns on standard error when Redirection isn't active, so standard output
 stays JSON, and exits with status 1 when Redirection's table can't be read.
 
 ## Updates

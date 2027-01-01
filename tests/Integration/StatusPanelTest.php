@@ -276,6 +276,37 @@ final class StatusPanelTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A frontend's trailingSlash setting is shown in its row, with the rules it keeps from firing
+	 * linked to them in Redirection, and a warning below the table says how to fix them. A status
+	 * stored before the plugin knew of the setting shows a dash.
+	 */
+	public function test_the_rules_trailing_slash_keeps_from_firing(): void {
+		$version = str_repeat( 'b', 64 );
+		( new StatusStore() )->put( self::FRONTENDS[0], new NotifyResult( NotifyResult::OK, 200, $version, 8, true, trailing_slash: 'always', unreachable: array( 2, 7 ) ), self::NOW, 4 );
+		( new StatusStore() )->put( self::FRONTENDS[1], new NotifyResult( NotifyResult::OK, 200, $version, 8, true, trailing_slash: 'never', unreachable: array( 5 ) ), self::NOW, 4 );
+
+		$html = self::render();
+
+		$this->assertStringContainsString( '<th scope="col">Trailing slash</th>', $html );
+		$this->assertStringContainsString( '<code>always</code><br><strong>2 rules never fire:</strong> <a href="' . admin_url( 'tools.php?page=redirection.php&#38;filterby%5Bid%5D=2' ) . '">2</a>, <a href="', $html );
+		$this->assertStringContainsString( '<code>never</code><br><strong>1 rule never fires:</strong> <a href="', $html );
+		$this->assertSame( 2, substr_count( $html, 'notice notice-warning inline' ) );
+		$this->assertStringContainsString( 'These Redirection rules never fire on <code>' . self::FRONTENDS[0] . '</code>: <a href="', $html );
+		$this->assertStringContainsString( 'Its Astro site has trailingSlash: &#39;always&#39;, so it adds a trailing slash to every URL before it tries the redirects', $html );
+		$this->assertStringContainsString( 'This Redirection rule never fires on <code>' . self::FRONTENDS[1] . '</code>: <a href="', $html );
+		$this->assertStringContainsString( 'For a regex rule, end the pattern with /?$ rather than /$.', $html );
+
+		( new StatusStore() )->put( self::FRONTENDS[0], new NotifyResult( NotifyResult::OK, 200, $version, 8, false, trailing_slash: 'ignore' ), self::NOW, 4 );
+		( new StatusStore() )->put( self::FRONTENDS[1], new NotifyResult( NotifyResult::OK, 200, $version, 8, false ), self::NOW, 4 );
+
+		$html = self::render();
+
+		$this->assertStringContainsString( '<td><code>ignore</code></td>', $html );
+		$this->assertStringContainsString( '<td>None</td><td>—</td>', $html );
+		$this->assertStringNotContainsString( 'notice-warning', $html );
+	}
+
+	/**
 	 * A 401 that names `expired` is clock skew, not a refused signature. The frontend's message is
 	 * shown escaped, with the retry pending.
 	 */

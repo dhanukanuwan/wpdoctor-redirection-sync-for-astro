@@ -16,7 +16,11 @@ namespace WPDoctor\AstroHeadlessBridge\Redirects;
  * describe is INVALID_RESPONSE for a 200 and HTTP_ERROR for any other status, with the status
  * kept, so a proxy's error page shows as what it is.
  *
- * @phpstan-type NotifyFields array{result: string, status: int|null, version: string|null, count: int|null, changed: bool|null, uncompilable: list<int>, signature: string|null, error: string|null}
+ * A 200 answer also says the frontend's trailingSlash setting and the rules it keeps from ever
+ * firing: the frontend redirects every path they match to add or take away a trailing slash, before
+ * the rules are tried.
+ *
+ * @phpstan-type NotifyFields array{result: string, status: int|null, version: string|null, count: int|null, changed: bool|null, uncompilable: list<int>, signature: string|null, error: string|null, trailing_slash: string|null, unreachable: list<int>}
  */
 final class NotifyResult {
 
@@ -114,6 +118,11 @@ final class NotifyResult {
 	private const SIGNATURE_RESULTS = array( 'malformed', 'bad-signature', 'expired', 'future' );
 
 	/**
+	 * The values of the frontend's trailingSlash setting, from notify.json.
+	 */
+	public const TRAILING_SLASH_SETTINGS = array( 'always', 'never', 'ignore' );
+
+	/**
 	 * Sets up the result.
 	 *
 	 * @param string      $result       One of RESULTS.
@@ -124,7 +133,10 @@ final class NotifyResult {
 	 * @param array       $uncompilable IDs of the rules it can't compile, on success.
 	 * @param string|null $signature    The frontend's signature result, on a 401 that names one.
 	 * @param string|null $error        What went wrong, in words, when something did.
+	 * @param string|null $trailing_slash The frontend's trailingSlash setting, on success.
+	 * @param array       $unreachable  IDs of the rules that setting keeps from firing, on success.
 	 * @phpstan-param list<int> $uncompilable
+	 * @phpstan-param list<int> $unreachable
 	 */
 	public function __construct(
 		public readonly string $result,
@@ -135,6 +147,8 @@ final class NotifyResult {
 		public readonly array $uncompilable = array(),
 		public readonly ?string $signature = null,
 		public readonly ?string $error = null,
+		public readonly ?string $trailing_slash = null,
+		public readonly array $unreachable = array(),
 	) {
 	}
 
@@ -202,7 +216,9 @@ final class NotifyResult {
 		if ( ! in_array( $result, self::RESULTS, true ) ) {
 			return null;
 		}
-		$ids = $fields['uncompilable'] ?? array();
+		$ids         = $fields['uncompilable'] ?? array();
+		$unreachable = $fields['unreachable'] ?? array();
+		$setting     = $fields['trailing_slash'] ?? null;
 		return new self(
 			$result,
 			is_int( $fields['status'] ?? null ) ? $fields['status'] : null,
@@ -212,6 +228,8 @@ final class NotifyResult {
 			is_array( $ids ) ? array_values( array_filter( $ids, 'is_int' ) ) : array(),
 			is_string( $fields['signature'] ?? null ) ? $fields['signature'] : null,
 			is_string( $fields['error'] ?? null ) ? $fields['error'] : null,
+			in_array( $setting, self::TRAILING_SLASH_SETTINGS, true ) ? $setting : null,
+			is_array( $unreachable ) ? array_values( array_filter( $unreachable, 'is_int' ) ) : array(),
 		);
 	}
 
@@ -232,19 +250,21 @@ final class NotifyResult {
 	 */
 	public function to_array(): array {
 		return array(
-			'result'       => $this->result,
-			'status'       => $this->status,
-			'version'      => $this->version,
-			'count'        => $this->count,
-			'changed'      => $this->changed,
-			'uncompilable' => $this->uncompilable,
-			'signature'    => $this->signature,
-			'error'        => $this->error,
+			'result'         => $this->result,
+			'status'         => $this->status,
+			'version'        => $this->version,
+			'count'          => $this->count,
+			'changed'        => $this->changed,
+			'uncompilable'   => $this->uncompilable,
+			'signature'      => $this->signature,
+			'error'          => $this->error,
+			'trailing_slash' => $this->trailing_slash,
+			'unreachable'    => $this->unreachable,
 		);
 	}
 
 	/**
-	 * A 200 answer: the contract's four fields, each of its type, or INVALID_RESPONSE.
+	 * A 200 answer: the contract's five fields, each of its type, or INVALID_RESPONSE.
 	 *
 	 * @param array<mixed> $data The decoded body.
 	 * @return NotifyResult
@@ -256,16 +276,31 @@ final class NotifyResult {
 		$count   = $data['count'] ?? null;
 		$changed = $data['changed'] ?? null;
 		$ids     = $data['uncompilable'] ?? null;
+		$slash   = $data['trailingSlash'] ?? null;
+		$parts   = is_array( $slash ) ? array_keys( $slash ) : array();
+		sort( $parts );
 		if (
-			array( 'changed', 'count', 'uncompilable', 'version' ) !== $fields
+			array( 'changed', 'count', 'trailingSlash', 'uncompilable', 'version' ) !== $fields
 			|| ! is_string( $version ) || 1 !== preg_match( '/^[0-9a-f]{64}$/D', $version )
 			|| ! is_int( $count ) || $count < 0
 			|| ! is_bool( $changed )
 			|| ! self::is_id_list( $ids )
+			|| ! is_array( $slash ) || array( 'setting', 'unreachable' ) !== $parts
+			|| ! in_array( $slash['setting'], self::TRAILING_SLASH_SETTINGS, true )
+			|| ! self::is_id_list( $slash['unreachable'] )
 		) {
 			return new self( self::INVALID_RESPONSE, 200 );
 		}
-		return new self( self::OK, 200, $version, $count, $changed, $ids );
+		return new self(
+			self::OK,
+			200,
+			$version,
+			$count,
+			$changed,
+			$ids,
+			trailing_slash: $slash['setting'],
+			unreachable: $slash['unreachable'],
+		);
 	}
 
 	/**

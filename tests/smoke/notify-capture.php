@@ -32,7 +32,7 @@ WP_CLI::add_wp_hook(
 
 		return array(
 			'headers'  => array(),
-			'body'     => '{"version":"' . str_repeat( 'a', 64 ) . '","count":1,"changed":true,"uncompilable":[]}',
+			'body'     => '{"version":"' . str_repeat( 'a', 64 ) . '","count":1,"changed":true,"uncompilable":[],"trailingSlash":{"setting":"ignore","unreachable":[]}}',
 			'response' => array(
 				'code'    => 200,
 				'message' => 'OK',

@@ -174,23 +174,37 @@ Since the sync path follows the frontend URL's own path, it is relative to the s
 **The answers:** JSON. The frontend checks the signature first, then pulls the rules from the
 rules endpoint (the `payload.json` endpoint) and stores them.
 
-| Status | Body                                         | When                                                                  |
-| ------ | -------------------------------------------- | --------------------------------------------------------------------- |
-| 200    | `{ version, count, changed, uncompilable }`  | The rules are pulled and stored                                       |
-| 401    | `{ error: "signature", signature, message }` | The signature failed: `signature` is the result, as in `signing.json` |
-| 503    | `{ error: "no-secret", message }`            | The frontend has no secret to check the signature with                |
-| 502    | `{ error: "wordpress", message }`            | Pulling the rules from WordPress failed                               |
-| 502    | `{ error: "storage", message }`              | Storing the rules failed                                              |
+| Status | Body                                                       | When                                                                  |
+| ------ | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| 200    | `{ version, count, changed, uncompilable, trailingSlash }` | The rules are pulled and stored                                       |
+| 401    | `{ error: "signature", signature, message }`               | The signature failed: `signature` is the result, as in `signing.json` |
+| 503    | `{ error: "no-secret", message }`                          | The frontend has no secret to check the signature with                |
+| 502    | `{ error: "wordpress", message }`                          | Pulling the rules from WordPress failed                               |
+| 502    | `{ error: "storage", message }`                            | Storing the rules failed                                              |
 
-| Field          | Type             | Meaning                                                                                  |
-| -------------- | ---------------- | ---------------------------------------------------------------------------------------- |
-| `version`      | string           | The version of the payload the frontend now holds                                        |
-| `count`        | integer          | The number of rules in it                                                                |
-| `changed`      | boolean          | Whether the frontend held another version before                                         |
-| `uncompilable` | array of integer | IDs of regex rules JavaScript can't compile, ascending: they never match on the frontend |
-| `error`        | string           | `signature`, `no-secret`, `wordpress` or `storage`                                       |
-| `signature`    | string           | `malformed`, `bad-signature`, `expired` or `future`                                      |
-| `message`      | string           | What went wrong, for people: the plugin shows it on its status panel                     |
+| Field                       | Type             | Meaning                                                                                     |
+| --------------------------- | ---------------- | ------------------------------------------------------------------------------------------- |
+| `version`                   | string           | The version of the payload the frontend now holds                                           |
+| `count`                     | integer          | The number of rules in it                                                                   |
+| `changed`                   | boolean          | Whether the frontend held another version before                                            |
+| `uncompilable`              | array of integer | IDs of regex rules JavaScript can't compile, ascending: they never match on the frontend    |
+| `trailingSlash`             | object           | `{ setting, unreachable }`, below                                                           |
+| `trailingSlash.setting`     | string           | The frontend's `trailingSlash` setting: `always`, `never` or `ignore`                       |
+| `trailingSlash.unreachable` | array of integer | IDs of rules that never fire on the frontend because of that setting, ascending (see below) |
+| `error`                     | string           | `signature`, `no-secret`, `wordpress` or `storage`                                          |
+| `signature`                 | string           | `malformed`, `bad-signature`, `expired` or `future`                                         |
+| `message`                   | string           | What went wrong, for people: the plugin shows it on its status panel                        |
+
+**Unreachable rules.** Astro redirects a path its `trailingSlash` setting spells otherwise before
+any middleware runs: with `always` it adds the slash (unless the last segment has a file
+extension), with `never` it takes it away, and with any setting it collapses two or more at the
+end. It leaves `/` alone, and paths that start with `/_`, `/@`, `/.` or `//`. A rule that matches
+only paths Astro redirects that way sees the path Astro redirected to instead, and doesn't match
+it, though the same rule works in WordPress: with `always`, a rule for `/old-page` whose "Ignore
+trailing slashes" is off. For a regex rule the frontend reports only what it can be sure of from
+the pattern, such as `^/old-page$`. The plugin lists these rules on its status panel, with how to
+fix them. The example's answers are for a frontend with `trailingSlash: 'always'`, on which rule 2
+of `payload.json` (`/Blog/Post`) is unreachable.
 
 Every field listed for an answer is required, and no other field is allowed. Because the
 signature is checked before the time, a 401 with `expired` or `future` means the secret is right
@@ -207,7 +221,8 @@ isn't one of these, is an error the plugin reports with its HTTP status.
   `notify.json` is what `parity/lib/notify.mjs` builds, its sync path examples are what they say,
   its requests are signed right, it has every answer, each valid, and its 200 answers are those for
   `payload.json`. Its tests check
-  `uncompilable` against the matcher and a signature against `openssl`.
+  `uncompilable` against the matcher, `trailingSlash.unreachable` against the frontend's check,
+  and a signature against `openssl`.
 - `pnpm parity`, on the built-in corpus and the pinned Redirection release (both code trees):
   `rules.json` is exactly what Redirection resolved in that run.
 - The plugin repository: its copy equals this folder on `main`, and its tests hold the plugin to

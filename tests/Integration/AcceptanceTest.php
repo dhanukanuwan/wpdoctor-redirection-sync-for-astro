@@ -122,10 +122,14 @@ final class AcceptanceTest extends WP_UnitTestCase {
 			'headers'  => array(),
 			'body'     => (string) wp_json_encode(
 				array(
-					'version'      => str_repeat( 'a', 64 ),
-					'count'        => 1,
-					'changed'      => true,
-					'uncompilable' => array(),
+					'version'       => str_repeat( 'a', 64 ),
+					'count'         => 1,
+					'changed'       => true,
+					'uncompilable'  => array(),
+					'trailingSlash' => array(
+						'setting'     => 'ignore',
+						'unreachable' => array(),
+					),
 				)
 			),
 			'response' => array(
