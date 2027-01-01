@@ -40,7 +40,6 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
   `127.0.0.1` and `[::1]`, and may have a path but no query string or fragment. URLs are stored
   normalized: lowercase scheme and host, no default port, no trailing slash. If any line isn't a
   valid URL, the list isn't changed and the screen names the line that is wrong.
-- **Modules:** a switch for each module.
 - **Sync path** (Redirect sync): where each frontend receives the [notify](#notify), after its
   URL. `/_wpdoctor/redirect-sync` unless you set another, and then it must equal the `syncPath`
   option of the frontends' integration.
@@ -50,7 +49,7 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
   `WPDOCTOR_SECRET` environment variable.
 - A link to the [documentation](https://wpdoctor.se/docs/redirect-sync/).
 
-Modules print their status at the top of the screen, outside its settings form, on the
+Redirect sync prints its status at the top of the screen, outside its settings form, on the
 `wpdoctor_settings_before_form` action.
 
 ### `WPDOCTOR_SECRET`
@@ -74,15 +73,15 @@ timestamp more than 300 seconds from its own clock, and checks the signature fir
 clock skew apart from a wrong secret. The full rules and test vectors are in
 [tests/contract/signing.json](tests/contract/signing.json), shared with the Astro packages.
 
-## Modules
+## Redirect sync
 
-The plugin is built from modules that can each be switched on and off. Redirect sync is the first
-module and is on by default. On a site whose PHP or WordPress is older than the plugin needs, the
-plugin shows an admin notice to administrators and loads nothing else.
+Redirect sync is the whole plugin: there is nothing to switch on. On a site whose PHP or WordPress
+is older than the plugin needs, the plugin shows an admin notice to administrators and loads
+nothing else.
 
-### Redirect sync
+### Redirection's rules
 
-The module reads the [Redirection](https://redirection.me/) plugin's rules straight from its
+The plugin reads the [Redirection](https://redirection.me/) plugin's rules straight from its
 table, `{prefix}redirection_items`, and its default flags from the `redirection_options` option.
 It doesn't call Redirection's classes, so it reads the same data whichever of Redirection's two
 code trees is loaded (`REDIRECTION_REFACTOR`). Like Redirection's own front end, it takes every
@@ -166,7 +165,7 @@ The payload's full description, with an example and the rows it comes from, is i
 
 ### Change detection
 
-The module notices when what the rules endpoint serves changes, however the change was made:
+The plugin notices when what the rules endpoint serves changes, however the change was made:
 
 - A successful write to Redirection's REST routes for redirects, groups, bulk actions and imports.
   Group toggles and bulk actions on every rule write to Redirection's table directly, so the route
@@ -262,8 +261,7 @@ after the change. A success ends the retries, and a newer change starts them aga
 beginning. Nothing is retried while this site has no secret: set one, then sync. The status keeps
 which attempt the result is from. WP-Cron runs only when the site gets visits, so on a quiet site
 the retries come later; a [real cron job](https://developer.wordpress.org/plugins/cron/hooking-wp-cron-into-the-system-task-scheduler/)
-keeps them on time. Deactivating the plugin or switching the module off cancels every pending
-retry.
+keeps them on time. Deactivating the plugin cancels every pending retry.
 
 The request and every answer are described in
 [tests/contract/notify.json](tests/contract/notify.json) and its
@@ -271,7 +269,7 @@ The request and every answer are described in
 
 ### WP-CLI
 
-While the module is on:
+The plugin adds these commands:
 
 ```sh
 wp wpdoctor redirects sync                     # notify every frontend now, as after a change
@@ -335,13 +333,12 @@ activated again.
 
 What the plugin stores, for each site:
 
-| Option                         | What it holds                                                                                        |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `wpdoctor_frontends`           | The frontend URLs, normalized, as a list.                                                            |
-| `wpdoctor_secret`              | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.                    |
-| `wpdoctor_modules`             | Whether each module is on, by module ID (`redirects`). A module it doesn't list follows its default. |
-| `wpdoctor_redirects_status`    | Each frontend's last notify result, by frontend URL. Not autoloaded.                                 |
-| `wpdoctor_redirects_sync_path` | Where each frontend receives the notify, after its URL. Default `/_wpdoctor/redirect-sync`.          |
+| Option                         | What it holds                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `wpdoctor_frontends`           | The frontend URLs, normalized, as a list.                                                   |
+| `wpdoctor_secret`              | The generated secret. Not autoloaded. Ignored while `WPDOCTOR_SECRET` is defined.           |
+| `wpdoctor_redirects_status`    | Each frontend's last notify result, by frontend URL. Not autoloaded.                        |
+| `wpdoctor_redirects_sync_path` | Where each frontend receives the notify, after its URL. Default `/_wpdoctor/redirect-sync`. |
 
 ## Development
 

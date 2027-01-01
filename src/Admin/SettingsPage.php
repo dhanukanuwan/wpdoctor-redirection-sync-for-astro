@@ -10,12 +10,11 @@ namespace WPDoctor\RedirectionSync\Admin;
 use Closure;
 use WPDoctor\RedirectionSync\Core\FrontendUrls;
 use WPDoctor\RedirectionSync\Core\Secret;
-use WPDoctor\RedirectionSync\ModuleRegistry;
 use WPDoctor\RedirectionSync\Plugin;
 
 /**
- * The settings screen, through the Settings API: the frontend URLs, the module switches, the
- * shared secret and a link to the documentation. Only users who can manage options see or change
+ * The settings screen, through the Settings API: the frontend URLs, the shared secret and a link to
+ * the documentation. Redirect sync adds its own section and its status. Only users who can manage options see or change
  * it.
  *
  * The screen never shows the secret, only whether one is set and where it comes from. A newly
@@ -45,7 +44,7 @@ final class SettingsPage {
 	public const DOCS_URL = 'https://wpdoctor.se/docs/redirect-sync/';
 
 	/**
-	 * The action modules print their status with, at the top of the screen, before the form.
+	 * The action redirect sync prints its status with, at the top of the screen, before the form.
 	 */
 	public const BEFORE_FORM = 'wpdoctor_settings_before_form';
 
@@ -122,16 +121,6 @@ final class SettingsPage {
 				'default'           => array(),
 			)
 		);
-		register_setting(
-			self::GROUP,
-			ModuleRegistry::OPTION,
-			array(
-				'type'              => 'object',
-				'description'       => 'Whether each module is on, by module ID.',
-				'sanitize_callback' => array( $this, 'sanitize_modules' ),
-				'show_in_rest'      => false,
-			)
-		);
 	}
 
 	/**
@@ -154,26 +143,6 @@ final class SettingsPage {
 			'wpdoctor_frontends',
 			array( 'label_for' => self::FRONTENDS_FIELD_ID )
 		);
-
-		add_settings_section(
-			'wpdoctor_modules',
-			__( 'Modules', 'wpdoctor-redirection-sync-for-astro' ),
-			'__return_null',
-			self::SLUG
-		);
-		foreach ( $this->plugin->modules()->all() as $id => $module ) {
-			add_settings_field(
-				ModuleRegistry::OPTION . '_' . $id,
-				esc_html( $module->label() ),
-				array( $this, 'render_module_field' ),
-				self::SLUG,
-				'wpdoctor_modules',
-				array(
-					'label_for' => 'wpdoctor-module-' . $id,
-					'module'    => $id,
-				)
-			);
-		}
 	}
 
 	/**
@@ -236,16 +205,6 @@ final class SettingsPage {
 	}
 
 	/**
-	 * The option value for the submitted module switches.
-	 *
-	 * @param mixed $input The submitted value.
-	 * @return array<string, bool>
-	 */
-	public function sanitize_modules( mixed $input ): array {
-		return $this->plugin->modules()->sanitize( $input );
-	}
-
-	/**
 	 * Prints the screen.
 	 *
 	 * @return void
@@ -258,7 +217,7 @@ final class SettingsPage {
 		echo '<div class="wrap">';
 		echo '<h1>' . esc_html__( 'WPDoctor Redirection Sync for Astro', 'wpdoctor-redirection-sync-for-astro' ) . '</h1>';
 		echo '<p>';
-		echo esc_html__( 'Connects this site to its headless Astro frontends.', 'wpdoctor-redirection-sync-for-astro' ) . ' ';
+		echo esc_html__( 'Syncs the redirects managed in the Redirection plugin to this site\'s headless Astro frontends.', 'wpdoctor-redirection-sync-for-astro' ) . ' ';
 		printf(
 			'<a href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> %s</span></a>',
 			esc_url( self::DOCS_URL ),
@@ -269,8 +228,8 @@ final class SettingsPage {
 		echo '</p>';
 
 		/**
-		 * Prints a module's status at the top of the settings screen, outside the settings form, so
-		 * it may have forms of its own.
+		 * Prints redirect sync's status at the top of the settings screen, outside the settings
+		 * form, so it may have forms of its own.
 		 */
 		do_action( 'wpdoctor_settings_before_form' );
 
@@ -432,27 +391,6 @@ final class SettingsPage {
 			'<p class="description" id="%s-description">%s</p>',
 			esc_attr( self::FRONTENDS_FIELD_ID ),
 			esc_html__( 'One URL per line, such as https://www.example.com. https is required, except for localhost.', 'wpdoctor-redirection-sync-for-astro' )
-		);
-	}
-
-	/**
-	 * Prints one module's switch.
-	 *
-	 * @param array{module: string} $args The field's arguments.
-	 * @return void
-	 */
-	public function render_module_field( array $args ): void {
-		$modules = $this->plugin->modules();
-		$module  = $modules->get( $args['module'] );
-		if ( null === $module ) {
-			return;
-		}
-		printf(
-			'<label for="wpdoctor-module-%1$s"><input type="checkbox" id="wpdoctor-module-%1$s" name="%2$s[%1$s]" value="1"%3$s> %4$s</label>',
-			esc_attr( $module->id() ),
-			esc_attr( ModuleRegistry::OPTION ),
-			checked( $modules->is_enabled( $module->id() ), true, false ),
-			esc_html( $module->description() )
 		);
 	}
 

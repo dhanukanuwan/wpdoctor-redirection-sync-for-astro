@@ -1,6 +1,6 @@
 <?php
 /**
- * The redirect sync module's settings.
+ * Redirect sync's settings.
  *
  * @package WPDoctor\RedirectionSync
  */
@@ -10,8 +10,8 @@ namespace WPDoctor\RedirectionSync\Redirects;
 use WPDoctor\RedirectionSync\Admin\SettingsPage;
 
 /**
- * The Redirect sync section of the settings screen, shown while the module is on: the sync path,
- * saved with the rest of the screen's form.
+ * The Redirect sync section of the settings screen: the sync path, saved with the rest of the
+ * screen's form.
  */
 final class RedirectSettings {
 

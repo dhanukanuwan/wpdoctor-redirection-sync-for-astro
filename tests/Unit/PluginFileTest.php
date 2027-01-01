@@ -45,7 +45,6 @@ final class PluginFileTest extends TestCase {
 		}
 		$this->assertSame(
 			array(
-				'activate_wpdoctor-redirection-sync-for-astro.php' => array( $plugin, 'activate' ),
 				'deactivate_wpdoctor-redirection-sync-for-astro.php' => array( $plugin, 'deactivate' ),
 				'plugins_loaded' => array( $plugin, 'boot' ),
 			),

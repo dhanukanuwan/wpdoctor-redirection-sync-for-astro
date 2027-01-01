@@ -28,7 +28,7 @@ use WPDoctor\RedirectionSync\Redirects\SyncPath;
 /**
  * Each change in the plan's Phase 2 "Done when", made the way an editor or a script makes it,
  * through Redirection's own REST routes and classes, produces exactly one signed notify per
- * frontend. The plugin runs as the site runs it: its own module's watcher and notifier, with
+ * frontend. The plugin runs as the site runs it: its own watcher and notifier, with
  * the site's frontends, secret and sync path. Shutdown is the watcher's announce(), which the
  * tests call once the change is made; HTTP is answered through pre_http_request.
  *
@@ -142,7 +142,7 @@ final class AcceptanceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module's change watcher, the one the plugin registered.
+	 * The change watcher the plugin registered.
 	 *
 	 * @return ChangeWatcher
 	 */
@@ -154,7 +154,7 @@ final class AcceptanceTest extends WP_UnitTestCase {
 				}
 			}
 		}
-		self::fail( 'The module registered no change watcher.' );
+		self::fail( 'The plugin registered no change watcher.' );
 	}
 
 	/**

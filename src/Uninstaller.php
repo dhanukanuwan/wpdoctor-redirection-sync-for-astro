@@ -20,12 +20,10 @@ namespace WPDoctor\RedirectionSync;
 final class Uninstaller {
 
 	/**
-	 * The options: FrontendUrls::OPTION, ModuleRegistry::OPTION, Secret::OPTION,
-	 * StatusStore::OPTION and SyncPath::OPTION.
+	 * The options: FrontendUrls::OPTION, Secret::OPTION, StatusStore::OPTION and SyncPath::OPTION.
 	 */
 	const OPTIONS = array(
 		'wpdoctor_frontends',
-		'wpdoctor_modules',
 		'wpdoctor_secret',
 		'wpdoctor_redirects_status',
 		'wpdoctor_redirects_sync_path',

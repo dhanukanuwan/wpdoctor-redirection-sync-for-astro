@@ -75,7 +75,7 @@ REST_LOCK=$SMOKE_FILES/rest-login-required.php
 REST_LOCK_INSTALLED=wp-content/mu-plugins/wpdoctor-smoke-rest-login-required.php
 # The plugin's options, which the notify step changes and uninstalling deletes: saved first and
 # put back afterwards. Keep equal to Uninstaller::OPTIONS.
-PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_modules wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
+PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
 
 # Plugin Check runs every check except these, which apply only to plugins hosted on wordpress.org.
 # Each with its reason:

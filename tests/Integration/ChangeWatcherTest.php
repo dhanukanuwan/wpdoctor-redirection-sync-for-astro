@@ -392,10 +392,10 @@ final class ChangeWatcherTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module watches for changes: its own watcher sees a change with no test watcher
+	 * The plugin watches for changes: its own watcher sees a change with no test watcher
 	 * registered.
 	 */
-	public function test_the_module_registers_a_watcher(): void {
+	public function test_the_plugin_registers_a_watcher(): void {
 		$watchers = array();
 		foreach ( $GLOBALS['wp_filter']['redirection_redirect_updated']->callbacks ?? array() as $callbacks ) {
 			foreach ( $callbacks as $callback ) {

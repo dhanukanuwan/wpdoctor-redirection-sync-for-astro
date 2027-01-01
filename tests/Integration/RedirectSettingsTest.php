@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration tests: the redirect sync module's settings.
+ * Integration tests: redirect sync's settings.
  *
  * @package WPDoctor\RedirectionSync
  */

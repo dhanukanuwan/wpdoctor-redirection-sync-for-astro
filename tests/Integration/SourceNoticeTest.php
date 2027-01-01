@@ -49,9 +49,9 @@ final class SourceNoticeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module adds the notice to admin_notices.
+	 * The plugin adds the notice to admin_notices.
 	 */
-	public function test_the_module_adds_the_notice(): void {
+	public function test_the_plugin_adds_the_notice(): void {
 		$found = false;
 		foreach ( $GLOBALS['wp_filter']['admin_notices']->callbacks as $callbacks ) {
 			foreach ( $callbacks as $callback ) {

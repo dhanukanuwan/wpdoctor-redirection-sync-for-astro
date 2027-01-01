@@ -72,7 +72,7 @@ final class SourceNotice {
 	 */
 	public static function message( SourceState $state, string $table ): ?string {
 		return match ( $state ) {
-			SourceState::RedirectionInactive => __( 'Redirect sync needs the Redirection plugin, and it isn\'t active: the frontends get no redirects. Activate Redirection, or switch the Redirect sync module off.', 'wpdoctor-redirection-sync-for-astro' ),
+			SourceState::RedirectionInactive => __( 'Redirect sync needs the Redirection plugin, and it isn\'t active: the frontends get no redirects. Activate Redirection again.', 'wpdoctor-redirection-sync-for-astro' ),
 			/* translators: %s: a database table's name, such as wp_redirection_items. */
 			SourceState::TableMissing        => sprintf( __( 'Redirect sync can\'t find Redirection\'s table, %s, so the frontends get no redirects. Open Tools → Redirection to finish its setup.', 'wpdoctor-redirection-sync-for-astro' ), $table ),
 			SourceState::QueryFailed         => __( 'Redirect sync couldn\'t read Redirection\'s rules from the database. The frontends keep the rules they have.', 'wpdoctor-redirection-sync-for-astro' ),

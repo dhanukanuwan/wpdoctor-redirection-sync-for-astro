@@ -58,7 +58,7 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The link for the module's own updater.
+	 * The link for the plugin's own updater.
 	 *
 	 * @return CheckForUpdates
 	 */
