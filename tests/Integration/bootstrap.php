@@ -2,7 +2,7 @@
 /**
  * Bootstrap for the integration suite: the WordPress test library, as wp-env provides it.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 $wpdoctor_tests_dir = getenv( 'WP_TESTS_DIR' );
@@ -31,7 +31,7 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $wpdoctor_redirection ): void {
 		require $wpdoctor_redirection;
-		require dirname( __DIR__, 2 ) . '/wpdoctor-astro-headless-bridge.php';
+		require dirname( __DIR__, 2 ) . '/wpdoctor-redirection-sync-for-astro.php';
 	}
 );
 

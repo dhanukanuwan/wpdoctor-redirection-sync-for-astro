@@ -2,10 +2,10 @@
 /**
  * The result of checking a request's signature.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Core;
+namespace WPDoctor\RedirectionSync\Core;
 
 /**
  * What Signer::verify() found. The values are the contract's names for them, which the Astro side

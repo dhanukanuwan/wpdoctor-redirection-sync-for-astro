@@ -2,10 +2,10 @@
 /**
  * Notices when Redirection's rules change.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 use Closure;
 use WP_Error;

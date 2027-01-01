@@ -37,7 +37,7 @@ same files run as single site in the integration suite (phpunit.integration.xml.
 	<source>
 		<include>
 			<directory>src</directory>
-			<file>wpdoctor-astro-headless-bridge.php</file>
+			<file>wpdoctor-redirection-sync-for-astro.php</file>
 		</include>
 	</source>
 </phpunit>

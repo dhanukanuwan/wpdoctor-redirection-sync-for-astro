@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the release zip: dist/wpdoctor-astro-headless-bridge.zip, with
-# wpdoctor-astro-headless-bridge/ as its top folder, so WordPress installs it into that folder and
+# Builds the release zip: dist/wpdoctor-redirection-sync-for-astro.zip, with
+# wpdoctor-redirection-sync-for-astro/ as its top folder, so WordPress installs it into that folder and
 # later updates replace it there.
 #
 #   1. Fails unless the version and the requirements are written the same everywhere
@@ -24,7 +24,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-SLUG=wpdoctor-astro-headless-bridge
+SLUG=wpdoctor-redirection-sync-for-astro
 NODE=${NODE:-node}
 COMPOSER=${COMPOSER:-composer}
 OUT=$(pwd)/dist
@@ -109,10 +109,10 @@ replace_in_copy() {
 }
 if [ -n "$SET_VERSION" ]; then
 	replace_in_copy "$SLUG.php" "s/^\( \* Version:[[:space:]]*\).*\$/\1$SET_VERSION/"
-	replace_in_copy "$SLUG.php" "s/define( 'WPDOCTOR_AHB_VERSION', '[^']*' );/define( 'WPDOCTOR_AHB_VERSION', '$SET_VERSION' );/"
+	replace_in_copy "$SLUG.php" "s/define( 'WPDOCTOR_RSA_VERSION', '[^']*' );/define( 'WPDOCTOR_RSA_VERSION', '$SET_VERSION' );/"
 	replace_in_copy readme.txt "s/^\(Stable tag:[[:space:]]*\).*\$/\1$SET_VERSION/"
 	grep -q -x " \* Version: *$SET_VERSION" "$DEST/$SLUG.php" &&
-		grep -q -F "define( 'WPDOCTOR_AHB_VERSION', '$SET_VERSION' );" "$DEST/$SLUG.php" &&
+		grep -q -F "define( 'WPDOCTOR_RSA_VERSION', '$SET_VERSION' );" "$DEST/$SLUG.php" &&
 		grep -q -x "Stable tag: $SET_VERSION" "$DEST/readme.txt" ||
 		fail "could not write version $SET_VERSION into the copy"
 	version=$SET_VERSION

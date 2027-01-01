@@ -2,10 +2,10 @@
 /**
  * A plugin readme, in the wordpress.org format.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 /**
  * The parts of a release's readme.txt the updater uses: the headers below the plugin's name

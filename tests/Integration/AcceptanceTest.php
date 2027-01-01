@@ -2,10 +2,10 @@
 /**
  * Integration tests: Phase 2's acceptance suite.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Red_Group;
@@ -16,14 +16,14 @@ use RuntimeException;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Redirects\ChangeWatcher;
-use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
-use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
-use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Redirects\ChangeWatcher;
+use WPDoctor\RedirectionSync\Redirects\FlagResolver;
+use WPDoctor\RedirectionSync\Redirects\Notifier;
+use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * Each change in the plan's Phase 2 "Done when", made the way an editor or a script makes it,

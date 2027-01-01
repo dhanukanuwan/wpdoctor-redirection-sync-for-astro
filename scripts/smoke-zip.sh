@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the release zip in a clean WordPress and runs the plugin smoke test against that copy.
 #
-#   1. Builds dist/wpdoctor-astro-headless-bridge.zip (scripts/build-plugin-zip.sh).
+#   1. Builds dist/wpdoctor-redirection-sync-for-astro.zip (scripts/build-plugin-zip.sh).
 #   2. Starts the second wp-env, .wp-env.zip.json, on http://localhost:8891: the same WordPress,
 #      PHP and Redirection as .wp-env.json, without this repository mapped in as the plugin. dist/
 #      and tests/smoke/ are mapped into wp-content instead, outside the plugins folder.
@@ -20,7 +20,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-SLUG=wpdoctor-astro-headless-bridge
+SLUG=wpdoctor-redirection-sync-for-astro
 WP_ENV=${WP_ENV:-node_modules/.bin/wp-env}
 NODE=${NODE:-node}
 CONFIG=.wp-env.zip.json

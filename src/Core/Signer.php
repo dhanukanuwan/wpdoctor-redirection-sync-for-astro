@@ -2,10 +2,10 @@
 /**
  * Signs requests and checks their signatures, with the shared secret.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Core;
+namespace WPDoctor\RedirectionSync\Core;
 
 use InvalidArgumentException;
 

@@ -3,7 +3,7 @@
 # "Version packages" pull request is merged:
 #
 #   - the tag v<version>, made by GitHub on the commit being released (GITHUB_SHA)
-#   - the release zip, wpdoctor-astro-headless-bridge.zip, attached (scripts/build-plugin-zip.sh,
+#   - the release zip, wpdoctor-redirection-sync-for-astro.zip, attached (scripts/build-plugin-zip.sh,
 #     which fails if the version or the requirements disagree between files)
 #   - the version's section of CHANGELOG.md as the notes (scripts/release-notes.mjs)
 #
@@ -19,7 +19,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-SLUG=wpdoctor-astro-headless-bridge
+SLUG=wpdoctor-redirection-sync-for-astro
 NODE=${NODE:-node}
 ZIP=dist/$SLUG.zip
 

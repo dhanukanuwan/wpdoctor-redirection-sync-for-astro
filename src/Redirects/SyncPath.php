@@ -2,10 +2,10 @@
 /**
  * The frontends' sync path: where they receive the notify.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * The path, after each frontend URL's own path, that the notify goes to. It must equal the

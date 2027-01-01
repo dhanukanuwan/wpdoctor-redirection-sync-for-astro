@@ -2,10 +2,10 @@
 /**
  * What uninstalling the plugin removes.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge;
+namespace WPDoctor\RedirectionSync;
 
 /**
  * Removes everything the plugin keeps in the database, on every site of a network: its options,

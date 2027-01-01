@@ -2,10 +2,10 @@
 /**
  * Retries a failed notify, for each frontend on its own.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * The WP-Cron events that retry a failed notify: one single event per frontend, the HOOK with the

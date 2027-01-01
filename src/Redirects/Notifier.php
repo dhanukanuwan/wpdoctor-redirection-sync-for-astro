@@ -2,16 +2,16 @@
 /**
  * Tells the frontends that the rules changed.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 use Closure;
 use WP_Error;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
 
 /**
  * Sends each frontend a signed `POST {frontend}{sync path}` with `{"event":"redirects.changed"}`,

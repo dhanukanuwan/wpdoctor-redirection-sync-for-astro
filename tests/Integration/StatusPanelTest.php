@@ -2,24 +2,24 @@
 /**
  * Integration tests: the sync status panel and Sync now.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_Error;
 use WP_UnitTestCase;
 use WPDieException;
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Plugin;
-use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
-use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
-use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
-use WPDoctor\AstroHeadlessBridge\Redirects\StatusPanel;
-use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Redirects\Notifier;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
+use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\StatusPanel;
+use WPDoctor\RedirectionSync\Redirects\StatusStore;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * The panel shows each frontend's last result, clock skew as clock skew, and the rules a frontend

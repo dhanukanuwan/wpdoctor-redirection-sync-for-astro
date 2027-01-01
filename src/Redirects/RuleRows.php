@@ -2,10 +2,10 @@
 /**
  * What RuleSource read from Redirection.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * Redirection's enabled rules, as its table stores them, and its site-wide options, read

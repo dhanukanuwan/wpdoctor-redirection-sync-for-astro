@@ -2,12 +2,12 @@
 /**
  * The redirect sync module's settings.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
 
 /**
  * The Redirect sync section of the settings screen, shown while the module is on: the sync path,
@@ -63,13 +63,13 @@ final class RedirectSettings {
 	public function register_fields(): void {
 		add_settings_section(
 			self::SECTION,
-			__( 'Redirect sync', 'wpdoctor-astro-headless-bridge' ),
+			__( 'Redirect sync', 'wpdoctor-redirection-sync-for-astro' ),
 			'__return_null',
 			SettingsPage::SLUG
 		);
 		add_settings_field(
 			SyncPath::OPTION,
-			__( 'Sync path', 'wpdoctor-astro-headless-bridge' ),
+			__( 'Sync path', 'wpdoctor-redirection-sync-for-astro' ),
 			array( $this, 'render_sync_path_field' ),
 			SettingsPage::SLUG,
 			self::SECTION,
@@ -95,7 +95,7 @@ final class RedirectSettings {
 			'invalid-sync-path',
 			sprintf(
 				/* translators: 1: the submitted path, 2: the longest path allowed, in characters. */
-				__( 'The sync path was not changed, because %1$s is not a valid path. It must start with a slash, and between the slashes use only the letters A to Z (either case), digits, ".", "_", "~" and "-". No trailing slash, no "." or ".." on its own, at most %2$d characters.', 'wpdoctor-astro-headless-bridge' ),
+				__( 'The sync path was not changed, because %1$s is not a valid path. It must start with a slash, and between the slashes use only the letters A to Z (either case), digits, ".", "_", "~" and "-". No trailing slash, no "." or ".." on its own, at most %2$d characters.', 'wpdoctor-redirection-sync-for-astro' ),
 				is_string( $input ) ? mb_strimwidth( trim( $input ), 0, 200, '…' ) : gettype( $input ),
 				SyncPath::MAX_LENGTH
 			)
@@ -122,7 +122,7 @@ final class RedirectSettings {
 			esc_attr( self::SYNC_PATH_FIELD_ID ),
 			sprintf(
 				/* translators: 1: an example frontend URL with the sync path after it, 2: the integration's option, 3: the default path. */
-				esc_html__( 'Where each frontend receives the notify, after its URL, such as %1$s. It must be the same as the %2$s option of the frontends\' redirect sync integration. Leave it empty for %3$s.', 'wpdoctor-astro-headless-bridge' ),
+				esc_html__( 'Where each frontend receives the notify, after its URL, such as %1$s. It must be the same as the %2$s option of the frontends\' redirect sync integration. Leave it empty for %3$s.', 'wpdoctor-redirection-sync-for-astro' ),
 				'<code>' . esc_html( 'https://www.example.com' . SyncPath::stored() ) . '</code>',
 				'<code>syncPath</code>',
 				'<code>' . esc_html( SyncPath::DEFAULT ) . '</code>'

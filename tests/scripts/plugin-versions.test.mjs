@@ -38,7 +38,7 @@ test('read finds every place each value is written', () => {
 test('sync writes the header, the constant and the Stable tag, and nothing else', () => {
 	const files = at('0.4.0');
 	assert.match(files.main, /^ \* Version:           0\.4\.0$/m);
-	assert.match(files.main, /define\( 'WPDOCTOR_AHB_VERSION', '0\.4\.0' \);/);
+	assert.match(files.main, /define\( 'WPDOCTOR_RSA_VERSION', '0\.4\.0' \);/);
 	assert.match(files.readme, /^Stable tag: 0\.4\.0$/m);
 	// Whatever version the repository is at: the Version packages pull request changes it.
 	const current = JSON.parse(repository.package).version;
@@ -50,8 +50,8 @@ test('sync writes the header, the constant and the Stable tag, and nothing else'
 test('sync fails without a place to write the version', () => {
 	assert.throws(() => sync({ ...repository, readme: repository.readme.replace(/^Stable tag:.*$/m, '') }), /Stable tag/);
 	assert.throws(
-		() => sync({ ...repository, main: repository.main.replace(/define\( 'WPDOCTOR_AHB_VERSION'.*$/m, '') }),
-		/WPDOCTOR_AHB_VERSION/,
+		() => sync({ ...repository, main: repository.main.replace(/define\( 'WPDOCTOR_RSA_VERSION'.*$/m, '') }),
+		/WPDOCTOR_RSA_VERSION/,
 	);
 	assert.throws(() => sync({ ...repository, package: '{"name":"x"}' }), /no version/);
 });
@@ -66,7 +66,7 @@ const versionChanges = [
 		'the constant',
 		(files) => ({
 			...files,
-			main: files.main.replace("'WPDOCTOR_AHB_VERSION', '1.2.3'", "'WPDOCTOR_AHB_VERSION', '1.2.4'"),
+			main: files.main.replace("'WPDOCTOR_RSA_VERSION', '1.2.3'", "'WPDOCTOR_RSA_VERSION', '1.2.4'"),
 		}),
 	],
 	['the Stable tag', (files) => ({ ...files, readme: files.readme.replace('Stable tag: 1.2.3', 'Stable tag: 1.2.4') })],

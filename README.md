@@ -1,15 +1,21 @@
-# WPDoctor Astro Headless Bridge
+# WPDoctor Redirection Sync for Astro
 
-A WordPress plugin for sites that use WordPress as a headless CMS with an Astro frontend. Published
-by [WPDoctor](https://wpdoctor.se/).
+A WordPress plugin that syncs the redirects managed in the
+[Redirection](https://wordpress.org/plugins/redirection/) plugin to a headless Astro site. For sites
+that use WordPress as a headless CMS with an Astro frontend. Published by
+[WPDoctor](https://wpdoctor.se/).
 
 **Status:** in development. Nothing is released yet.
 
-The first feature is **redirect sync**: editors keep managing redirects in the Redirection plugin,
-and the Astro frontend applies them within about a minute of every change. The plugin serves the
-rules and tells the frontend when they change. On the Astro side, the
+Editors keep managing redirects in Redirection, and the Astro frontend applies them within about a
+minute of every change. The plugin serves the rules and tells the frontend when they change.
+
+The plugin does only this. It needs Redirection, doesn't work with other redirect plugins, and
+doesn't connect anything else in WordPress to Astro.
+
+On the Astro side, the
 [`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge) integration
-receives them; it lives in its own repository,
+receives the rules; it lives in its own repository,
 [astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge), with the other
 Astro packages.
 
@@ -20,7 +26,7 @@ Requires WordPress 6.7 and PHP 8.3 or later. Documentation: [wpdoctor.se](https:
 
 ## Settings
 
-**Settings → WPDoctor Astro Headless Bridge**, for users who can manage options:
+**Settings → Redirection Sync for Astro**, for users who can manage options:
 
 - **Sync status** (Redirect sync), at the top: for each frontend, its last
   [notify](#notify) and when it was, the result, the rules it holds, the rules the payload skips,
@@ -282,7 +288,7 @@ stays JSON, and exits with status 1 when Redirection's table can't be read.
 The plugin updates itself from its GitHub releases, like a plugin from wordpress.org: the update
 shows in Dashboard → Updates and on the Plugins screen, installs in one click, and WordPress's
 "Enable auto-updates" switch works. Its `Update URI` header,
-`https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge`, names the repository, and keeps
+`https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro`, names the repository, and keeps
 WordPress from offering a wordpress.org plugin with the same slug as an update.
 
 WordPress's own update check asks the plugin, which reads the repository's releases from GitHub's
@@ -290,7 +296,7 @@ API. It offers the newest release that is:
 
 - published, and not a draft or a pre-release
 - tagged `v` and three numbers, such as `v1.2.3`
-- carrying the release zip, `wpdoctor-astro-headless-bridge.zip`, as an attachment. GitHub's
+- carrying the release zip, `wpdoctor-redirection-sync-for-astro.zip`, as an attachment. GitHub's
   source zip is never used: its folder name holds the commit hash, so WordPress would install it
   as a second plugin.
 
@@ -337,7 +343,7 @@ What the plugin stores, for each site:
 
 You need Node 24 (`nvm use`), pnpm (`corepack enable`, or `npx pnpm@12`), PHP 8.3 or later with
 Composer, and Docker for the local WordPress. Keep the clone's folder name,
-`wpdoctor-astro-headless-bridge`: wp-env names the plugin's folder after it.
+`wpdoctor-redirection-sync-for-astro`: wp-env names the plugin's folder after it.
 
 ```sh
 pnpm install        # wp-env, Prettier and changesets; also points git at the hooks in .githooks
@@ -393,8 +399,8 @@ example `WP_ENV_PHP_VERSION=8.6 pnpm wp-env start`.
 
 ### The release zip
 
-`pnpm build:zip` builds `dist/wpdoctor-astro-headless-bridge.zip`, the file a release carries,
-with `wpdoctor-astro-headless-bridge/` as its top folder. It holds the files git knows of, less the
+`pnpm build:zip` builds `dist/wpdoctor-redirection-sync-for-astro.zip`, the file a release carries,
+with `wpdoctor-redirection-sync-for-astro/` as its top folder. It holds the files git knows of, less the
 paths `.distignore` lists, and a `vendor/` folder from `composer install --no-dev`: Composer's
 autoloader and nothing else. The build fails if the version or the requirements disagree between
 files (below), and checks the zip against its own list of what ships (`SHIPPED_FILES` and
@@ -413,7 +419,7 @@ auto-updates. CONTRIBUTING.md has the checklist it belongs to ("Dashboard update
 
 `pnpm version:check` fails unless each of these is written the same in every file that holds it:
 
-- the version: `package.json`, the plugin header, the `WPDOCTOR_AHB_VERSION` constant, and the
+- the version: `package.json`, the plugin header, the `WPDOCTOR_RSA_VERSION` constant, and the
   readme's `Stable tag`
 - the oldest PHP: the header's and the readme's `Requires PHP`, `Requirements::PHP`, and
   `composer.json`'s `php` requirement
@@ -450,7 +456,7 @@ pnpm changeset
 ```
 
 The plugin is a private package: changesets versions it, and it is never published to npm.
-`pnpm version-packages` also copies the version into the plugin header, the `WPDOCTOR_AHB_VERSION`
+`pnpm version-packages` also copies the version into the plugin header, the `WPDOCTOR_RSA_VERSION`
 constant and the readme's Stable tag.
 
 The Release workflow (`.github/workflows/release.yml`) does the rest, and is the only workflow

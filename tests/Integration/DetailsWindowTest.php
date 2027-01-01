@@ -2,17 +2,17 @@
 /**
  * Integration tests: the plugin's "View details" window.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use stdClass;
 use WP_Error;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\DetailsWindow;
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Updater\DetailsWindow;
+use WPDoctor\RedirectionSync\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * WordPress's plugins_api() answers for the plugin from its GitHub releases: the newest release's details,
@@ -60,7 +60,7 @@ final class DetailsWindowTest extends WP_UnitTestCase {
 		$information = self::information();
 
 		$this->assertInstanceOf( stdClass::class, $information );
-		$this->assertSame( 'WPDoctor Astro Headless Bridge', $information->name );
+		$this->assertSame( 'WPDoctor Redirection Sync for Astro', $information->name );
 		$this->assertSame( Updater::SLUG, $information->slug );
 		$this->assertSame( '0.1.0', $information->version );
 		$this->assertSame( '<a href="https://wpdoctor.se/">Dhanuka Gunarathna</a>', $information->author );
@@ -111,7 +111,7 @@ final class DetailsWindowTest extends WP_UnitTestCase {
 		$information = self::information();
 
 		$this->assertInstanceOf( stdClass::class, $information );
-		$this->assertSame( '<p>Connects WordPress to a headless Astro frontend. Keeps the frontend&#039;s redirects in sync with the Redirection plugin.</p>', $information->sections['description'] );
+		$this->assertSame( '<p>Syncs the redirects managed in the Redirection plugin to a headless Astro site.</p>', $information->sections['description'] );
 		$this->assertSame( '', $information->tested );
 	}
 
@@ -156,7 +156,7 @@ final class DetailsWindowTest extends WP_UnitTestCase {
 	 * Other plugins and other requests are left as they are, without asking GitHub.
 	 */
 	public function test_other_requests_are_left_alone(): void {
-		$window = new DetailsWindow( new Updater( WPDOCTOR_AHB_FILE ) );
+		$window = new DetailsWindow( new Updater( WPDOCTOR_RSA_FILE ) );
 		$other  = (object) array( 'name' => 'Other' );
 		$args   = (object) array( 'slug' => Updater::SLUG );
 

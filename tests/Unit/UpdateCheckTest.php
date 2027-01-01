@@ -2,16 +2,16 @@
 /**
  * Unit tests for the update check's cache, and the repository an Update URI names.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
-use WPDoctor\AstroHeadlessBridge\Updater\UpdateCheck;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\UpdateCheck;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * A check reads back from the cache as it was, for the repository it was made for only, and the
@@ -112,7 +112,7 @@ final class UpdateCheckTest extends TestCase {
 	 */
 	public static function update_uris(): array {
 		return array(
-			'the plugin\'s'              => array( 'https://github.com/dhanukanuwan/wpdoctor-astro-headless-bridge', 'dhanukanuwan/wpdoctor-astro-headless-bridge' ),
+			'the plugin\'s'              => array( 'https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro', 'dhanukanuwan/wpdoctor-redirection-sync-for-astro' ),
 			'a trailing slash'           => array( 'https://github.com/example/plugin/', 'example/plugin' ),
 			'dots and underscores'       => array( 'https://github.com/example/my_plugin.v2', 'example/my_plugin.v2' ),
 			'HTTP'                       => array( 'http://github.com/example/plugin', null ),
@@ -123,7 +123,7 @@ final class UpdateCheckTest extends TestCase {
 			'a query'                    => array( 'https://github.com/example/plugin?tab=readme', null ),
 			'a .git ending'              => array( 'https://github.com/example/plugin.git', null ),
 			'an owner starting with a -' => array( 'https://github.com/-example/plugin', null ),
-			'a slug'                     => array( 'wpdoctor-astro-headless-bridge', null ),
+			'a slug'                     => array( 'wpdoctor-redirection-sync-for-astro', null ),
 			'empty'                      => array( '', null ),
 		);
 	}

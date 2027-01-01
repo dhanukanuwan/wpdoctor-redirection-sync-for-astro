@@ -2,10 +2,10 @@
 /**
  * A release of the plugin on GitHub.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 /**
  * A release the updater may offer: published (not a draft), not a pre-release, tagged `v` and a
@@ -23,7 +23,7 @@ final class Release {
 	/**
 	 * The name of the zip the release workflow attaches to each release.
 	 */
-	public const ZIP = 'wpdoctor-astro-headless-bridge.zip';
+	public const ZIP = 'wpdoctor-redirection-sync-for-astro.zip';
 
 	/**
 	 * A release tag: `v` and three numbers, without leading zeros.

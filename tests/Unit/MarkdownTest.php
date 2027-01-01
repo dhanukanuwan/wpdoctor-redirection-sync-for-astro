@@ -2,14 +2,14 @@
 /**
  * Unit tests for the Markdown of release notes and readme sections.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\Markdown;
+use WPDoctor\RedirectionSync\Updater\Markdown;
 
 /**
  * Release notes as changesets writes them, and readme sections, become HTML with nothing in it

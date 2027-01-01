@@ -2,20 +2,20 @@
 /**
  * Unit tests for flag resolution and skip reasons.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
+use WPDoctor\RedirectionSync\Redirects\FlagResolver;
 
 /**
  * FlagResolver resolves flags as Red_Item does (the integration suite checks that against
  * Redirection itself) and leaves out the rules the frontend can't serve, with the reason.
  *
- * @phpstan-import-type RuleRow from \WPDoctor\AstroHeadlessBridge\Redirects\RuleRows
+ * @phpstan-import-type RuleRow from \WPDoctor\RedirectionSync\Redirects\RuleRows
  */
 final class FlagResolverTest extends TestCase {
 

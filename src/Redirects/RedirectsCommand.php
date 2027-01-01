@@ -3,17 +3,17 @@
  * The `wp wpdoctor redirects` commands. The comments of the class and its public methods are
  * their help in WP-CLI, so their lines are kept short; WP-CLI shows them as written.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 use Closure;
 use WP_CLI;
-use WPDoctor\AstroHeadlessBridge\Cli\CommandNamespace;
-use WPDoctor\AstroHeadlessBridge\Cli\Output;
-use WPDoctor\AstroHeadlessBridge\Cli\WpCliOutput;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Cli\CommandNamespace;
+use WPDoctor\RedirectionSync\Cli\Output;
+use WPDoctor\RedirectionSync\Cli\WpCliOutput;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
 
 /**
  * Syncs Redirection's rules to the Astro frontends.
@@ -143,7 +143,7 @@ final class RedirectsCommand {
 	public function sync( array $args, array $assoc_args ): void {
 		$frontends = ( $this->frontends )();
 		if ( array() === $frontends ) {
-			$this->output->error( __( 'No frontend URLs are set. Add them in Settings → WPDoctor Astro Headless Bridge, or with: wp option update wpdoctor_frontends \'["https://www.example.com"]\' --format=json', 'wpdoctor-astro-headless-bridge' ) );
+			$this->output->error( __( 'No frontend URLs are set. Add them in Settings → Redirection Sync for Astro, or with: wp option update wpdoctor_frontends \'["https://www.example.com"]\' --format=json', 'wpdoctor-redirection-sync-for-astro' ) );
 		}
 
 		$named = $assoc_args['frontend'] ?? null;
@@ -153,7 +153,7 @@ final class RedirectsCommand {
 			$frontend = is_string( $named ) ? FrontendUrls::normalize( $named ) : null;
 			if ( null === $frontend || ! in_array( $frontend, $frontends, true ) ) {
 				/* translators: %s: the frontend URLs in the settings, separated by commas. */
-				$this->output->error( sprintf( __( 'That frontend is not in the settings. The frontends are: %s', 'wpdoctor-astro-headless-bridge' ), implode( ', ', $frontends ) ) );
+				$this->output->error( sprintf( __( 'That frontend is not in the settings. The frontends are: %s', 'wpdoctor-redirection-sync-for-astro' ), implode( ', ', $frontends ) ) );
 			}
 			$results = array( $frontend => $this->notifier->notify( $frontend ) );
 		}
@@ -173,11 +173,11 @@ final class RedirectsCommand {
 		$sent = count( $results );
 		if ( 0 === $failed ) {
 			/* translators: %d: how many frontends synced. */
-			$this->output->success( sprintf( _n( '%d frontend synced.', '%d frontends synced.', $sent, 'wpdoctor-astro-headless-bridge' ), $sent ) );
+			$this->output->success( sprintf( _n( '%d frontend synced.', '%d frontends synced.', $sent, 'wpdoctor-redirection-sync-for-astro' ), $sent ) );
 			return;
 		}
 		/* translators: 1: how many frontends failed, 2: how many were notified. */
-		$this->output->error( sprintf( _n( '%1$d of %2$d frontend failed to sync. It is retried by WP-Cron.', '%1$d of %2$d frontends failed to sync. They are retried by WP-Cron.', $failed, 'wpdoctor-astro-headless-bridge' ), $failed, $sent ) );
+		$this->output->error( sprintf( _n( '%1$d of %2$d frontend failed to sync. It is retried by WP-Cron.', '%1$d of %2$d frontends failed to sync. They are retried by WP-Cron.', $failed, 'wpdoctor-redirection-sync-for-astro' ), $failed, $sent ) );
 	}
 
 	/**
@@ -264,10 +264,10 @@ final class RedirectsCommand {
 	public function export( array $args, array $assoc_args ): void {
 		$read = ( $this->rules )();
 		if ( SourceState::QueryFailed === $read->state ) {
-			$this->output->error( __( 'Redirection\'s rules couldn\'t be read from the database.', 'wpdoctor-astro-headless-bridge' ) );
+			$this->output->error( __( 'Redirection\'s rules couldn\'t be read from the database.', 'wpdoctor-redirection-sync-for-astro' ) );
 		}
 		if ( SourceState::Ready !== $read->state ) {
-			$this->output->warning( __( 'Redirection isn\'t active, or its table is missing, so the payload has no rules.', 'wpdoctor-astro-headless-bridge' ) );
+			$this->output->warning( __( 'Redirection isn\'t active, or its table is missing, so the payload has no rules.', 'wpdoctor-redirection-sync-for-astro' ) );
 		}
 
 		$flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
@@ -344,16 +344,16 @@ final class RedirectsCommand {
 		if ( $result->succeeded() ) {
 			$count = $result->count ?? 0;
 			/* translators: %d: how many rules the frontend holds. */
-			$text .= ' ' . sprintf( _n( '%d rule', '%d rules', $count, 'wpdoctor-astro-headless-bridge' ), $count );
+			$text .= ' ' . sprintf( _n( '%d rule', '%d rules', $count, 'wpdoctor-redirection-sync-for-astro' ), $count );
 			$bad   = count( $result->uncompilable );
 			if ( $bad > 0 ) {
 				/* translators: 1: how many rules the frontend can't compile, 2: their IDs, separated by commas. */
-				$text .= ', ' . sprintf( _n( '%1$d it can\'t compile: %2$s', '%1$d it can\'t compile: %2$s', $bad, 'wpdoctor-astro-headless-bridge' ), $bad, implode( ', ', $result->uncompilable ) );
+				$text .= ', ' . sprintf( _n( '%1$d it can\'t compile: %2$s', '%1$d it can\'t compile: %2$s', $bad, 'wpdoctor-redirection-sync-for-astro' ), $bad, implode( ', ', $result->uncompilable ) );
 			}
 			$never = count( $result->unreachable );
 			if ( $never > 0 ) {
 				/* translators: 1: how many rules never fire on the frontend, 2: their IDs, separated by commas. */
-				$text .= ', ' . sprintf( _n( '%1$d never fires: %2$s', '%1$d never fire: %2$s', $never, 'wpdoctor-astro-headless-bridge' ), $never, implode( ', ', $result->unreachable ) );
+				$text .= ', ' . sprintf( _n( '%1$d never fires: %2$s', '%1$d never fire: %2$s', $never, 'wpdoctor-redirection-sync-for-astro' ), $never, implode( ', ', $result->unreachable ) );
 			}
 			return $text . '.';
 		}
@@ -363,7 +363,7 @@ final class RedirectsCommand {
 		}
 		if ( null !== $result->error && '' !== $result->error ) {
 			/* translators: %s: the error, as the frontend or the HTTP client gave it. */
-			$text .= ' ' . sprintf( __( 'Said: %s', 'wpdoctor-astro-headless-bridge' ), $result->error );
+			$text .= ' ' . sprintf( __( 'Said: %s', 'wpdoctor-redirection-sync-for-astro' ), $result->error );
 		}
 		return $text;
 	}

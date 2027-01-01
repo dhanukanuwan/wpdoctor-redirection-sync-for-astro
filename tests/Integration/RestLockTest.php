@@ -2,18 +2,18 @@
 /**
  * Integration tests: the rules endpoint on a site that lets only logged-in users into its REST API.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP;
 use WP_Error;
 use WP_REST_Request;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Redirects\RulesEndpoint;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Redirects\RulesEndpoint;
 
 /**
  * A signed request to the rules route authenticates on rest_authentication_errors, so it gets past

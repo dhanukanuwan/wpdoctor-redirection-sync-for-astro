@@ -2,10 +2,10 @@
 /**
  * Turns release notes and readme sections into HTML.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 /**
  * The little Markdown that release notes (as changesets writes them) and readme.txt sections use,

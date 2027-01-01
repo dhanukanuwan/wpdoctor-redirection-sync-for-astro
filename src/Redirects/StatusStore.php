@@ -2,10 +2,10 @@
 /**
  * The last sync result for each frontend.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * Keeps each frontend's last notify result in one option, wpdoctor_redirects_status, which isn't

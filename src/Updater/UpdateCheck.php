@@ -2,10 +2,10 @@
 /**
  * What one check of GitHub found.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 /**
  * The result of one update check, as the updater caches it: the repository's releases the

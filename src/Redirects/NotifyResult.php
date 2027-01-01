@@ -2,10 +2,10 @@
 /**
  * What one notify to a frontend came to.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * The outcome of a notify, read from the frontend's answer as tests/contract/notify.json

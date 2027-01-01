@@ -2,13 +2,13 @@
 /**
  * Updates the plugin from its GitHub releases.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 use Closure;
-use WPDoctor\AstroHeadlessBridge\Plugin;
+use WPDoctor\RedirectionSync\Plugin;
 
 /**
  * Offers the plugin's GitHub releases as updates in Dashboard → Updates and on the Plugins screen.

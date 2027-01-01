@@ -2,10 +2,10 @@
 /**
  * Reads a repository's releases from GitHub's API.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 use Closure;
 use WP_Error;
@@ -78,7 +78,7 @@ final class GitHub {
 		$body = $this->get( '/repos/' . $repository . '/releases?per_page=' . self::PER_PAGE, 'application/vnd.github+json', $repository );
 		$list = json_decode( $body, true );
 		if ( ! is_array( $list ) ) {
-			throw new UpdateCheckFailed( esc_html__( 'GitHub answered with something other than a list of releases.', 'wpdoctor-astro-headless-bridge' ) );
+			throw new UpdateCheckFailed( esc_html__( 'GitHub answered with something other than a list of releases.', 'wpdoctor-redirection-sync-for-astro' ) );
 		}
 		return $list;
 	}
@@ -110,7 +110,7 @@ final class GitHub {
 		$headers = array(
 			'Accept'               => $accept,
 			'X-GitHub-Api-Version' => self::API_VERSION,
-			'User-Agent'           => 'WPDoctor-Astro-Headless-Bridge/' . ( defined( 'WPDOCTOR_AHB_VERSION' ) ? constant( 'WPDOCTOR_AHB_VERSION' ) : '0' ),
+			'User-Agent'           => 'WPDoctor-Redirection-Sync-for-Astro/' . ( defined( 'WPDOCTOR_RSA_VERSION' ) ? constant( 'WPDOCTOR_RSA_VERSION' ) : '0' ),
 		);
 		$token   = ( $this->token )();
 		if ( '' !== $token ) {
@@ -127,7 +127,7 @@ final class GitHub {
 		);
 		if ( $response instanceof WP_Error ) {
 			/* translators: %s: the error. */
-			throw new UpdateCheckFailed( esc_html( sprintf( __( 'GitHub could not be reached: %s', 'wpdoctor-astro-headless-bridge' ), $response->get_error_message() ) ) );
+			throw new UpdateCheckFailed( esc_html( sprintf( __( 'GitHub could not be reached: %s', 'wpdoctor-redirection-sync-for-astro' ), $response->get_error_message() ) ) );
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
@@ -140,9 +140,9 @@ final class GitHub {
 				esc_html(
 					$reset > 0
 						/* translators: 1: a time, 2: the constant's name. */
-						? sprintf( __( 'GitHub\'s rate limit for this server is used up until %1$s. Setting %2$s raises it.', 'wpdoctor-astro-headless-bridge' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $reset ), self::TOKEN_CONSTANT )
+						? sprintf( __( 'GitHub\'s rate limit for this server is used up until %1$s. Setting %2$s raises it.', 'wpdoctor-redirection-sync-for-astro' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $reset ), self::TOKEN_CONSTANT )
 						/* translators: %s: the constant's name. */
-						: sprintf( __( 'GitHub\'s rate limit for this server is used up. Setting %s raises it.', 'wpdoctor-astro-headless-bridge' ), self::TOKEN_CONSTANT )
+						: sprintf( __( 'GitHub\'s rate limit for this server is used up. Setting %s raises it.', 'wpdoctor-redirection-sync-for-astro' ), self::TOKEN_CONSTANT )
 				)
 			);
 		}
@@ -151,13 +151,13 @@ final class GitHub {
 				esc_html(
 					null === $file
 						/* translators: %s: the repository. */
-						? sprintf( __( 'GitHub has no repository %s, or it is private.', 'wpdoctor-astro-headless-bridge' ), $repository )
+						? sprintf( __( 'GitHub has no repository %s, or it is private.', 'wpdoctor-redirection-sync-for-astro' ), $repository )
 						/* translators: 1: a file and tag, 2: the repository. */
-						: sprintf( __( 'GitHub has no %1$s in %2$s.', 'wpdoctor-astro-headless-bridge' ), $file, $repository )
+						: sprintf( __( 'GitHub has no %1$s in %2$s.', 'wpdoctor-redirection-sync-for-astro' ), $file, $repository )
 				)
 			);
 		}
 		/* translators: %d: an HTTP status. */
-		throw new UpdateCheckFailed( esc_html( sprintf( __( 'GitHub answered with HTTP %d.', 'wpdoctor-astro-headless-bridge' ), $status ) ) );
+		throw new UpdateCheckFailed( esc_html( sprintf( __( 'GitHub answered with HTTP %d.', 'wpdoctor-redirection-sync-for-astro' ), $status ) ) );
 	}
 }

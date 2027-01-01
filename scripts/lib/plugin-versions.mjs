@@ -1,7 +1,7 @@
 // The plugin's version and requirements, each of which is written in more than one file.
 //
 // - The version: package.json (set by `changeset version`), the plugin header, the
-//   WPDOCTOR_AHB_VERSION constant and the readme's Stable tag.
+//   WPDOCTOR_RSA_VERSION constant and the readme's Stable tag.
 // - The oldest PHP: the header's and the readme's "Requires PHP", Requirements::PHP and
 //   composer.json's "php" requirement.
 // - The oldest WordPress: the header's and the readme's "Requires at least" and
@@ -12,14 +12,14 @@
 
 export const FILES = {
 	package: 'package.json',
-	main: 'wpdoctor-astro-headless-bridge.php',
+	main: 'wpdoctor-redirection-sync-for-astro.php',
 	readme: 'readme.txt',
 	requirements: 'src/Requirements.php',
 	composer: 'composer.json',
 };
 
 const HEADER_VERSION = /^( \* Version:[ \t]+)(\S+)[ \t]*$/m;
-const CONSTANT_VERSION = /(define\( 'WPDOCTOR_AHB_VERSION', ')([^']*)(' \);)/;
+const CONSTANT_VERSION = /(define\( 'WPDOCTOR_RSA_VERSION', ')([^']*)(' \);)/;
 const STABLE_TAG = /^(Stable tag:[ \t]+)(\S+)[ \t]*$/m;
 
 function match(text, pattern, group = 2) {
@@ -55,7 +55,7 @@ export function read(files) {
 		version: [
 			{ where: 'package.json "version"', value: packageVersion },
 			{ where: `${FILES.main} Version header`, value: match(files.main, HEADER_VERSION) },
-			{ where: `${FILES.main} WPDOCTOR_AHB_VERSION`, value: match(files.main, CONSTANT_VERSION) },
+			{ where: `${FILES.main} WPDOCTOR_RSA_VERSION`, value: match(files.main, CONSTANT_VERSION) },
 			{ where: `${FILES.readme} Stable tag`, value: match(files.readme, STABLE_TAG) },
 		],
 		php: [
@@ -115,7 +115,7 @@ export function sync(files) {
 		throw new Error('package.json has no version.');
 	}
 	if (!HEADER_VERSION.test(files.main) || !CONSTANT_VERSION.test(files.main)) {
-		throw new Error(`could not find the Version header or the WPDOCTOR_AHB_VERSION constant in ${FILES.main}.`);
+		throw new Error(`could not find the Version header or the WPDOCTOR_RSA_VERSION constant in ${FILES.main}.`);
 	}
 	if (!STABLE_TAG.test(files.readme)) {
 		throw new Error(`could not find the Stable tag in ${FILES.readme}.`);

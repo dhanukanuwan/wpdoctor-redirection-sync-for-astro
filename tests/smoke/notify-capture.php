@@ -5,11 +5,11 @@
  * wp-content/wpdoctor-smoke-notifies.txt: its URL, and `signed` when its signature verifies with
  * the site's secret for its path and body, else `unsigned`.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
 
 WP_CLI::add_wp_hook(
 	'pre_http_request',

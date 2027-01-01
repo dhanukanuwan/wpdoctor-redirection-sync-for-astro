@@ -2,10 +2,10 @@
 /**
  * The REST route the frontends pull the rules from.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 use Closure;
 use WP;
@@ -13,9 +13,9 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Core\Verification;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Core\Verification;
 
 /**
  * `GET /wp-json/wpdoctor/v1/redirects`: the rules payload (RulesPayload), for a request signed
@@ -188,8 +188,8 @@ final class RulesEndpoint {
 		return new WP_Error(
 			'rest_forbidden',
 			is_user_logged_in()
-				? __( 'Only users who can manage options can read the redirect rules.', 'wpdoctor-astro-headless-bridge' )
-				: __( 'Sign the request with the shared secret, or authenticate as a user who can manage options.', 'wpdoctor-astro-headless-bridge' ),
+				? __( 'Only users who can manage options can read the redirect rules.', 'wpdoctor-redirection-sync-for-astro' )
+				: __( 'Sign the request with the shared secret, or authenticate as a user who can manage options.', 'wpdoctor-redirection-sync-for-astro' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
@@ -206,7 +206,7 @@ final class RulesEndpoint {
 		if ( SourceState::QueryFailed === $read->state ) {
 			return new WP_Error(
 				'wpdoctor_rules_unavailable',
-				__( 'Redirection\'s rules couldn\'t be read from the database. Keep the rules you have, and try again later.', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Redirection\'s rules couldn\'t be read from the database. Keep the rules you have, and try again later.', 'wpdoctor-redirection-sync-for-astro' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -256,7 +256,7 @@ final class RulesEndpoint {
 		if ( null === $signer ) {
 			return new WP_Error(
 				'wpdoctor_no_secret',
-				__( 'This site has no shared secret to check the signature with. Generate one under Settings → WPDoctor Astro Headless Bridge, or define WPDOCTOR_SECRET.', 'wpdoctor-astro-headless-bridge' ),
+				__( 'This site has no shared secret to check the signature with. Generate one under Settings → Redirection Sync for Astro, or define WPDOCTOR_SECRET.', 'wpdoctor-redirection-sync-for-astro' ),
 				array( 'status' => 401 )
 			);
 		}
@@ -310,9 +310,9 @@ final class RulesEndpoint {
 	 */
 	private static function refusal( Verification $result ): string {
 		return match ( $result ) {
-			Verification::Expired, Verification::Future => __( 'The signature is right, but its timestamp is more than 300 seconds from this site\'s clock. Check the clocks of both servers.', 'wpdoctor-astro-headless-bridge' ),
-			Verification::BadSignature => __( 'The signature doesn\'t match: the frontend and this site have different secrets, or the request changed on the way.', 'wpdoctor-astro-headless-bridge' ),
-			default                    => __( 'The signature headers are missing or malformed.', 'wpdoctor-astro-headless-bridge' ),
+			Verification::Expired, Verification::Future => __( 'The signature is right, but its timestamp is more than 300 seconds from this site\'s clock. Check the clocks of both servers.', 'wpdoctor-redirection-sync-for-astro' ),
+			Verification::BadSignature => __( 'The signature doesn\'t match: the frontend and this site have different secrets, or the request changed on the way.', 'wpdoctor-redirection-sync-for-astro' ),
+			default                    => __( 'The signature headers are missing or malformed.', 'wpdoctor-redirection-sync-for-astro' ),
 		};
 	}
 }

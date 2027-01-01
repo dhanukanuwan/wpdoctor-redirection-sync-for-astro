@@ -2,15 +2,15 @@
 /**
  * Integration tests: the rules payload.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleRows;
-use WPDoctor\AstroHeadlessBridge\Redirects\RulesPayload;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
+use WPDoctor\RedirectionSync\Redirects\RuleRows;
+use WPDoctor\RedirectionSync\Redirects\RulesPayload;
+use WPDoctor\RedirectionSync\Redirects\SourceState;
 
 /**
  * The payload's version is the SHA-256 of the rules' JSON as JavaScript writes it, so a

@@ -2,23 +2,23 @@
 /**
  * Integration tests: the rules endpoint.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use Red_Item;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleRows;
-use WPDoctor\AstroHeadlessBridge\Redirects\RulesEndpoint;
-use WPDoctor\AstroHeadlessBridge\Redirects\RulesPayload;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Redirects\FlagResolver;
+use WPDoctor\RedirectionSync\Redirects\RuleRows;
+use WPDoctor\RedirectionSync\Redirects\RulesEndpoint;
+use WPDoctor\RedirectionSync\Redirects\RulesPayload;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\SourceState;
 
 /**
  * GET /wp-json/wpdoctor/v1/redirects answers the payload of tests/contract/payload.json to a

@@ -2,15 +2,15 @@
 /**
  * Unit tests for the sync path's check.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * The plugin accepts exactly the sync paths tests/contract/notify.json calls valid, as the

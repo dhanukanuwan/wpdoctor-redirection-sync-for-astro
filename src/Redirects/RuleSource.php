@@ -2,10 +2,10 @@
 /**
  * Reads Redirection's rules and settings from the database.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 use wpdb;
 

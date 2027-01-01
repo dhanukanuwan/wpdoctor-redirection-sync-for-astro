@@ -41,7 +41,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-SLUG=wpdoctor-astro-headless-bridge
+SLUG=wpdoctor-redirection-sync-for-astro
 PLUGIN_DIR=.
 WP_ENV=${WP_ENV:-node_modules/.bin/wp-env}
 WP_ENV_CONFIG=${WP_ENV_CONFIG:-}
@@ -51,7 +51,7 @@ PLUGIN_CHECK_VERSION=2.2.0
 # What the plugin adds. Add each new admin screen and REST route here when it lands.
 # Admin screens are paths under /wp-admin/, REST routes are paths under /wp-json/. REST_ROUTES are
 # public; ADMIN_REST_ROUTES are only for administrators (or signed requests).
-SETTINGS_SCREEN=options-general.php?page=wpdoctor-astro-headless-bridge
+SETTINGS_SCREEN=options-general.php?page=wpdoctor-redirection-sync-for-astro
 ADMIN_SCREENS="index.php plugins.php $SETTINGS_SCREEN"
 REST_ROUTES='/'
 ADMIN_REST_ROUTES='/wpdoctor/v1/redirects'
@@ -420,9 +420,9 @@ wp eval '
 use WPDoctor\AstroHeadlessBridge\Updater\Release;
 use WPDoctor\AstroHeadlessBridge\Updater\UpdateCheck;
 use WPDoctor\AstroHeadlessBridge\Updater\Updater;
-$repository = ( new Updater( WPDOCTOR_AHB_FILE ) )->own_repository();
+$repository = ( new Updater( WPDOCTOR_RSA_FILE ) )->own_repository();
 $release    = new Release( "99.0.0", "v99.0.0", Release::package_url( $repository, "v99.0.0" ), "https://github.com/" . $repository . "/releases/tag/v99.0.0", "2027-01-15T10:00:00Z", "### Minor Changes\n\n- A release made up by the smoke test." );
-$readme     = "=== WPDoctor Astro Headless Bridge ===\nRequires at least: 6.7\nTested up to: 7.2\nRequires PHP: 8.3\n\n== Description ==\n\nThe smoke test'"'"'s description.\n";
+$readme     = "=== WPDoctor Redirection Sync for Astro ===\nRequires at least: 6.7\nTested up to: 7.2\nRequires PHP: 8.3\n\n== Description ==\n\nThe smoke test'"'"'s description.\n";
 set_site_transient( Updater::CACHE, ( new UpdateCheck( $repository, time(), null, array( $release ), $readme ) )->to_cache(), HOUR_IN_SECONDS );
 delete_site_transient( "update_plugins" );
 ' >/dev/null
@@ -434,7 +434,7 @@ link=$(grep -o 'href="[^"]*action=wpdoctor_check_for_updates[^"]*"' "$TMP/body" 
 printf '  Plugins screen: the Check for updates link\n'
 
 expect_200 "$WP_URL/wp-admin/plugin-install.php?tab=plugin-information&plugin=$SLUG&section=changelog" -b "$COOKIES" >/dev/null
-grep -q -F '<h2>WPDoctor Astro Headless Bridge</h2>' "$TMP/body" || fail 'the details window does not show the plugin'
+grep -q -F '<h2>WPDoctor Redirection Sync for Astro</h2>' "$TMP/body" || fail 'the details window does not show the plugin'
 grep -q -F 'A release made up by the smoke test.' "$TMP/body" || fail "the details window does not show the release's notes"
 grep -q -F 'Every release on GitHub' "$TMP/body" || fail 'the details window does not link to the releases'
 printf '  details window: the release, its notes and the link to every release\n'
@@ -444,7 +444,7 @@ answer=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -b "$COOKIES" -
 case $answer in
 "302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=available") notice='is available.' ;;
 "302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=up-to-date") notice='is up to date.' ;;
-"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=failed") notice='Could not check for updates to WPDoctor Astro Headless Bridge:' ;;
+"302 $WP_URL/wp-admin/plugins.php?wpdoctor-update-check=failed") notice='Could not check for updates to WPDoctor Redirection Sync for Astro:' ;;
 *) fail "Check for updates answered \"$answer\", expected a redirect to the Plugins screen" ;;
 esac
 expect_200 "${answer#302 }" -b "$COOKIES" >/dev/null

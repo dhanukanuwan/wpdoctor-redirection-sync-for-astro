@@ -2,22 +2,22 @@
 /**
  * Integration tests: the notifier and the status store.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_Error;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Redirects\ChangeWatcher;
-use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
-use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Redirects\ChangeWatcher;
+use WPDoctor\RedirectionSync\Redirects\Notifier;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\StatusStore;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * Each frontend gets the signed notify of tests/contract/notify.json, and its answer, or the

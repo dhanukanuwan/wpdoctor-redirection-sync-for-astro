@@ -2,10 +2,10 @@
 /**
  * The plugin's "View details" window.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 use stdClass;
 use WP_Error;
@@ -60,7 +60,7 @@ final class DetailsWindow {
 		}
 		$release = $check->newest();
 		if ( null === $release ) {
-			return new WP_Error( 'plugins_api_failed', esc_html__( 'No release of the plugin is published on GitHub yet.', 'wpdoctor-astro-headless-bridge' ) );
+			return new WP_Error( 'plugins_api_failed', esc_html__( 'No release of the plugin is published on GitHub yet.', 'wpdoctor-redirection-sync-for-astro' ) );
 		}
 
 		$plugin = get_file_data(
@@ -123,10 +123,10 @@ final class DetailsWindow {
 				$html .= '<p><em>' . esc_html( $date ) . '</em></p>';
 			}
 			$html .= '' === trim( $release->notes )
-				? '<p>' . esc_html__( 'No release notes.', 'wpdoctor-astro-headless-bridge' ) . '</p>'
+				? '<p>' . esc_html__( 'No release notes.', 'wpdoctor-redirection-sync-for-astro' ) . '</p>'
 				: Markdown::to_html( $release->notes );
 		}
 		$all = 'https://github.com/' . $check->repository . '/releases';
-		return $html . '<p><a href="' . esc_url( $all ) . '">' . esc_html__( 'Every release on GitHub', 'wpdoctor-astro-headless-bridge' ) . '</a></p>';
+		return $html . '<p><a href="' . esc_url( $all ) . '">' . esc_html__( 'Every release on GitHub', 'wpdoctor-redirection-sync-for-astro' ) . '</a></p>';
 	}
 }

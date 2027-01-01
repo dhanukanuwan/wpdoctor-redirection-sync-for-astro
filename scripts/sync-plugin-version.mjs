@@ -1,5 +1,5 @@
 // Copies the plugin's version, set by `changeset version` in its package.json,
-// into the plugin header, the WPDOCTOR_AHB_VERSION constant and the readme's Stable tag.
+// into the plugin header, the WPDOCTOR_RSA_VERSION constant and the readme's Stable tag.
 // Runs as part of `pnpm version-packages`.
 //
 // With --check it writes nothing, and fails if the version, the oldest PHP or the oldest

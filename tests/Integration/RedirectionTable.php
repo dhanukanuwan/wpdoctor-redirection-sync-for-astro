@@ -2,15 +2,15 @@
 /**
  * Test helper: Redirection's rules table.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use Closure;
 use RuntimeException;
 use wpdb;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
 
 /**
  * Adds rows to Redirection's rules table, which the bootstrap creates, and gives the database

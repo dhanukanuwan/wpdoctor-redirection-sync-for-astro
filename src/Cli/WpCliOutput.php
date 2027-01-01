@@ -2,10 +2,10 @@
 /**
  * Output through WP-CLI.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Cli;
+namespace WPDoctor\RedirectionSync\Cli;
 
 use WP_CLI;
 use WP_CLI\Utils;

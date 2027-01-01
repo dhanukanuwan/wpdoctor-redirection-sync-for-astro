@@ -2,14 +2,14 @@
 /**
  * Integration tests: reading Redirection's rules.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\SourceState;
 
 /**
  * RuleSource reads the enabled rules from Redirection's table, under the site's table prefix,

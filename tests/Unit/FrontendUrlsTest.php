@@ -2,14 +2,14 @@
 /**
  * Unit tests for the frontend URLs.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
 
 /**
  * Frontend URLs are absolute https URLs (http on local hosts only), normalized so the same

@@ -2,10 +2,10 @@
 /**
  * Integration tests: the change watcher.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use Red_Group;
 use Red_Item;
@@ -14,8 +14,8 @@ use WP_HTTP_Response;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\ChangeWatcher;
-use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
+use WPDoctor\RedirectionSync\Redirects\ChangeWatcher;
+use WPDoctor\RedirectionSync\Redirects\FlagResolver;
 
 /**
  * Changes made through Redirection itself, in one request, are announced once at shutdown, and

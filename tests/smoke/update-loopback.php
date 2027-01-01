@@ -11,7 +11,7 @@
  * such as WP-Cron starting itself, still fail as before, so the test alone decides when WP-Cron
  * runs. WordPress's email about the update isn't sent: the containers can't send mail.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 add_filter(

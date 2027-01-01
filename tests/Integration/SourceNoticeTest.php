@@ -2,15 +2,15 @@
 /**
  * Integration tests: the admin notice about Redirection.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceNotice;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\SourceNotice;
+use WPDoctor\RedirectionSync\Redirects\SourceState;
 
 /**
  * Administrators see a notice on the Dashboard, the Plugins screen and the settings screen

@@ -2,12 +2,12 @@
 /**
  * A module for the unit tests.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
-use WPDoctor\AstroHeadlessBridge\Module;
+use WPDoctor\RedirectionSync\Module;
 
 /**
  * A module that counts how often it is registered and deactivated.

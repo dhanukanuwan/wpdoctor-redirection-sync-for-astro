@@ -2,12 +2,12 @@
 /**
  * The redirect sync module.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
-use WPDoctor\AstroHeadlessBridge\Module;
+use WPDoctor\RedirectionSync\Module;
 
 /**
  * Redirect sync: serves the Redirection plugin's enabled rules to the Astro frontend, and tells
@@ -31,14 +31,14 @@ final class RedirectsModule implements Module {
 	 * {@inheritDoc}
 	 */
 	public function label(): string {
-		return __( 'Redirect sync', 'wpdoctor-astro-headless-bridge' );
+		return __( 'Redirect sync', 'wpdoctor-redirection-sync-for-astro' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function description(): string {
-		return __( 'Applies the Redirection plugin\'s redirects on the Astro frontend, and updates them there within about a minute of every change.', 'wpdoctor-astro-headless-bridge' );
+		return __( 'Applies the Redirection plugin\'s redirects on the Astro frontend, and updates them there within about a minute of every change.', 'wpdoctor-redirection-sync-for-astro' );
 	}
 
 	/**

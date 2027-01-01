@@ -2,10 +2,10 @@
 /**
  * The frontend URLs: where the Astro sites that use this WordPress are.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Core;
+namespace WPDoctor\RedirectionSync\Core;
 
 /**
  * Reads, checks and normalizes the frontend URLs, which the wpdoctor_frontends option stores as a

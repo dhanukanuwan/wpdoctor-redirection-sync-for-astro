@@ -3,7 +3,7 @@
  * The few WordPress functions the main plugin file calls while it loads, for the unit suite,
  * which has no WordPress. They record what the plugin asked for and do nothing else.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Stand-ins for WordPress's own functions.

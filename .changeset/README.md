@@ -5,4 +5,4 @@ Each file in this folder describes a change and the version bump it needs. Add o
 
 The plugin is a private package: changesets versions it and tags each release (`v1.2.3`), and
 never publishes it to npm. `pnpm version-packages` copies the version into the plugin header, the
-`WPDOCTOR_AHB_VERSION` constant and the readme's Stable tag.
+`WPDOCTOR_RSA_VERSION` constant and the readme's Stable tag.

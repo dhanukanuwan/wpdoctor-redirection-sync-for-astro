@@ -2,18 +2,18 @@
 /**
  * Integration tests: the update check against a mocked GitHub API.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 use WP_Error;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\GitHub;
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Updater\GitHub;
+use WPDoctor\RedirectionSync\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * WordPress's own update check (wp_update_plugins()) finds the plugin's newest GitHub release
@@ -116,7 +116,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 		$this->assertIsArray( $headers );
 		$this->assertSame( 'application/vnd.github+json', $headers['Accept'] ?? null );
 		$this->assertSame( GitHub::API_VERSION, $headers['X-GitHub-Api-Version'] ?? null );
-		$this->assertSame( 'WPDoctor-Astro-Headless-Bridge/' . WPDOCTOR_AHB_VERSION, $headers['User-Agent'] ?? null );
+		$this->assertSame( 'WPDoctor-Redirection-Sync-for-Astro/' . WPDOCTOR_RSA_VERSION, $headers['User-Agent'] ?? null );
 		$this->assertArrayNotHasKey( 'Authorization', $headers, 'No token is set.' );
 		$readme_headers = $this->sent[1]['args']['headers'] ?? array();
 		$this->assertIsArray( $readme_headers );
@@ -212,7 +212,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( self::PLUGIN, $updates->no_update );
 		$this->assertCount( $sent, $this->sent, 'The failure is not retried within the hour.' );
 		$this->assertEqualsWithDelta( Updater::FAILURE_CACHE_TIME, self::cache_lifetime(), 5 );
-		$this->assertSame( esc_html( $reason ), ( new Updater( WPDOCTOR_AHB_FILE ) )->check( self::REPOSITORY )->error );
+		$this->assertSame( esc_html( $reason ), ( new Updater( WPDOCTOR_RSA_FILE ) )->check( self::REPOSITORY )->error );
 	}
 
 	/**
@@ -226,7 +226,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 		);
 		$this->answers[ self::RELEASES_URL ] = self::response( 403, '{"message":"API rate limit exceeded"}', $headers );
 
-		$check = ( new Updater( WPDOCTOR_AHB_FILE ) )->check( self::REPOSITORY );
+		$check = ( new Updater( WPDOCTOR_RSA_FILE ) )->check( self::REPOSITORY );
 
 		$this->assertTrue( $check->has_failed() );
 		$until = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), 1798765200 );
@@ -237,7 +237,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 		delete_site_transient( Updater::CACHE );
 		unset( $headers['x-ratelimit-reset'] );
 		$this->answers[ self::RELEASES_URL ] = self::response( 429, '{}', $headers );
-		$this->assertSame( esc_html( 'GitHub\'s rate limit for this server is used up. Setting WPDOCTOR_GITHUB_TOKEN raises it.' ), ( new Updater( WPDOCTOR_AHB_FILE ) )->check( self::REPOSITORY )->error );
+		$this->assertSame( esc_html( 'GitHub\'s rate limit for this server is used up. Setting WPDOCTOR_GITHUB_TOKEN raises it.' ), ( new Updater( WPDOCTOR_RSA_FILE ) )->check( self::REPOSITORY )->error );
 	}
 
 	/**
@@ -260,7 +260,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 	 */
 	public function test_a_token_is_sent_when_set(): void {
 		$this->github_has_v010();
-		$updater = new Updater( WPDOCTOR_AHB_FILE, new GitHub( static fn(): string => 'github_pat_example' ) );
+		$updater = new Updater( WPDOCTOR_RSA_FILE, new GitHub( static fn(): string => 'github_pat_example' ) );
 
 		$updater->check( self::REPOSITORY );
 
@@ -277,7 +277,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 	 */
 	public function test_forgetting_the_check(): void {
 		$this->github_has_v010();
-		$updater = new Updater( WPDOCTOR_AHB_FILE );
+		$updater = new Updater( WPDOCTOR_RSA_FILE );
 		$updater->check( self::REPOSITORY );
 
 		$updater->forget();
@@ -316,7 +316,7 @@ final class UpdaterTest extends WP_UnitTestCase {
 	 * it is, without asking GitHub.
 	 */
 	public function test_what_is_not_the_plugin_is_left_alone(): void {
-		$updater = new Updater( WPDOCTOR_AHB_FILE );
+		$updater = new Updater( WPDOCTOR_RSA_FILE );
 		$other   = array( 'version' => '9.9.9' );
 
 		$this->assertSame( $other, $updater->update( $other, array( 'UpdateURI' => 'https://github.com/' . self::REPOSITORY ), 'other/other.php' ) );

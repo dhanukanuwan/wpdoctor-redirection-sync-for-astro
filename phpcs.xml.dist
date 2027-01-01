@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="WPDoctor Astro Headless Bridge">
+<ruleset name="WPDoctor Redirection Sync for Astro">
 	<description>Coding standards for the plugin.</description>
 
 	<file>.</file>
@@ -24,7 +24,7 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="wpdoctor"/>
-				<element value="WPDoctor\AstroHeadlessBridge"/>
+				<element value="WPDoctor\RedirectionSync"/>
 			</property>
 		</properties>
 	</rule>
@@ -32,7 +32,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="wpdoctor-astro-headless-bridge"/>
+				<element value="wpdoctor-redirection-sync-for-astro"/>
 			</property>
 		</properties>
 	</rule>

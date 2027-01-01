@@ -2,10 +2,10 @@
 /**
  * Test helper: the shared contract data in tests/contract/.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use Red_Source_Flags;
 use Red_Url_Match;
@@ -14,7 +14,7 @@ use RuntimeException;
 /**
  * Reads the contract files, and turns corpus rules into rows as Redirection stores them.
  *
- * @phpstan-import-type RuleRow from \WPDoctor\AstroHeadlessBridge\Redirects\RuleRows
+ * @phpstan-import-type RuleRow from \WPDoctor\RedirectionSync\Redirects\RuleRows
  * @phpstan-type CorpusRule array{id: int, source: string, target: string, code: int, flags: array<string, mixed>}
  */
 final class ContractData {

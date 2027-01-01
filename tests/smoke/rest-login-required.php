@@ -3,7 +3,7 @@
  * Plugin Name: WPDoctor smoke: REST API for logged-in users only
  * Description: Refuses every REST API request from someone not logged in, unless something before has decided, as the REST API handbook's example does. scripts/smoke-plugin.sh copies it into mu-plugins for one step and deletes it afterwards.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 add_filter(

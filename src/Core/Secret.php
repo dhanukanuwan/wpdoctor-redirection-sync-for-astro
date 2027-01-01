@@ -2,10 +2,10 @@
 /**
  * The shared secret that signs requests between WordPress and the frontends.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Core;
+namespace WPDoctor\RedirectionSync\Core;
 
 /**
  * Where the shared secret comes from, and whether it can be used.
