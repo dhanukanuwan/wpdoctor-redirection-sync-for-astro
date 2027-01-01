@@ -2,18 +2,18 @@
 /**
  * Unit tests for the module registry.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Module;
-use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
-use WPDoctor\AstroHeadlessBridge\Plugin;
-use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsModule;
+use WPDoctor\RedirectionSync\Module;
+use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Redirects\RedirectsModule;
 
 /**
  * Modules are on or off by the wpdoctor_modules option, else by their own default.

@@ -2,10 +2,10 @@
 /**
  * The "Check for updates" link in the plugin's row.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Updater;
+namespace WPDoctor\RedirectionSync\Updater;
 
 /**
  * A "Check for updates" link in the plugin's row on the Plugins screen, for users who may update
@@ -88,7 +88,7 @@ final class CheckForUpdates {
 		if ( ! is_array( $links ) || plugin_basename( $this->updater->file() ) !== $file || ! current_user_can( 'update_plugins' ) ) {
 			return $links;
 		}
-		$links[] = '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Check for updates', 'wpdoctor-astro-headless-bridge' ) . '</a>';
+		$links[] = '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Check for updates', 'wpdoctor-redirection-sync-for-astro' ) . '</a>';
 		return $links;
 	}
 
@@ -112,7 +112,7 @@ final class CheckForUpdates {
 	public function check_now(): string {
 		check_admin_referer( self::ACTION );
 		if ( ! current_user_can( 'update_plugins' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to update plugins for this site.', 'wpdoctor-astro-headless-bridge' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to update plugins for this site.', 'wpdoctor-redirection-sync-for-astro' ), '', array( 'response' => 403 ) );
 		}
 
 		$this->updater->forget();
@@ -136,7 +136,7 @@ final class CheckForUpdates {
 			return self::FAILED;
 		}
 		$newest = $check->newest();
-		return null !== $newest && $newest->is_newer_than( WPDOCTOR_AHB_VERSION ) ? self::AVAILABLE : self::UP_TO_DATE;
+		return null !== $newest && $newest->is_newer_than( WPDOCTOR_RSA_VERSION ) ? self::AVAILABLE : self::UP_TO_DATE;
 	}
 
 	/**
@@ -155,21 +155,21 @@ final class CheckForUpdates {
 
 		$repository = $this->updater->own_repository();
 		$check      = null === $repository ? null : $this->updater->check( $repository );
-		$name       = esc_html__( 'WPDoctor Astro Headless Bridge', 'wpdoctor-astro-headless-bridge' );
+		$name       = esc_html__( 'WPDoctor Redirection Sync for Astro', 'wpdoctor-redirection-sync-for-astro' );
 		if ( self::AVAILABLE === $result && null !== $check && null !== $check->newest() ) {
 			/* translators: 1: the plugin's name, 2: a version. */
-			$text  = sprintf( esc_html__( '%1$s %2$s is available.', 'wpdoctor-astro-headless-bridge' ), $name, esc_html( $check->newest()->version ) );
+			$text  = sprintf( esc_html__( '%1$s %2$s is available.', 'wpdoctor-redirection-sync-for-astro' ), $name, esc_html( $check->newest()->version ) );
 			$class = 'notice-warning';
 		} elseif ( self::UP_TO_DATE === $result ) {
 			/* translators: %s: the plugin's name. */
-			$text  = sprintf( esc_html__( '%s is up to date.', 'wpdoctor-astro-headless-bridge' ), $name );
+			$text  = sprintf( esc_html__( '%s is up to date.', 'wpdoctor-redirection-sync-for-astro' ), $name );
 			$class = 'notice-success';
 		} else {
 			$reason = null === $check || null === $check->error
-				? esc_html__( 'The plugin\'s Update URI names no GitHub repository.', 'wpdoctor-astro-headless-bridge' )
+				? esc_html__( 'The plugin\'s Update URI names no GitHub repository.', 'wpdoctor-redirection-sync-for-astro' )
 				: $check->error; // Escaped when the check failed.
 			/* translators: 1: the plugin's name, 2: why the check failed. */
-			$text  = sprintf( esc_html__( 'Could not check for updates to %1$s: %2$s', 'wpdoctor-astro-headless-bridge' ), $name, $reason );
+			$text  = sprintf( esc_html__( 'Could not check for updates to %1$s: %2$s', 'wpdoctor-redirection-sync-for-astro' ), $name, $reason );
 			$class = 'notice-error';
 		}
 		echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . wp_kses( $text, array() ) . '</p></div>';

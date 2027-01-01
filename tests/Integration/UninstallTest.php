@@ -2,24 +2,24 @@
 /**
  * Integration tests: uninstalling the plugin.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
-use WPDoctor\AstroHeadlessBridge\Plugin;
-use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
-use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
-use WPDoctor\AstroHeadlessBridge\Uninstaller;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
+use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\StatusStore;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Uninstaller;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * After uninstall.php, nothing of the plugin's is left on the network or any site: no option,
@@ -35,7 +35,7 @@ final class UninstallTest extends WP_UnitTestCase {
 	 */
 	private static function uninstall(): void {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'wpdoctor-astro-headless-bridge/wpdoctor-astro-headless-bridge.php' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress's own constant, which uninstall.php checks.
+			define( 'WP_UNINSTALL_PLUGIN', 'wpdoctor-redirection-sync-for-astro/wpdoctor-redirection-sync-for-astro.php' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress's own constant, which uninstall.php checks.
 		}
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 	}

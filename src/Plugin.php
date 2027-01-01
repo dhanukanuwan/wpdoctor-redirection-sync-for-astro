@@ -2,16 +2,16 @@
 /**
  * The plugin: its hooks, its modules and its lifecycle.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge;
+namespace WPDoctor\RedirectionSync;
 
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsModule;
-use WPDoctor\AstroHeadlessBridge\Updater\CheckForUpdates;
-use WPDoctor\AstroHeadlessBridge\Updater\DetailsWindow;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Redirects\RedirectsModule;
+use WPDoctor\RedirectionSync\Updater\CheckForUpdates;
+use WPDoctor\RedirectionSync\Updater\DetailsWindow;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * Starts the plugin once its requirements are met: adds the activation and deactivation hooks,
@@ -22,7 +22,7 @@ final class Plugin {
 	/**
 	 * The text domain, which is also the plugin's slug.
 	 */
-	public const TEXT_DOMAIN = 'wpdoctor-astro-headless-bridge';
+	public const TEXT_DOMAIN = 'wpdoctor-redirection-sync-for-astro';
 
 	/**
 	 * The running plugin, once start() has run.

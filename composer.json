@@ -1,6 +1,6 @@
 {
-  "name": "wpdoctor/astro-headless-bridge",
-  "description": "Connects WordPress to a headless Astro frontend.",
+  "name": "wpdoctor/redirection-sync-for-astro",
+  "description": "Syncs the redirects managed in the Redirection plugin to a headless Astro site.",
   "type": "wordpress-plugin",
   "license": "GPL-3.0-or-later",
   "authors": [
@@ -14,12 +14,12 @@
   },
   "autoload": {
     "psr-4": {
-      "WPDoctor\\AstroHeadlessBridge\\": "src/"
+      "WPDoctor\\RedirectionSync\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "WPDoctor\\AstroHeadlessBridge\\Tests\\": "tests/"
+      "WPDoctor\\RedirectionSync\\Tests\\": "tests/"
     }
   },
   "config": {

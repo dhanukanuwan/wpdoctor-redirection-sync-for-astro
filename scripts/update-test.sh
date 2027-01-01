@@ -30,9 +30,9 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-SLUG=wpdoctor-astro-headless-bridge
+SLUG=wpdoctor-redirection-sync-for-astro
 MAIN=$SLUG/$SLUG.php
-NAME='WPDoctor Astro Headless Bridge'
+NAME='WPDoctor Redirection Sync for Astro'
 WP_ENV=${WP_ENV:-node_modules/.bin/wp-env}
 NODE=${NODE:-node}
 CONFIG=.wp-env.zip.json

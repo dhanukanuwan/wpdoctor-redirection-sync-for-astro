@@ -2,13 +2,13 @@
 /**
  * Unit tests for reading a release's readme.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\Readme;
+use WPDoctor\RedirectionSync\Updater\Readme;
 
 /**
  * The headers under the plugin's name and the sections of a readme.txt are read; what looks like

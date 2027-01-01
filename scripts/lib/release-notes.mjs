@@ -1,6 +1,6 @@
 // A version's release notes: its section of CHANGELOG.md, as `changeset version` writes it.
 //
-//   # wpdoctor-astro-headless-bridge
+//   # wpdoctor-redirection-sync-for-astro
 //
 //   ## 0.2.0
 //

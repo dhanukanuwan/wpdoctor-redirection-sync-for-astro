@@ -2,16 +2,16 @@
 /**
  * Integration tests: the redirect sync module's settings.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Plugin;
-use WPDoctor\AstroHeadlessBridge\Redirects\RedirectSettings;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Redirects\RedirectSettings;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * The sync path is saved with the settings screen's form, checked however it is saved, and

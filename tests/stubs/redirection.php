@@ -4,7 +4,7 @@
  * from Redirection's own PHPDoc. Checked against Redirection 5.10.1. Never loaded: the suite
  * loads Redirection itself.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 namespace Redirection\Database\Schema {

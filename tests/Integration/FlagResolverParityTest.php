@@ -2,24 +2,24 @@
 /**
  * Integration tests: flag resolution, against Redirection itself.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use Red_Item;
 use Red_Options;
 use RuntimeException;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Redirects\FlagResolver;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\FlagResolver;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
 
 /**
  * FlagResolver resolves every rule as Red_Item does: the rules of the shared corpus
  * (tests/contract/corpus.json), which must also give tests/contract/rules.json, and a matrix of
  * site options and stored match data that the corpus doesn't hold, odd values included.
  *
- * @phpstan-import-type RuleRow from \WPDoctor\AstroHeadlessBridge\Redirects\RuleRows
+ * @phpstan-import-type RuleRow from \WPDoctor\RedirectionSync\Redirects\RuleRows
  */
 final class FlagResolverParityTest extends WP_UnitTestCase {
 

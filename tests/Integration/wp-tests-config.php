@@ -5,7 +5,7 @@
  * Replaces the file wp-env provides, which uses the local site's own table prefix: the test
  * library drops and reinstalls every table under its prefix, so the tests get their own.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The test library reads these names.

@@ -2,10 +2,10 @@
 /**
  * Where a WP-CLI command writes.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Cli;
+namespace WPDoctor\RedirectionSync\Cli;
 
 /**
  * What the plugin's commands write, and how they stop with an error. WpCliOutput writes through

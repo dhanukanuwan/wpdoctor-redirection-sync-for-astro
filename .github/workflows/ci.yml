@@ -128,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: wpdoctor-astro-headless-bridge-zip
-          path: dist/wpdoctor-astro-headless-bridge.zip
+          name: wpdoctor-redirection-sync-for-astro-zip
+          path: dist/wpdoctor-redirection-sync-for-astro.zip
           if-no-files-found: ignore
           retention-days: 7

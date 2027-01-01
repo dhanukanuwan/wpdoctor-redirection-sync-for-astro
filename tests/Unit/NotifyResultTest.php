@@ -2,15 +2,15 @@
 /**
  * Unit tests for reading a frontend's answer to a notify.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
 
 /**
  * Every answer in tests/contract/notify.json reads as its result, clock skew apart from a refused

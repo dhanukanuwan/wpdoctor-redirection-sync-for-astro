@@ -2,10 +2,10 @@
 /**
  * A feature of the plugin that can be switched on and off.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge;
+namespace WPDoctor\RedirectionSync;
 
 /**
  * A module: one feature, such as redirect sync, that the settings screen can switch on and off.

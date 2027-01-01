@@ -2,10 +2,10 @@
 /**
  * The rules payload the frontends pull.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * Builds the rules endpoint's answer from what RuleSource read:

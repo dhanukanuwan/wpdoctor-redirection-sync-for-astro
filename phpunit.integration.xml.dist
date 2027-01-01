@@ -33,7 +33,7 @@ Run it with `pnpm test:php:integration` from the repository root. The tests use 
 	<source>
 		<include>
 			<directory>src</directory>
-			<file>wpdoctor-astro-headless-bridge.php</file>
+			<file>wpdoctor-redirection-sync-for-astro.php</file>
 		</include>
 	</source>
 </phpunit>

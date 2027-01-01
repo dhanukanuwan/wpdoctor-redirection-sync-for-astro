@@ -2,26 +2,26 @@
 /**
  * Integration tests: the `wp wpdoctor redirects` commands.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use RuntimeException;
 use WP_Error;
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Redirects\Notifier;
-use WPDoctor\AstroHeadlessBridge\Redirects\NotifyResult;
-use WPDoctor\AstroHeadlessBridge\Redirects\RedirectsCommand;
-use WPDoctor\AstroHeadlessBridge\Redirects\RetryQueue;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleRows;
-use WPDoctor\AstroHeadlessBridge\Redirects\RuleSource;
-use WPDoctor\AstroHeadlessBridge\Redirects\RulesPayload;
-use WPDoctor\AstroHeadlessBridge\Redirects\SourceState;
-use WPDoctor\AstroHeadlessBridge\Redirects\StatusStore;
-use WPDoctor\AstroHeadlessBridge\Redirects\SyncPath;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Redirects\Notifier;
+use WPDoctor\RedirectionSync\Redirects\NotifyResult;
+use WPDoctor\RedirectionSync\Redirects\RedirectsCommand;
+use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\RuleRows;
+use WPDoctor\RedirectionSync\Redirects\RuleSource;
+use WPDoctor\RedirectionSync\Redirects\RulesPayload;
+use WPDoctor\RedirectionSync\Redirects\SourceState;
+use WPDoctor\RedirectionSync\Redirects\StatusStore;
+use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * `sync` notifies every frontend or the one named and fails when any does; `status` lists each

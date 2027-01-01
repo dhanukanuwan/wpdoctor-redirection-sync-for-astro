@@ -2,14 +2,14 @@
 /**
  * Unit tests for the releases the updater may offer.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\Release;
 
 /**
  * Only published, stable releases tagged `v1.2.3`, with the release zip attached at GitHub's own
@@ -101,7 +101,7 @@ final class ReleaseTest extends TestCase {
 		$this->assertNotNull( $release );
 		$this->assertSame( '1.2.3', $release->version );
 		$this->assertSame( 'v1.2.3', $release->tag );
-		$this->assertSame( 'https://github.com/example/plugin/releases/download/v1.2.3/wpdoctor-astro-headless-bridge.zip', $release->package );
+		$this->assertSame( 'https://github.com/example/plugin/releases/download/v1.2.3/wpdoctor-redirection-sync-for-astro.zip', $release->package );
 		$this->assertSame( 'https://github.com/example/plugin/releases/tag/v1.2.3', $release->url );
 		$this->assertSame( '2027-01-15T10:00:00Z', $release->published );
 		$this->assertSame( "### Patch Changes\n\n- Fixed something.", $release->notes );

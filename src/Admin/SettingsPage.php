@@ -1,17 +1,17 @@
 <?php
 /**
- * Settings → WPDoctor Astro Headless Bridge.
+ * Settings → Redirection Sync for Astro.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Admin;
+namespace WPDoctor\RedirectionSync\Admin;
 
 use Closure;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
-use WPDoctor\AstroHeadlessBridge\Plugin;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Plugin;
 
 /**
  * The settings screen, through the Settings API: the frontend URLs, the module switches, the
@@ -25,9 +25,9 @@ use WPDoctor\AstroHeadlessBridge\Plugin;
 final class SettingsPage {
 
 	/**
-	 * The screen's slug: options-general.php?page=wpdoctor-astro-headless-bridge.
+	 * The screen's slug: options-general.php?page=wpdoctor-redirection-sync-for-astro.
 	 */
-	public const SLUG = 'wpdoctor-astro-headless-bridge';
+	public const SLUG = 'wpdoctor-redirection-sync-for-astro';
 
 	/**
 	 * The Settings API option group the form saves.
@@ -142,13 +142,13 @@ final class SettingsPage {
 	public function register_fields(): void {
 		add_settings_section(
 			'wpdoctor_frontends',
-			__( 'Frontends', 'wpdoctor-astro-headless-bridge' ),
+			__( 'Frontends', 'wpdoctor-redirection-sync-for-astro' ),
 			array( $this, 'render_frontends_section' ),
 			self::SLUG
 		);
 		add_settings_field(
 			FrontendUrls::OPTION,
-			__( 'Frontend URLs', 'wpdoctor-astro-headless-bridge' ),
+			__( 'Frontend URLs', 'wpdoctor-redirection-sync-for-astro' ),
 			array( $this, 'render_frontends_field' ),
 			self::SLUG,
 			'wpdoctor_frontends',
@@ -157,7 +157,7 @@ final class SettingsPage {
 
 		add_settings_section(
 			'wpdoctor_modules',
-			__( 'Modules', 'wpdoctor-astro-headless-bridge' ),
+			__( 'Modules', 'wpdoctor-redirection-sync-for-astro' ),
 			'__return_null',
 			self::SLUG
 		);
@@ -183,8 +183,8 @@ final class SettingsPage {
 	 */
 	public function add_page(): void {
 		add_options_page(
-			__( 'WPDoctor Astro Headless Bridge', 'wpdoctor-astro-headless-bridge' ),
-			__( 'WPDoctor Astro Headless Bridge', 'wpdoctor-astro-headless-bridge' ),
+			__( 'WPDoctor Redirection Sync for Astro', 'wpdoctor-redirection-sync-for-astro' ),
+			__( 'Redirection Sync for Astro', 'wpdoctor-redirection-sync-for-astro' ),
 			self::CAPABILITY,
 			self::SLUG,
 			array( $this, 'render' )
@@ -199,7 +199,7 @@ final class SettingsPage {
 	 */
 	public function action_links( array $links ): array {
 		if ( current_user_can( self::CAPABILITY ) ) {
-			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Settings', 'wpdoctor-astro-headless-bridge' ) ) );
+			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Settings', 'wpdoctor-redirection-sync-for-astro' ) ) );
 		}
 		return $links;
 	}
@@ -227,7 +227,7 @@ final class SettingsPage {
 					'The frontend URLs were not changed, because this URL is not valid: %s. Each must be a full URL that starts with https:// (or http:// for localhost), without a query string or fragment.',
 					'The frontend URLs were not changed, because these URLs are not valid: %s. Each must be a full URL that starts with https:// (or http:// for localhost), without a query string or fragment.',
 					count( $parsed['invalid'] ),
-					'wpdoctor-astro-headless-bridge'
+					'wpdoctor-redirection-sync-for-astro'
 				),
 				implode( ', ', array_map( static fn ( string $line ): string => mb_strimwidth( $line, 0, 200, '…' ), $parsed['invalid'] ) )
 			)
@@ -252,19 +252,19 @@ final class SettingsPage {
 	 */
 	public function render(): void {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-astro-headless-bridge' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-redirection-sync-for-astro' ), '', array( 'response' => 403 ) );
 		}
 
 		echo '<div class="wrap">';
-		echo '<h1>' . esc_html__( 'WPDoctor Astro Headless Bridge', 'wpdoctor-astro-headless-bridge' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'WPDoctor Redirection Sync for Astro', 'wpdoctor-redirection-sync-for-astro' ) . '</h1>';
 		echo '<p>';
-		echo esc_html__( 'Connects this site to its headless Astro frontends.', 'wpdoctor-astro-headless-bridge' ) . ' ';
+		echo esc_html__( 'Connects this site to its headless Astro frontends.', 'wpdoctor-redirection-sync-for-astro' ) . ' ';
 		printf(
 			'<a href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> %s</span></a>',
 			esc_url( self::DOCS_URL ),
-			esc_html__( 'Read the documentation', 'wpdoctor-astro-headless-bridge' ),
+			esc_html__( 'Read the documentation', 'wpdoctor-redirection-sync-for-astro' ),
 			/* translators: Accessibility text for a link. */
-			esc_html__( '(opens in a new tab)', 'wpdoctor-astro-headless-bridge' )
+			esc_html__( '(opens in a new tab)', 'wpdoctor-redirection-sync-for-astro' )
 		);
 		echo '</p>';
 
@@ -293,8 +293,8 @@ final class SettingsPage {
 	private function render_secret_section(): void {
 		$secret = ( $this->secret )();
 
-		echo '<h2>' . esc_html__( 'Shared secret', 'wpdoctor-astro-headless-bridge' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Signs the requests between this site and its frontends. Each frontend needs the same secret, as its WPDOCTOR_SECRET environment variable.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Shared secret', 'wpdoctor-redirection-sync-for-astro' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Signs the requests between this site and its frontends. Each frontend needs the same secret, as its WPDOCTOR_SECRET environment variable.', 'wpdoctor-redirection-sync-for-astro' ) . '</p>';
 		printf(
 			'<p><span class="dashicons %s" aria-hidden="true"></span> %s</p>',
 			esc_attr( $secret->is_usable() ? 'dashicons-yes-alt' : 'dashicons-warning' ),
@@ -306,18 +306,18 @@ final class SettingsPage {
 		if ( is_string( $new ) && '' !== $new ) {
 			delete_transient( $transient );
 			echo '<div class="notice notice-success inline"><p>';
-			echo esc_html__( 'A new secret was generated. Copy it now and set it on each frontend: it is not shown again.', 'wpdoctor-astro-headless-bridge' );
+			echo esc_html__( 'A new secret was generated. Copy it now and set it on each frontend: it is not shown again.', 'wpdoctor-redirection-sync-for-astro' );
 			echo '</p><p>';
 			printf(
 				'<label class="screen-reader-text" for="wpdoctor-new-secret">%s</label><input type="text" id="wpdoctor-new-secret" class="large-text code" readonly value="%s" onfocus="this.select()">',
-				esc_html__( 'New secret', 'wpdoctor-astro-headless-bridge' ),
+				esc_html__( 'New secret', 'wpdoctor-redirection-sync-for-astro' ),
 				esc_attr( $new )
 			);
 			echo '</p></div>';
 		}
 
 		if ( Secret::SOURCE_CONSTANT === $secret->source() ) {
-			echo '<p class="description">' . esc_html__( 'To generate a secret here instead, remove WPDOCTOR_SECRET from wp-config.php.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'To generate a secret here instead, remove WPDOCTOR_SECRET from wp-config.php.', 'wpdoctor-redirection-sync-for-astro' ) . '</p>';
 			return;
 		}
 
@@ -326,14 +326,14 @@ final class SettingsPage {
 		wp_nonce_field( self::GENERATE_SECRET_ACTION );
 		if ( $secret->is_set() ) {
 			submit_button(
-				__( 'Replace the secret', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Replace the secret', 'wpdoctor-redirection-sync-for-astro' ),
 				'secondary',
 				'submit',
 				false,
-				array( 'onclick' => 'return confirm(' . wp_json_encode( __( 'Replace the secret? Every frontend stops syncing until it has the new one.', 'wpdoctor-astro-headless-bridge' ) ) . ');' )
+				array( 'onclick' => 'return confirm(' . wp_json_encode( __( 'Replace the secret? Every frontend stops syncing until it has the new one.', 'wpdoctor-redirection-sync-for-astro' ) ) . ');' )
 			);
 		} else {
-			submit_button( __( 'Generate a secret', 'wpdoctor-astro-headless-bridge' ), 'secondary', 'submit', false );
+			submit_button( __( 'Generate a secret', 'wpdoctor-redirection-sync-for-astro' ), 'secondary', 'submit', false );
 		}
 		echo '</form>';
 	}
@@ -348,22 +348,22 @@ final class SettingsPage {
 		$min = Secret::MIN_LENGTH;
 		if ( Secret::SOURCE_CONSTANT === $secret->source() ) {
 			if ( ! $secret->is_set() ) {
-				return __( 'WPDOCTOR_SECRET is defined in wp-config.php but empty, so nothing is signed. The secret in the settings, if any, is ignored.', 'wpdoctor-astro-headless-bridge' );
+				return __( 'WPDOCTOR_SECRET is defined in wp-config.php but empty, so nothing is signed. The secret in the settings, if any, is ignored.', 'wpdoctor-redirection-sync-for-astro' );
 			}
 			if ( ! $secret->is_usable() ) {
 				/* translators: %d: the shortest secret allowed, in characters. */
-				return sprintf( __( 'WPDOCTOR_SECRET in wp-config.php is shorter than %d characters, so nothing is signed.', 'wpdoctor-astro-headless-bridge' ), $min );
+				return sprintf( __( 'WPDOCTOR_SECRET in wp-config.php is shorter than %d characters, so nothing is signed.', 'wpdoctor-redirection-sync-for-astro' ), $min );
 			}
-			return __( 'A secret is set, by WPDOCTOR_SECRET in wp-config.php. It overrides the settings.', 'wpdoctor-astro-headless-bridge' );
+			return __( 'A secret is set, by WPDOCTOR_SECRET in wp-config.php. It overrides the settings.', 'wpdoctor-redirection-sync-for-astro' );
 		}
 		if ( Secret::SOURCE_OPTION === $secret->source() ) {
 			if ( ! $secret->is_usable() ) {
 				/* translators: %d: the shortest secret allowed, in characters. */
-				return sprintf( __( 'The secret in the settings is shorter than %d characters, so nothing is signed. Replace it.', 'wpdoctor-astro-headless-bridge' ), $min );
+				return sprintf( __( 'The secret in the settings is shorter than %d characters, so nothing is signed. Replace it.', 'wpdoctor-redirection-sync-for-astro' ), $min );
 			}
-			return __( 'A secret is set, in the settings.', 'wpdoctor-astro-headless-bridge' );
+			return __( 'A secret is set, in the settings.', 'wpdoctor-redirection-sync-for-astro' );
 		}
-		return __( 'No secret is set, so nothing is signed. Generate one here, or define WPDOCTOR_SECRET in wp-config.php.', 'wpdoctor-astro-headless-bridge' );
+		return __( 'No secret is set, so nothing is signed. Generate one here, or define WPDOCTOR_SECRET in wp-config.php.', 'wpdoctor-redirection-sync-for-astro' );
 	}
 
 	/**
@@ -387,11 +387,11 @@ final class SettingsPage {
 	public function generate_secret(): string {
 		check_admin_referer( self::GENERATE_SECRET_ACTION );
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-astro-headless-bridge' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'wpdoctor-redirection-sync-for-astro' ), '', array( 'response' => 403 ) );
 		}
 		if ( Secret::SOURCE_CONSTANT === ( $this->secret )()->source() ) {
 			wp_die(
-				esc_html__( 'WPDOCTOR_SECRET is defined in wp-config.php, and it overrides the settings, so no secret was generated.', 'wpdoctor-astro-headless-bridge' ),
+				esc_html__( 'WPDOCTOR_SECRET is defined in wp-config.php, and it overrides the settings, so no secret was generated.', 'wpdoctor-redirection-sync-for-astro' ),
 				'',
 				array(
 					'response'  => 409,
@@ -413,7 +413,7 @@ final class SettingsPage {
 	 * @return void
 	 */
 	public function render_frontends_section(): void {
-		echo '<p>' . esc_html__( 'The Astro sites that use this WordPress. Each one is told when the redirects change.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+		echo '<p>' . esc_html__( 'The Astro sites that use this WordPress. Each one is told when the redirects change.', 'wpdoctor-redirection-sync-for-astro' ) . '</p>';
 	}
 
 	/**
@@ -431,7 +431,7 @@ final class SettingsPage {
 		printf(
 			'<p class="description" id="%s-description">%s</p>',
 			esc_attr( self::FRONTENDS_FIELD_ID ),
-			esc_html__( 'One URL per line, such as https://www.example.com. https is required, except for localhost.', 'wpdoctor-astro-headless-bridge' )
+			esc_html__( 'One URL per line, such as https://www.example.com. https is required, except for localhost.', 'wpdoctor-redirection-sync-for-astro' )
 		);
 	}
 

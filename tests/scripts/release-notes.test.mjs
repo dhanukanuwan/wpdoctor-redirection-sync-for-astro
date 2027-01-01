@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { releaseNotes } from '../../scripts/lib/release-notes.mjs';
 
 // As `changeset version` writes it, with @changesets/changelog-github.
-const changelog = `# wpdoctor-astro-headless-bridge
+const changelog = `# wpdoctor-redirection-sync-for-astro
 
 ## 0.2.0
 

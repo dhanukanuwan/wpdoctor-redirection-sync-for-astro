@@ -2,15 +2,15 @@
 /**
  * Integration tests: the plugin's start, its modules and its lifecycle hooks, inside WordPress.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
-use WPDoctor\AstroHeadlessBridge\Plugin;
-use WPDoctor\AstroHeadlessBridge\Requirements;
+use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Requirements;
 
 /**
  * The plugin starts on plugins_loaded, with its modules switched by the wpdoctor_modules option.
@@ -46,7 +46,7 @@ final class PluginBootTest extends WP_UnitTestCase {
 	public function test_activation_stores_the_module_defaults(): void {
 		delete_option( ModuleRegistry::OPTION );
 
-		do_action( 'activate_' . plugin_basename( WPDOCTOR_AHB_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own activation hook for this plugin.
+		do_action( 'activate_' . plugin_basename( WPDOCTOR_RSA_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own activation hook for this plugin.
 
 		$this->assertSame( array( 'redirects' => true ), get_option( ModuleRegistry::OPTION ) );
 	}
@@ -68,7 +68,7 @@ final class PluginBootTest extends WP_UnitTestCase {
 	public function test_deactivation_keeps_the_settings(): void {
 		update_option( ModuleRegistry::OPTION, array( 'redirects' => true ) );
 
-		do_action( 'deactivate_' . plugin_basename( WPDOCTOR_AHB_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own deactivation hook for this plugin.
+		do_action( 'deactivate_' . plugin_basename( WPDOCTOR_RSA_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own deactivation hook for this plugin.
 
 		$this->assertSame( array( 'redirects' => true ), get_option( ModuleRegistry::OPTION ) );
 	}
@@ -94,7 +94,7 @@ final class PluginBootTest extends WP_UnitTestCase {
 	public function test_translations_load_with_the_text_domain(): void {
 		$this->plugin()->load_textdomain();
 
-		$this->assertSame( 'Redirect sync', __( 'Redirect sync', 'wpdoctor-astro-headless-bridge' ) );
+		$this->assertSame( 'Redirect sync', __( 'Redirect sync', 'wpdoctor-redirection-sync-for-astro' ) );
 	}
 
 	/**

@@ -2,15 +2,15 @@
 /**
  * Unit tests for the shared secret.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Core\Signer;
-use WPDoctor\AstroHeadlessBridge\Core\Verification;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Core\Signer;
+use WPDoctor\RedirectionSync\Core\Verification;
 
 /**
  * WPDOCTOR_SECRET overrides the option, even when empty; secrets shorter than 32 characters

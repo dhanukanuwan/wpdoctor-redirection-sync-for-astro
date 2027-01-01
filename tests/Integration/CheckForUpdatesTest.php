@@ -2,15 +2,15 @@
 /**
  * Integration tests: the "Check for updates" link.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
 use WPDieException;
-use WPDoctor\AstroHeadlessBridge\Updater\CheckForUpdates;
-use WPDoctor\AstroHeadlessBridge\Updater\Updater;
+use WPDoctor\RedirectionSync\Updater\CheckForUpdates;
+use WPDoctor\RedirectionSync\Updater\Updater;
 
 /**
  * The plugin's row has a "Check for updates" link for users who may update plugins. The link
@@ -63,7 +63,7 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	 * @return CheckForUpdates
 	 */
 	private static function link(): CheckForUpdates {
-		return new CheckForUpdates( new Updater( WPDOCTOR_AHB_FILE ) );
+		return new CheckForUpdates( new Updater( WPDOCTOR_RSA_FILE ) );
 	}
 
 	/**
@@ -106,7 +106,7 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	 * The plugin's row gets the link, with a nonce; another plugin's doesn't.
 	 */
 	public function test_the_plugins_row_has_the_link(): void {
-		$links = self::link()->row_meta( array( 'Version 0.0.0' ), plugin_basename( WPDOCTOR_AHB_FILE ) );
+		$links = self::link()->row_meta( array( 'Version 0.0.0' ), plugin_basename( WPDOCTOR_RSA_FILE ) );
 
 		$this->assertIsArray( $links );
 		$this->assertCount( 2, $links );
@@ -121,7 +121,7 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	public function test_no_link_without_the_capability(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 
-		$this->assertSame( array( 'Version 0.0.0' ), self::link()->row_meta( array( 'Version 0.0.0' ), plugin_basename( WPDOCTOR_AHB_FILE ) ) );
+		$this->assertSame( array( 'Version 0.0.0' ), self::link()->row_meta( array( 'Version 0.0.0' ), plugin_basename( WPDOCTOR_RSA_FILE ) ) );
 	}
 
 	/**
@@ -157,11 +157,11 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	 * past the plugin's own, whatever version the plugin is at.
 	 */
 	public function test_the_link_checks_again_at_once(): void {
-		$newer = ( intval( explode( '.', WPDOCTOR_AHB_VERSION )[0] ) + 1 ) . '.0.0';
+		$newer = ( intval( explode( '.', WPDOCTOR_RSA_VERSION )[0] ) + 1 ) . '.0.0';
 
 		$this->answers[ self::RELEASES_URL ]               = self::response( 200, array( self::release( 'v' . $newer ) ) );
 		$this->answers[ self::readme_url( 'v' . $newer ) ] = self::response( 200, self::README );
-		( new Updater( WPDOCTOR_AHB_FILE ) )->check( self::REPOSITORY );
+		( new Updater( WPDOCTOR_RSA_FILE ) )->check( self::REPOSITORY );
 		$this->assertCount( 2, $this->sent );
 
 		$next = self::press();
@@ -193,13 +193,13 @@ final class CheckForUpdatesTest extends WP_UnitTestCase {
 	 */
 	public function test_the_notices(): void {
 		$this->github_has_v010();
-		$this->assertSame( '<div class="notice notice-warning is-dismissible"><p>WPDoctor Astro Headless Bridge 0.1.0 is available.</p></div>', self::notice( CheckForUpdates::AVAILABLE ) );
-		$this->assertSame( '<div class="notice notice-success is-dismissible"><p>WPDoctor Astro Headless Bridge is up to date.</p></div>', self::notice( CheckForUpdates::UP_TO_DATE ) );
+		$this->assertSame( '<div class="notice notice-warning is-dismissible"><p>WPDoctor Redirection Sync for Astro 0.1.0 is available.</p></div>', self::notice( CheckForUpdates::AVAILABLE ) );
+		$this->assertSame( '<div class="notice notice-success is-dismissible"><p>WPDoctor Redirection Sync for Astro is up to date.</p></div>', self::notice( CheckForUpdates::UP_TO_DATE ) );
 
 		delete_site_transient( Updater::CACHE );
 		$this->answers[ self::RELEASES_URL ] = self::response( 404, '{}' );
 		$this->assertSame(
-			'<div class="notice notice-error is-dismissible"><p>Could not check for updates to WPDoctor Astro Headless Bridge: GitHub has no repository ' . self::REPOSITORY . ', or it is private.</p></div>',
+			'<div class="notice notice-error is-dismissible"><p>Could not check for updates to WPDoctor Redirection Sync for Astro: GitHub has no repository ' . self::REPOSITORY . ', or it is private.</p></div>',
 			self::notice( CheckForUpdates::FAILED )
 		);
 	}

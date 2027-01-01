@@ -2,16 +2,16 @@
 /**
  * Integration tests: the shared secret on the settings screen.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
 use WPDieException;
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Core\Secret;
-use WPDoctor\AstroHeadlessBridge\Plugin;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Core\Secret;
+use WPDoctor\RedirectionSync\Plugin;
 
 /**
  * The screen shows where the secret comes from, never the secret itself, except a new one once;

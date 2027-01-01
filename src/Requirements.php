@@ -2,10 +2,10 @@
 /**
  * The PHP and WordPress versions the plugin needs.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge;
+namespace WPDoctor\RedirectionSync;
 
 /**
  * Checks the PHP and WordPress versions before anything else of the plugin is loaded. When either
@@ -71,13 +71,13 @@ final class Requirements {
 					return;
 				}
 				echo '<div class="notice notice-error"><p>';
-				echo esc_html__( 'WPDoctor Astro Headless Bridge is not running.', 'wpdoctor-astro-headless-bridge' );
+				echo esc_html__( 'WPDoctor Redirection Sync for Astro is not running.', 'wpdoctor-redirection-sync-for-astro' );
 				foreach ( $unmet as $requirement ) {
 					echo ' ';
 					echo esc_html(
 						sprintf(
 							/* translators: 1: PHP or WordPress, 2: the version the plugin needs, 3: the version the site runs. */
-							__( 'It needs %1$s %2$s or later; this site runs %1$s %3$s.', 'wpdoctor-astro-headless-bridge' ),
+							__( 'It needs %1$s %2$s or later; this site runs %1$s %3$s.', 'wpdoctor-redirection-sync-for-astro' ),
 							$requirement['name'],
 							$requirement['required'],
 							$requirement['current']
@@ -103,7 +103,7 @@ final class Requirements {
 					return;
 				}
 				echo '<div class="notice notice-error"><p>';
-				echo esc_html__( 'WPDoctor Astro Headless Bridge is not running: its vendor folder is missing. Run composer install in the plugin\'s folder, or install the plugin from a release zip.', 'wpdoctor-astro-headless-bridge' );
+				echo esc_html__( 'WPDoctor Redirection Sync for Astro is not running: its vendor folder is missing. Run composer install in the plugin\'s folder, or install the plugin from a release zip.', 'wpdoctor-redirection-sync-for-astro' );
 				echo '</p></div>';
 			}
 		);

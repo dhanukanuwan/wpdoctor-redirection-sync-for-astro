@@ -12,7 +12,7 @@ contract:sync` and the plugin changes that make the tests pass against the new c
 ## Setup
 
 You need Node 24 (`nvm use`), pnpm (`corepack enable`), PHP 8.3 or later with Composer, and Docker
-for the local WordPress. Clone into a folder named `wpdoctor-astro-headless-bridge`, the plugin's
+for the local WordPress. Clone into a folder named `wpdoctor-redirection-sync-for-astro`, the plugin's
 slug: wp-env names the plugin's folder after it.
 
 ```sh
@@ -80,8 +80,8 @@ installs the newest release from there.
    one from the last run public again:
 
    ```sh
-   gh repo create <you>/wpdoctor-ahb-update-test --public
-   gh repo edit <you>/wpdoctor-ahb-update-test --visibility public --accept-visibility-change-consequences
+   gh repo create <you>/wpdoctor-rsa-update-test --public
+   gh repo edit <you>/wpdoctor-rsa-update-test --visibility public --accept-visibility-change-consequences
    ```
 
 2. **Docker running**, `pnpm install` and `composer install` done, and `gh` signed in with write
@@ -89,7 +89,7 @@ installs the newest release from there.
 3. **Run the test.** It must end with `update-test: OK`.
 
    ```sh
-   pnpm test:update <you>/wpdoctor-ahb-update-test
+   pnpm test:update <you>/wpdoctor-rsa-update-test
    ```
 
    `scripts/update-test.sh`:
@@ -99,7 +99,7 @@ installs the newest release from there.
      database
    - checks that Dashboard → Updates offers 0.0.2 and that **View details** shows both releases'
      notes, presses **Update Plugins**, and checks that
-     0.0.2 is installed in `wp-content/plugins/wpdoctor-astro-headless-bridge`, active, with no
+     0.0.2 is installed in `wp-content/plugins/wpdoctor-redirection-sync-for-astro`, active, with no
      second copy
    - installs 0.0.1 again with auto-updates on, checks that the Plugins screen shows them on, runs
      WordPress's automatic updates in WP-Cron, and checks the same of 0.0.2
@@ -108,7 +108,7 @@ installs the newest release from there.
 
 4. **To look for yourself**, run it with `--keep`, which leaves the releases, then sign in to
    http://localhost:8891/wp-admin (admin / password):
-   - [ ] Plugins: WPDoctor Astro Headless Bridge 0.0.2, active, with **Disable auto-updates** in
+   - [ ] Plugins: WPDoctor Redirection Sync for Astro 0.0.2, active, with **Disable auto-updates** in
          its row.
    - [ ] Install 0.0.1 again (below). Dashboard → Updates lists 0.0.2; tick it and press **Update
          Plugins**. The Plugins screen shows 0.0.2, active, once.
@@ -117,15 +117,15 @@ installs the newest release from there.
 
    ```sh
    pnpm wp-env --config=.wp-env.zip.json run cli wp plugin install \
-     wp-content/wpdoctor-dist/update-test/0.0.1/wpdoctor-astro-headless-bridge.zip --force --activate
-   gh release delete v0.0.1 --repo <you>/wpdoctor-ahb-update-test --cleanup-tag --yes
-   gh release delete v0.0.2 --repo <you>/wpdoctor-ahb-update-test --cleanup-tag --yes
+     wp-content/wpdoctor-dist/update-test/0.0.1/wpdoctor-redirection-sync-for-astro.zip --force --activate
+   gh release delete v0.0.1 --repo <you>/wpdoctor-rsa-update-test --cleanup-tag --yes
+   gh release delete v0.0.2 --repo <you>/wpdoctor-rsa-update-test --cleanup-tag --yes
    ```
 
 5. **Afterwards**, make the scratch repository private, or delete it, and stop the second wp-env:
 
    ```sh
-   gh repo edit <you>/wpdoctor-ahb-update-test --visibility private --accept-visibility-change-consequences
+   gh repo edit <you>/wpdoctor-rsa-update-test --visibility private --accept-visibility-change-consequences
    pnpm wp-env --config=.wp-env.zip.json stop
    ```
 

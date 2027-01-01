@@ -2,13 +2,13 @@
 /**
  * Unit tests for the main plugin file.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Plugin;
+use WPDoctor\RedirectionSync\Plugin;
 
 /**
  * The plugin loads, defines its constants, and its header agrees with the other places that state
@@ -26,8 +26,8 @@ final class PluginFileTest extends TestCase {
 	 * job: a constant that is missing stops the suite before this test runs.)
 	 */
 	public function test_plugin_defines_its_constants(): void {
-		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/', WPDOCTOR_AHB_VERSION );
-		$this->assertSame( realpath( self::PLUGIN_DIR . '/wpdoctor-astro-headless-bridge.php' ), realpath( WPDOCTOR_AHB_FILE ) );
+		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/', WPDOCTOR_RSA_VERSION );
+		$this->assertSame( realpath( self::PLUGIN_DIR . '/wpdoctor-redirection-sync-for-astro.php' ), realpath( WPDOCTOR_RSA_FILE ) );
 	}
 
 	/**
@@ -37,7 +37,7 @@ final class PluginFileTest extends TestCase {
 	public function test_main_file_starts_the_plugin(): void {
 		$plugin = Plugin::instance();
 		$this->assertNotNull( $plugin );
-		$this->assertSame( realpath( WPDOCTOR_AHB_FILE ), realpath( $plugin->file() ) );
+		$this->assertSame( realpath( WPDOCTOR_RSA_FILE ), realpath( $plugin->file() ) );
 
 		$hooks = array();
 		foreach ( $GLOBALS['wpdoctor_unit_hooks'] as $hook ) {
@@ -45,13 +45,13 @@ final class PluginFileTest extends TestCase {
 		}
 		$this->assertSame(
 			array(
-				'activate_wpdoctor-astro-headless-bridge.php' => array( $plugin, 'activate' ),
-				'deactivate_wpdoctor-astro-headless-bridge.php' => array( $plugin, 'deactivate' ),
+				'activate_wpdoctor-redirection-sync-for-astro.php' => array( $plugin, 'activate' ),
+				'deactivate_wpdoctor-redirection-sync-for-astro.php' => array( $plugin, 'deactivate' ),
 				'plugins_loaded' => array( $plugin, 'boot' ),
 			),
 			$hooks
 		);
-		$this->assertSame( $plugin, Plugin::start( WPDOCTOR_AHB_FILE ), 'starting again gives the same plugin' );
+		$this->assertSame( $plugin, Plugin::start( WPDOCTOR_RSA_FILE ), 'starting again gives the same plugin' );
 	}
 
 	/**
@@ -61,9 +61,9 @@ final class PluginFileTest extends TestCase {
 	public function test_versions_agree(): void {
 		$package = $this->read_json( 'package.json' );
 
-		$this->assertSame( WPDOCTOR_AHB_VERSION, $this->header( 'Version' ) );
-		$this->assertSame( WPDOCTOR_AHB_VERSION, $this->header( 'Stable tag', 'readme.txt' ) );
-		$this->assertSame( WPDOCTOR_AHB_VERSION, $package['version'] ?? null );
+		$this->assertSame( WPDOCTOR_RSA_VERSION, $this->header( 'Version' ) );
+		$this->assertSame( WPDOCTOR_RSA_VERSION, $this->header( 'Stable tag', 'readme.txt' ) );
+		$this->assertSame( WPDOCTOR_RSA_VERSION, $package['version'] ?? null );
 	}
 
 	/**
@@ -89,7 +89,7 @@ final class PluginFileTest extends TestCase {
 	 * The header names the text domain that the coding standards check translations against.
 	 */
 	public function test_text_domain_matches_the_plugin_slug(): void {
-		$this->assertSame( 'wpdoctor-astro-headless-bridge', $this->header( 'Text Domain' ) );
+		$this->assertSame( 'wpdoctor-redirection-sync-for-astro', $this->header( 'Text Domain' ) );
 	}
 
 	/**
@@ -99,7 +99,7 @@ final class PluginFileTest extends TestCase {
 	 * @param string $file  The file in the plugin's directory. Default: the main plugin file.
 	 * @return string The field's value, or an empty string if the file doesn't have it.
 	 */
-	private function header( string $field, string $file = 'wpdoctor-astro-headless-bridge.php' ): string {
+	private function header( string $field, string $file = 'wpdoctor-redirection-sync-for-astro.php' ): string {
 		$contents = (string) file_get_contents( self::PLUGIN_DIR . '/' . $file, false, null, 0, 8192 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file, and there is no WordPress in the unit suite.
 		$pattern  = '/^(?:[ \t]*<\?php)?[ \t\/*#@]*' . preg_quote( $field, '/' ) . ':(.*)$/mi';
 

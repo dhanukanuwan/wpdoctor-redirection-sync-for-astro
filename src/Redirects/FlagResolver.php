@@ -2,10 +2,10 @@
 /**
  * Resolves each rule's flags as Redirection does, and turns rows into rules for the frontend.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Redirects;
+namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
  * Turns Redirection's rows into the frontend's rules, with each rule's flags resolved as

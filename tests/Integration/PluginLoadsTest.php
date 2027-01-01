@@ -2,10 +2,10 @@
 /**
  * Integration tests: the plugin inside WordPress.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
 
@@ -18,8 +18,8 @@ final class PluginLoadsTest extends WP_UnitTestCase {
 	 * WordPress loaded the plugin from its plugins folder, and the plugin defined its constants.
 	 */
 	public function test_plugin_loads_and_defines_its_constants(): void {
-		$this->assertSame( WPDOCTOR_AHB_VERSION, get_file_data( WPDOCTOR_AHB_FILE, array( 'Version' => 'Version' ) )['Version'] );
-		$this->assertSame( 'wpdoctor-astro-headless-bridge/wpdoctor-astro-headless-bridge.php', plugin_basename( WPDOCTOR_AHB_FILE ) );
+		$this->assertSame( WPDOCTOR_RSA_VERSION, get_file_data( WPDOCTOR_RSA_FILE, array( 'Version' => 'Version' ) )['Version'] );
+		$this->assertSame( 'wpdoctor-redirection-sync-for-astro/wpdoctor-redirection-sync-for-astro.php', plugin_basename( WPDOCTOR_RSA_FILE ) );
 	}
 
 	/**
@@ -28,12 +28,13 @@ final class PluginLoadsTest extends WP_UnitTestCase {
 	public function test_wordpress_reads_the_plugin_header(): void {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-		$data = get_plugin_data( WPDOCTOR_AHB_FILE, false, false );
+		$data = get_plugin_data( WPDOCTOR_RSA_FILE, false, false );
 
-		$this->assertSame( 'WPDoctor Astro Headless Bridge', $data['Name'] );
-		$this->assertSame( 'wpdoctor-astro-headless-bridge', $data['TextDomain'] );
+		$this->assertSame( 'WPDoctor Redirection Sync for Astro', $data['Name'] );
+		$this->assertSame( 'wpdoctor-redirection-sync-for-astro', $data['TextDomain'] );
 		$this->assertSame( '8.3', $data['RequiresPHP'] );
 		$this->assertSame( '6.7', $data['RequiresWP'] );
+		$this->assertSame( 'redirection', $data['RequiresPlugins'] );
 	}
 
 	/**

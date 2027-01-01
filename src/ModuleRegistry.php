@@ -2,10 +2,10 @@
 /**
  * The plugin's modules, and which of them are on.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge;
+namespace WPDoctor\RedirectionSync;
 
 use InvalidArgumentException;
 

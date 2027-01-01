@@ -2,20 +2,20 @@
 /**
  * Integration tests: the settings screen.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
 use WPDieException;
-use WPDoctor\AstroHeadlessBridge\Admin\SettingsPage;
-use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
-use WPDoctor\AstroHeadlessBridge\ModuleRegistry;
-use WPDoctor\AstroHeadlessBridge\Plugin;
+use WPDoctor\RedirectionSync\Admin\SettingsPage;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
+use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Plugin;
 
 /**
- * Settings → WPDoctor Astro Headless Bridge saves the frontend URLs and module switches, refuses
+ * Settings → Redirection Sync for Astro saves the frontend URLs and module switches, refuses
  * invalid URLs, and is only for users who can manage options.
  */
 final class SettingsPageTest extends WP_UnitTestCase {
@@ -185,7 +185,7 @@ final class SettingsPageTest extends WP_UnitTestCase {
 	public function test_plugin_row_links_to_the_settings(): void {
 		$this->log_in_as( 'administrator' );
 		$links = $this->page->action_links( array( 'deactivate' => '<a href="#">Deactivate</a>' ) );
-		$this->assertStringContainsString( 'options-general.php?page=wpdoctor-astro-headless-bridge', $links[0] );
+		$this->assertStringContainsString( 'options-general.php?page=wpdoctor-redirection-sync-for-astro', $links[0] );
 		$this->assertArrayHasKey( 'deactivate', $links );
 
 		$this->log_in_as( 'editor' );

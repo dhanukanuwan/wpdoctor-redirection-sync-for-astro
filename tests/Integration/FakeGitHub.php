@@ -3,14 +3,14 @@
  * For the integration tests: GitHub's API and wordpress.org's update check, answered without the
  * network.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_Error;
-use WPDoctor\AstroHeadlessBridge\Updater\GitHub;
-use WPDoctor\AstroHeadlessBridge\Updater\Release;
+use WPDoctor\RedirectionSync\Updater\GitHub;
+use WPDoctor\RedirectionSync\Updater\Release;
 
 /**
  * Answers HTTP through pre_http_request: wordpress.org's update check with no updates, and
@@ -22,12 +22,12 @@ trait FakeGitHub {
 	/**
 	 * The repository the plugin's Update URI names.
 	 */
-	protected const REPOSITORY = 'dhanukanuwan/wpdoctor-astro-headless-bridge';
+	protected const REPOSITORY = 'dhanukanuwan/wpdoctor-redirection-sync-for-astro';
 
 	/**
 	 * The plugin's file, relative to the plugins folder.
 	 */
-	protected const PLUGIN = 'wpdoctor-astro-headless-bridge/wpdoctor-astro-headless-bridge.php';
+	protected const PLUGIN = 'wpdoctor-redirection-sync-for-astro/wpdoctor-redirection-sync-for-astro.php';
 
 	/**
 	 * The release list's address.
@@ -37,7 +37,7 @@ trait FakeGitHub {
 	/**
 	 * A release's readme.txt.
 	 */
-	protected const README = "=== WPDoctor Astro Headless Bridge ===\nRequires at least: 6.8\nTested up to: 7.3\nRequires PHP: 8.4\nStable tag: 0.1.0\n\nConnects WordPress to a headless Astro frontend.\n\n== Description ==\n\nKeeps the frontend's redirects in sync.\n";
+	protected const README = "=== WPDoctor Redirection Sync for Astro ===\nRequires at least: 6.8\nTested up to: 7.3\nRequires PHP: 8.4\nStable tag: 0.1.0\n\nSyncs the Redirection plugin's redirects to Astro.\n\n== Description ==\n\nKeeps the frontend's redirects in sync.\n";
 
 	/**
 	 * The requests sent to GitHub, in order.

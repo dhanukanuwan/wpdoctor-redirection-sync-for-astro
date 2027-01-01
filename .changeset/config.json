@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
-  "changelog": ["@changesets/changelog-github", { "repo": "dhanukanuwan/wpdoctor-astro-headless-bridge" }],
+  "changelog": ["@changesets/changelog-github", { "repo": "dhanukanuwan/wpdoctor-redirection-sync-for-astro" }],
   "commit": false,
   "fixed": [],
   "linked": [],

@@ -2,13 +2,13 @@
 /**
  * A command's output, recorded.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Integration;
+namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use RuntimeException;
-use WPDoctor\AstroHeadlessBridge\Cli\Output;
+use WPDoctor\RedirectionSync\Cli\Output;
 
 /**
  * Records what a command writes, in place of WP-CLI, which isn't loaded in the test suite. An

@@ -2,14 +2,14 @@
 /**
  * Unit tests for the requirements check.
  *
- * @package WPDoctor\AstroHeadlessBridge
+ * @package WPDoctor\RedirectionSync
  */
 
-namespace WPDoctor\AstroHeadlessBridge\Tests\Unit;
+namespace WPDoctor\RedirectionSync\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use WPDoctor\AstroHeadlessBridge\Requirements;
+use WPDoctor\RedirectionSync\Requirements;
 
 /**
  * The plugin runs on PHP 8.3 and WordPress 6.7 or later, and says which is too old otherwise.
@@ -77,7 +77,7 @@ final class RequirementsTest extends TestCase {
 	 * The constants match the plugin header, which WordPress checks on activation.
 	 */
 	public function test_minimums_match_the_plugin_header(): void {
-		$header = (string) file_get_contents( WPDOCTOR_AHB_FILE, false, null, 0, 8192 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file, and there is no WordPress in the unit suite.
+		$header = (string) file_get_contents( WPDOCTOR_RSA_FILE, false, null, 0, 8192 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file, and there is no WordPress in the unit suite.
 
 		$this->assertMatchesRegularExpression( '/^ \* Requires PHP:\s+' . preg_quote( Requirements::PHP, '/' ) . '$/m', $header );
 		$this->assertMatchesRegularExpression( '/^ \* Requires at least:\s+' . preg_quote( Requirements::WORDPRESS, '/' ) . '$/m', $header );
