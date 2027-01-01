@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a change or something new for the WordPress plugin.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. The plugin does one thing, syncing Redirection's redirects to Astro sites, so requests to connect other parts of WordPress to Astro are usually out of scope. A request for the Astro side belongs in [astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync/issues/new/choose).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The task or problem behind the request, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: The change you have in mind, as you would use it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried instead?
+      description: Workarounds or other ways you considered, if any.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else

@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in the WordPress plugin doesn't work as its README says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Please check the README's [Troubleshooting](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro#troubleshooting) section first: it lists every result in the sync status, with its fix.
+
+        **A security issue?** Don't report it here, because issues are public. [Report it privately](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/security/advisories/new) instead.
+
+        **Never paste the shared secret** (or a `WPDOCTOR_SECRET` value) in an issue. If it ends up in one, generate a new secret.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and where (the settings screen, the sync status, WP-CLI, the Astro site).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The steps that show the problem, starting from a working setup. Include the redirect rule involved, if there is one.
+      placeholder: |
+        1. In Redirection, add a redirect from /old to /new
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: sync-status
+    attributes:
+      label: The sync status
+      description: The row from the sync status under Settings → Redirection Sync for Astro, with the message below it, or the output of `wp wpdoctor redirects status`.
+      render: text
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: '0.1.0'
+    validations:
+      required: true
+  - type: input
+    id: wordpress-version
+    attributes:
+      label: WordPress and PHP versions
+      description: Say if the site is a multisite network.
+      placeholder: WordPress 7.2, PHP 8.3
+    validations:
+      required: true
+  - type: input
+    id: redirection-version
+    attributes:
+      label: Redirection version
+    validations:
+      required: true
+  - type: input
+    id: astro-side
+    attributes:
+      label: The Astro site
+      description: The version of `@wpdoctor/astro-redirect-sync`, and where the site runs (Node, Cloudflare, Netlify, Vercel…).
+      placeholder: '@wpdoctor/astro-redirect-sync 0.1.0 on Cloudflare'
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors and log messages
+      description: Anything relevant from the PHP error log or the Astro site's log. Remove secrets and private data first.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other plugins that might be involved, such as security or caching plugins, or a REST API lock.

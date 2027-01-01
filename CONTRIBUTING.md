@@ -3,6 +3,10 @@
 Thank you for helping. This file says how to set up the repository, how changes are made, and when
 a change is done.
 
+To report a bug or a security issue, or to ask for a feature, see the README's section
+[Report a bug, a security issue or a feature request](README.md#report-a-bug-a-security-issue-or-a-feature-request).
+Security issues are reported privately, as [SECURITY.md](SECURITY.md) says, never in a public issue.
+
 The Astro packages that work with this plugin live in
 [astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync). A change to what
 the two sides exchange, such as the rules payload or the request signature, needs a pull request in

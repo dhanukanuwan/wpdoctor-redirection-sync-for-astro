@@ -39,6 +39,21 @@ Later versions show in Dashboard → Updates, and WordPress's "Enable auto-updat
 
 == Frequently Asked Questions ==
 
+= Why isn't the plugin in the WordPress plugin directory? =
+
+It is released on GitHub instead, and that doesn't mean it gets less care:
+
+* It is easier to maintain there, next to its Astro package, and anyone can report a problem or suggest a change with an issue or a pull request.
+* Before a change is merged, its code must pass the WordPress Coding Standards (WPCS), including their security rules for escaping output, handling input and checking nonces. It must also pass static analysis with PHPStan, and the plugin's tests on PHP 8.3 to 8.6 and in a real WordPress with Redirection.
+* We follow new releases of Redirection and Astro and check the plugin against them. Every week, an automatic test compares the Astro package's redirects with the newest release of Redirection.
+* You upload the zip once. After that, new versions show in Dashboard → Updates like any other plugin's, and install in one click, or automatically if you switch on auto-updates.
+
+= How do I report a bug, a security issue or a feature request? =
+
+* A security issue: please don't open a public issue. Report it privately with [Report a vulnerability](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/security/advisories/new) on GitHub. SECURITY.md in the repository says what to include.
+* A bug: check the README's Troubleshooting section first. If it doesn't help, [open a bug report](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=bug_report.yml) on GitHub. Never paste the shared secret in an issue.
+* A feature request: [open a feature request](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=feature_request.yml) on GitHub.
+
 = The sync status shows an error =
 
 The message below the result says what to do. The README's Troubleshooting section lists every result, with its fix.

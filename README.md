@@ -48,6 +48,27 @@ wrong.
   `https` (plain `http` works only for `localhost`). The Astro site's server fetches the rules from
   WordPress.
 
+## Why it's on GitHub, not in the plugin directory
+
+You won't find this plugin in the WordPress plugin directory on wordpress.org. It is released here
+on GitHub instead, and that doesn't mean it gets less care:
+
+- **Easier to maintain, and open to contributions.** The plugin, its Astro package and their
+  releases all live on GitHub, so one change can cover both sides. Anyone can report a problem or
+  suggest a change: see
+  [Report a bug, a security issue or a feature request](#report-a-bug-a-security-issue-or-a-feature-request),
+  and [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests.
+- **Checked on every change.** Before a change is merged, its code must pass the WordPress Coding
+  Standards (WPCS), including their security rules for escaping output, handling input and checking
+  nonces. It must also pass static analysis with PHPStan, and the plugin's tests on PHP 8.3 to 8.6
+  and in a real WordPress with Redirection.
+- **Kept compatible with Redirection and Astro.** We follow new releases of Redirection and Astro
+  and check the plugin against them. Every week, an automatic test compares the Astro package's
+  redirects with the newest release of Redirection.
+- **Updates from WordPress admin.** You upload the zip once. After that, new versions show in
+  **Dashboard → Updates** like any other plugin's, and install in one click, or automatically if
+  you switch on auto-updates. You never upload the plugin again. See [Updates](#updates).
+
 ## Install and set up
 
 ### Step 1: Install and activate Redirection
@@ -267,6 +288,26 @@ Go through these in order:
 5. **Is the URL excluded** by the Astro site's `exclude` option?
 6. **Is there a cache** (a CDN, the browser) serving an older answer? Test with `curl -I`, which
    skips the browser cache.
+
+## Report a bug, a security issue or a feature request
+
+- **A security issue:** please don't open an issue, because issues are public. Report it privately
+  under this repository's **Security** tab, with **Report a vulnerability**
+  ([the report form](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/security/advisories/new)).
+  [SECURITY.md](SECURITY.md) says what to include and what happens next.
+- **A bug:** check [Troubleshooting](#troubleshooting) first. If it doesn't help,
+  [open a bug report](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=bug_report.yml).
+  The form asks for what happened, the steps that show it, the sync status and your versions.
+  Never paste the shared secret in an issue.
+- **A feature request:**
+  [open a feature request](https://github.com/dhanukanuwan/wpdoctor-redirection-sync-for-astro/issues/new?template=feature_request.yml),
+  and say what you're trying to do as well as the change you have in mind.
+
+Not sure which repository? A problem in WordPress (the settings screen, the sync status, WP-CLI)
+belongs here. A problem on the Astro site (redirects that don't fire there, build errors, the site's
+log messages) belongs in
+[astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync/issues/new/choose). If you
+can't tell, open it in either, and we'll move it.
 
 ## Updates
 
