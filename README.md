@@ -15,7 +15,7 @@ The usual workarounds all take redirects out of editors' hands. Developers copy 
 Astro config or the host's redirect file, and every change then waits for a developer and a deploy.
 
 This plugin, with the Astro package
-[`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync),
+[`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-redirect-sync/tree/main/packages/astro-redirect-sync),
 fixes that:
 
 - Editors keep managing redirects in Redirection, as they always have.
@@ -42,7 +42,7 @@ wrong.
 - **WordPress 6.7** or later, on **PHP 8.3** or later.
 - The **Redirection** plugin, installed and active. WordPress won't activate this plugin without it.
 - An **Astro site** with the
-  [`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync)
+  [`@wpdoctor/astro-redirect-sync`](https://github.com/dhanukanuwan/astro-redirect-sync/tree/main/packages/astro-redirect-sync)
   package. Its README covers the Astro side; you can set up both sides in the order below.
 - The two sites must reach each other. WordPress sends requests to the Astro site's address, over
   `https` (plain `http` works only for `localhost`). The Astro site's server fetches the rules from
@@ -83,7 +83,7 @@ own (see [The secret in wp-config.php](#the-secret-in-wp-configphp)).
 ### Step 4: Set up the Astro site
 
 Follow the
-[Astro package's setup](https://github.com/dhanukanuwan/astro-headless-bridge/tree/main/packages/astro-redirect-sync#install-and-set-up).
+[Astro package's setup](https://github.com/dhanukanuwan/astro-redirect-sync/tree/main/packages/astro-redirect-sync#install-and-set-up).
 You give the Astro site two values:
 
 - `WPDOCTOR_SECRET`: the secret from step 3.

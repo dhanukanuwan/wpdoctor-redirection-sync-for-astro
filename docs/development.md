@@ -153,6 +153,6 @@ Workflow permissions → **Allow GitHub Actions to create and approve pull reque
 
 ## History
 
-The plugin started in the [astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge)
+The plugin started in the [astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync)
 repository and moved here with its history. Pull request numbers in the older commit messages refer
 to that repository.

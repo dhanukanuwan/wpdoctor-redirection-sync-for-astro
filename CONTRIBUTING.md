@@ -4,7 +4,7 @@ Thank you for helping. This file says how to set up the repository, how changes 
 a change is done.
 
 The Astro packages that work with this plugin live in
-[astro-headless-bridge](https://github.com/dhanukanuwan/astro-headless-bridge). A change to what
+[astro-redirect-sync](https://github.com/dhanukanuwan/astro-redirect-sync). A change to what
 the two sides exchange, such as the rules payload or the request signature, needs a pull request in
 each repository: first the data in the packages repository's `contract/`, then here, `pnpm
 contract:sync` and the plugin changes that make the tests pass against the new copy.
