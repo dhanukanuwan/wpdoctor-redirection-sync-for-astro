@@ -1,6 +1,6 @@
 {
   "name": "wpdoctor-redirection-sync-for-astro",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "WPDoctor Redirection Sync for Astro, the WordPress plugin that syncs the Redirection plugin's redirects to Astro. Versioned and tagged by changesets; released as a zip on GitHub, never published to npm.",
   "license": "GPL-3.0-or-later",
