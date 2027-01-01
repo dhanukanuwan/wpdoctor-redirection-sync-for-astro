@@ -16,6 +16,11 @@ namespace WPDoctor\RedirectionSync\Redirects;
  * MAX_ATTEMPTS, so the last runs about 55 minutes after the change. The attempt count is kept
  * with the frontend's status, not in the event. WP-Cron only runs when the site gets traffic, so
  * on a quiet site the retries come later.
+ *
+ * WP-Cron keeps every event in one autoloaded option, and writes the whole list from the copy the
+ * request loaded when it started. Frontends report in requests of their own, often two at once,
+ * so each change here reads the list from the database first: from a copy loaded earlier, one
+ * request would put back the retry another had just cancelled.
  */
 final class RetryQueue {
 
@@ -55,6 +60,7 @@ final class RetryQueue {
 	 */
 	public function schedule( string $frontend, int $attempt, int $failed_at ): ?int {
 		$this->cancel( $frontend );
+		self::read_again();
 		if ( $attempt < 1 || $attempt > self::MAX_ATTEMPTS ) {
 			return null;
 		}
@@ -69,6 +75,7 @@ final class RetryQueue {
 	 * @return void
 	 */
 	public function cancel( string $frontend ): void {
+		self::read_again();
 		wp_clear_scheduled_hook( self::HOOK, array( $frontend ) );
 	}
 
@@ -89,6 +96,18 @@ final class RetryQueue {
 	 * @return void
 	 */
 	public function cancel_all(): void {
+		self::read_again();
 		wp_unschedule_hook( self::HOOK );
+	}
+
+	/**
+	 * Makes WP-Cron read its events from the database again, as other requests may have written
+	 * them since this one loaded them: the `cron` option, autoloaded or not.
+	 *
+	 * @return void
+	 */
+	private static function read_again(): void {
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'cron', 'options' );
 	}
 }

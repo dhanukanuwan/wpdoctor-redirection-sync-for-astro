@@ -90,7 +90,8 @@ lock. Two kinds of lock still refuse the signed request: a filter that refuses a
 without looking at what came before it, and a lock outside WordPress, in the web server or a
 firewall. The frontend reports their `401` with the lock's error code. Let
 `/wp-json/wpdoctor/v1/redirects` through such a lock, or change the filter to keep an earlier
-`true`.
+`true`. The report route, `/wp-json/wpdoctor/v1/redirects/report`, is authenticated the same way,
+except that a failed signature is refused whoever is logged in: only a signed report is taken.
 
 The payload's full description, with an example and the rows it comes from, is in
 [tests/contract/payload.json](../tests/contract/payload.json) and its
@@ -122,7 +123,8 @@ add_action( 'wpdoctor_redirects_changed', function ( array $changes ) {
 
 ## Notify
 
-After a change, each frontend gets a signed request telling it to pull the rules:
+After a change, each frontend gets a signed request telling it to pull the rules, with a new
+random ID each time:
 
 ```http
 POST https://www.example.com/_wpdoctor/redirect-sync
@@ -130,31 +132,45 @@ Content-Type: application/json
 X-WPDoctor-Timestamp: 1798761600
 X-WPDoctor-Signature: sha256=…
 
-{"event":"redirects.changed"}
+{"event":"redirects.changed","id":"5f0c2a9e4b7d4c1e8a3f6b2d9e0c7a14"}
 ```
+
+The frontend answers at once: `202 {"id": …}` when it takes the notify. It then pulls the rules
+from the rules endpoint, stores them, and reports how that went with a signed
+`POST /wp-json/wpdoctor/v1/redirects/report`: the notify's ID with the result, or with what
+failed. Until the report comes, the frontend's status is `pending`.
+
+Why the frontend doesn't pull first and answer after: the request that sends the notify holds a
+PHP worker while it waits for the answer, and the frontend's pull of the rules needs another. On a
+site with two workers, as Local and many small hosts have, two changes within a second or so
+would leave both workers waiting for pulls that no free worker could serve, until the pulls timed
+out. With the answer first, the worker is free again in milliseconds. The status is written
+before the notify goes out, since the report can come before the answer does, and every change to
+it is a compare-and-swap on its row, since reports come in requests of their own.
 
 The path after the frontend's URL is the **Sync path** setting, `/_wpdoctor/redirect-sync`
 unless you change it to match the frontends' `syncPath` option. It is `/` and one or more
 segments of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `~` and `-`, with no trailing slash, at most 200
 characters; an empty field saves the default. A frontend below a path gets it there:
 `https://example.com/shop` is sent `/shop/_wpdoctor/redirect-sync`, and that is the path signed. The frontends are sent one after
-another, each with 15 seconds to answer, and redirects aren't followed. The last result for each
-frontend is kept in `wpdoctor_redirects_status`, with the rule count, the rules it couldn't
-compile and its trailing slash setting with the rules that setting keeps from firing (see
-[Trailing slashes](../README.md#trailing-slashes) in the README), from its answer, and the number of rules the payload
+another, each with 10 seconds to answer, and redirects aren't followed. The last result for each
+frontend is kept in `wpdoctor_redirects_status`, with the notify's ID, the rule count, the rules it
+couldn't compile and its trailing slash setting with the rules that setting keeps from firing (see
+[Trailing slashes](../README.md#trailing-slashes) in the README), from its report, and the number of rules the payload
 skips:
 
 | Result               | What happened                                                         |
 | -------------------- | --------------------------------------------------------------------- |
-| `ok`                 | The frontend pulled and stored the rules                              |
+| `pending`            | The frontend took the notify, and its report hasn't come yet          |
+| `ok`                 | The frontend reported that it pulled and stored the rules             |
 | `clock-skew`         | The frontend found the signature right, but more than 300 seconds off |
 | `unauthorized`       | The frontend refused the signature: another secret                    |
 | `frontend-no-secret` | The frontend has no secret                                            |
 | `wordpress-failed`   | The frontend couldn't pull the rules from WordPress                   |
-| `storage-failed`     | The frontend couldn't store the rules                                 |
-| `invalid-response`   | A `200` answer that isn't the contract's                              |
+| `storage-failed`     | The frontend reported that it couldn't store the rules                |
+| `invalid-response`   | A `200` or `202` answer that isn't the contract's                     |
 | `http-error`         | Any other answer, such as a proxy's error page; its status is kept    |
-| `timeout`            | No answer within 15 seconds                                           |
+| `timeout`            | No answer within 10 seconds                                           |
 | `unreachable`        | No answer at all: DNS, a refused connection, TLS                      |
 | `no-secret`          | This site has no usable secret, so nothing was sent                   |
 
@@ -167,13 +183,16 @@ are more than 5 minutes apart.
 A notify that fails is retried by WP-Cron, for each frontend on its own (the
 `wpdoctor_redirects_retry` event, with the frontend's URL as its argument). Retry 1 runs a minute
 after the failure, retry 2 two minutes after retry 1, and so on up to retry 10, about 55 minutes
-after the change. A success ends the retries, and a newer change starts them again from the
-beginning. Nothing is retried while this site has no secret: set one, then sync. The status keeps
+after the change. The next retry is scheduled when the notify is sent, so it also runs when the
+frontend takes the notify and its report never comes: a minute is the wait the contract gives a
+report. A report of success ends the retries, and a newer change starts them again from the
+beginning. A retry that runs anyway after a success sends nothing: WP-Cron keeps its events in one
+option that requests write without a lock, so two requests at once can bring a cancelled one back. Nothing is retried while this site has no secret: set one, then sync. The status keeps
 which attempt the result is from. WP-Cron runs only when the site gets visits, so on a quiet site
 the retries come later; a [real cron job](https://developer.wordpress.org/plugins/cron/hooking-wp-cron-into-the-system-task-scheduler/)
 keeps them on time. Deactivating the plugin cancels every pending retry.
 
-The request and every answer are described in
+The request, every answer and the report are described in
 [tests/contract/notify.json](../tests/contract/notify.json) and its
 [README](../tests/contract/README.md), shared with the Astro packages.
 
@@ -188,8 +207,10 @@ wp wpdoctor redirects status [--format=json]   # each frontend's last result: ta
 wp wpdoctor redirects export [--pretty]        # the payload the rules endpoint serves, as JSON
 ```
 
-`sync` writes a line per frontend and exits with status 1 when any fails to sync; a frontend that
-failed is retried by WP-Cron, as after a change. `status` lists every frontend in the settings
+`sync` waits up to 15 seconds for the frontends' reports (WP-CLI runs outside the web server's PHP
+workers, so it can), writes a line per frontend, and exits with status 1 when any fails to sync or
+doesn't report in time; such a frontend is retried by WP-Cron, as after a change. Sync now on the
+settings screen doesn't wait: its rows say **Waiting for the report** until the page is reloaded. `status` lists every frontend in the settings
 with `frontend`, `result` (`not-notified` before the first notify, otherwise one of the results
 above), `time` and `next_retry` in UTC, `attempt`, `rules`, `skipped`, `uncompilable`,
 `trailing_slash`, `unreachable` and `message`. `export` warns on standard error when Redirection isn't active, so standard output

@@ -33,7 +33,7 @@ The full guide, with troubleshooting, is in the [README on GitHub](https://githu
 3. Go to Plugins → Add New Plugin → Upload Plugin, choose the zip, and install and activate it.
 4. Under Settings → Redirection Sync for Astro, press Generate a secret, and copy it: it is shown once.
 5. Set up the Astro site with `@wpdoctor/astro-redirect-sync`, giving it the secret as `WPDOCTOR_SECRET` and this site's address as `WPDOCTOR_WORDPRESS_URL`, and deploy it.
-6. Back in the settings, add the Astro site's address under Frontend URLs, save, and press Sync now. The result should say "Synced: new rules".
+6. Back in the settings, add the Astro site's address under Frontend URLs, save, and press Sync now. The result says "Waiting for the report" for a moment: reload the page, and it should say "Synced: new rules".
 
 Later versions show in Dashboard → Updates, and WordPress's "Enable auto-updates" switch works for the plugin.
 

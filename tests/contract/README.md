@@ -54,7 +54,8 @@ contract.
 ### `signing.json`
 
 Test vectors for the request signature, which both directions use: the plugin's notify to the
-frontend, and the frontend's read of the rules endpoint. Built by `parity/lib/signing.mjs`.
+frontend, and the frontend's read of the rules endpoint and its report. Built by
+`parity/lib/signing.mjs`.
 
 A signed request carries two headers:
 
@@ -136,14 +137,22 @@ possessive `.*+`, is served like any other rule: the frontend reports it (see `n
 
 ### `notify.json`
 
-How the plugin tells a frontend that the rules changed, and what the frontend answers, as an
-example. Built by `parity/lib/notify.mjs`. `syncPath` is the rule for the path the notify is sent
-to, with examples; `requests` are the notify for two frontend URLs, and for one with a sync path of
-its own, signed with `secret` at `now`; `answers` are every kind of answer, each with its `name` and
-`when` it is given. The 200 answers are those for the payload in `payload.json`.
+How the plugin tells a frontend that the rules changed, what the frontend answers, and how the
+frontend then reports the sync to WordPress, as an example. Built by `parity/lib/notify.mjs`.
+`syncPath` is the rule for the path the notify is sent to, with examples; `requests` are the
+notify for two frontend URLs, and for one with a sync path of its own, with the ID `id`, signed
+with `secret` at `now`; `answers` are every kind of answer, each with its `name` and `when` it is
+given. `report` holds the report: its `route`, how long WordPress `wait`s for it, example
+`requests` to the WordPress site at `wordpress`, and WordPress's `answers`. The reports of a sync
+that worked are those for the payload in `payload.json`.
+
+The frontend answers the notify at once, and only then pulls the rules and stores them. WordPress's
+PHP worker doesn't wait while the frontend asks WordPress for the rules, which takes another
+worker: on a site with few workers, two changes in a row would otherwise leave each waiting for
+the other until the requests time out.
 
 **The request:** for each frontend URL, at most once per WordPress request that changed the rules,
-and again on each retry.
+and again on each retry, each time with a new ID.
 
 ```http
 POST {frontend}{syncPath}
@@ -151,12 +160,13 @@ Content-Type: application/json
 X-WPDoctor-Timestamp: 1798761600
 X-WPDoctor-Signature: sha256=…
 
-{"event":"redirects.changed"}
+{"event":"redirects.changed","id":"5f0c2a9e4b7d4c1e8a3f6b2d9e0c7a14"}
 ```
 
 It is signed as `signing.json` describes, over the frontend URL's own path followed by the sync
 path: a frontend at `https://example.com/shop` is sent, and signs, `/shop/_wpdoctor/redirect-sync`.
-The body is exactly as shown.
+The body is exactly these two fields, in this order: `event` is always `redirects.changed`, and
+`id` is 32 lowercase hex digits, random.
 
 **The sync path** is `/_wpdoctor/redirect-sync` (`syncPath.default`) unless the site sets another,
 and then it must be the same on both sides: the plugin's **Sync path** setting and the
@@ -171,19 +181,48 @@ route parameter. It is compared as given: nothing is trimmed and case matters. `
 and `syncPath.invalid` are examples, each with `why`; both sides test their check against them.
 Since the sync path follows the frontend URL's own path, it is relative to the site's `base`.
 
-**The answers:** JSON. The frontend checks the signature first, then pulls the rules from the
-rules endpoint (the `payload.json` endpoint) and stores them.
+**The answers:** JSON, at once. The frontend checks, in this order: its secret, the signature, the
+body, and that it has a usable WordPress address. Only those checks come before the answer.
 
-| Status | Body                                                       | When                                                                  |
-| ------ | ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| 200    | `{ version, count, changed, uncompilable, trailingSlash }` | The rules are pulled and stored                                       |
-| 401    | `{ error: "signature", signature, message }`               | The signature failed: `signature` is the result, as in `signing.json` |
-| 503    | `{ error: "no-secret", message }`                          | The frontend has no secret to check the signature with                |
-| 502    | `{ error: "wordpress", message }`                          | Pulling the rules from WordPress failed                               |
-| 502    | `{ error: "storage", message }`                            | Storing the rules failed                                              |
+| Status | Body                                         | When                                                                         |
+| ------ | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| 202    | `{ id }`                                     | Accepted: the notify's ID. The frontend syncs after the answer, then reports |
+| 400    | `{ error: "request", message }`              | The signature is valid, but the body isn't a notify                          |
+| 401    | `{ error: "signature", signature, message }` | The signature failed: `signature` is the result, as in `signing.json`        |
+| 503    | `{ error: "no-secret", message }`            | The frontend has no secret to check the signature with                       |
+| 502    | `{ error: "wordpress", message }`            | The frontend has no usable WordPress address to pull from and report to      |
+
+Every field listed for an answer is required, and no other field is allowed. Because the
+signature is checked before the time, a 401 with `expired` or `future` means the secret is right
+and only the clocks disagree: the plugin shows it as clock skew. Any other status, or a body that
+isn't one of these, is an error the plugin reports with its HTTP status.
+
+**The report:** after a 202, the frontend pulls the rules from the rules endpoint (the
+`payload.json` endpoint), stores them, and tells WordPress how it went:
+
+```http
+POST {WordPress REST root}wpdoctor/v1/redirects/report
+Content-Type: application/json
+X-WPDoctor-Timestamp: 1798761600
+X-WPDoctor-Signature: sha256=…
+
+{"id":"5f0c2a9e4b7d4c1e8a3f6b2d9e0c7a14","version":"…","count":8,"changed":true,"uncompilable":[13],"trailingSlash":{"setting":"always","unreachable":[2]}}
+```
+
+The REST root is the one the frontend reads the rules from: `{WordPress}/wp-json/`, or
+`/?rest_route=/` on a site without pretty permalinks. It is signed as `signing.json` describes,
+over that path (with the query string, if any). The body is the notify's `id`, then either the
+result of the sync or its failure:
+
+| Body                                                           | When                            |
+| -------------------------------------------------------------- | ------------------------------- |
+| `{ id, version, count, changed, uncompilable, trailingSlash }` | The rules are pulled and stored |
+| `{ id, error: "wordpress", message }`                          | Pulling the rules failed        |
+| `{ id, error: "storage", message }`                            | Storing the rules failed        |
 
 | Field                       | Type             | Meaning                                                                                     |
 | --------------------------- | ---------------- | ------------------------------------------------------------------------------------------- |
+| `id`                        | string           | The ID of the notify the sync answers                                                       |
 | `version`                   | string           | The version of the payload the frontend now holds                                           |
 | `count`                     | integer          | The number of rules in it                                                                   |
 | `changed`                   | boolean          | Whether the frontend held another version before                                            |
@@ -191,9 +230,25 @@ rules endpoint (the `payload.json` endpoint) and stores them.
 | `trailingSlash`             | object           | `{ setting, unreachable }`, below                                                           |
 | `trailingSlash.setting`     | string           | The frontend's `trailingSlash` setting: `always`, `never` or `ignore`                       |
 | `trailingSlash.unreachable` | array of integer | IDs of rules that never fire on the frontend because of that setting, ascending (see below) |
-| `error`                     | string           | `signature`, `no-secret`, `wordpress` or `storage`                                          |
-| `signature`                 | string           | `malformed`, `bad-signature`, `expired` or `future`                                         |
+| `error`                     | string           | `wordpress` or `storage`                                                                    |
 | `message`                   | string           | What went wrong, for people: the plugin shows it on its status panel                        |
+
+Every field listed for a report is required, and no other field is allowed. WordPress answers with
+its REST errors, `{ "code", "message", "data": { "status" } }`, or with `{ "recorded": true }`:
+
+| Status | Error code                   | When                                                                          |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------- |
+| 200    |                              | Recorded: the report is for the last notify sent to a frontend                |
+| 200    |                              | That report was recorded already: nothing changes                             |
+| 409    | `wpdoctor_report_stale`      | The ID isn't the last notify sent to any frontend: a newer notify replaced it |
+| 400    | `wpdoctor_report_invalid`    | The body isn't a report                                                       |
+| 401    | `wpdoctor_signature_invalid` | The signature failed: `data.signature` is the result, as in `signing.json`    |
+| 401    | `wpdoctor_no_secret`         | WordPress has no usable secret to check it with                               |
+| 401    | `rest_forbidden`             | No signature. Only a signature is accepted: no user, whatever they can do     |
+
+The frontend drops a report WordPress refuses as stale: WordPress waits for the newer notify's. It
+logs any other report that fails. Until a report comes, WordPress shows the frontend as waiting
+for it; with none after `wait` (60) seconds, it notifies the frontend again, as after a failure.
 
 **Unreachable rules.** Astro redirects a path its `trailingSlash` setting spells otherwise before
 any middleware runs: with `always` it adds the slash (unless the last segment has a file
@@ -203,13 +258,8 @@ only paths Astro redirects that way sees the path Astro redirected to instead, a
 it, though the same rule works in WordPress: with `always`, a rule for `/old-page` whose "Ignore
 trailing slashes" is off. For a regex rule the frontend reports only what it can be sure of from
 the pattern, such as `^/old-page$`. The plugin lists these rules on its status panel, with how to
-fix them. The example's answers are for a frontend with `trailingSlash: 'always'`, on which rule 2
+fix them. The example's reports are for a frontend with `trailingSlash: 'always'`, on which rule 2
 of `payload.json` (`/Blog/Post`) is unreachable.
-
-Every field listed for an answer is required, and no other field is allowed. Because the
-signature is checked before the time, a 401 with `expired` or `future` means the secret is right
-and only the clocks disagree: the plugin shows it as clock skew. Any other status, or a body that
-isn't one of these, is an error the plugin reports with its HTTP status.
 
 ## Who checks what
 
@@ -219,8 +269,8 @@ isn't one of these, is an error the plugin reports with its HTTP status.
   checked against `openssl`. `payload.json` is what `parity/lib/payload.mjs` builds, its payload
   has a valid shape and the version of its rules, and every enabled row is served or skipped.
   `notify.json` is what `parity/lib/notify.mjs` builds, its sync path examples are what they say,
-  its requests are signed right, it has every answer, each valid, and its 200 answers are those for
-  `payload.json`. Its tests check
+  its requests and reports are signed right, it has every answer and report, each valid, and its
+  reports of a sync that worked are those for `payload.json`. Its tests check
   `uncompilable` against the matcher, `trailingSlash.unreachable` against the frontend's check,
   and a signature against `openssl`.
 - `pnpm parity`, on the built-in corpus and the pinned Redirection release (both code trees):

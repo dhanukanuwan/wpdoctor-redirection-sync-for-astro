@@ -8,19 +8,23 @@
 namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
 use WP_UnitTestCase;
 use WPDoctor\RedirectionSync\Core\FrontendUrls;
 use WPDoctor\RedirectionSync\Core\Secret;
 use WPDoctor\RedirectionSync\Redirects\Notifier;
 use WPDoctor\RedirectionSync\Redirects\NotifyResult;
 use WPDoctor\RedirectionSync\Redirects\RedirectSync;
+use WPDoctor\RedirectionSync\Redirects\ReportEndpoint;
 use WPDoctor\RedirectionSync\Redirects\RetryQueue;
 use WPDoctor\RedirectionSync\Redirects\StatusStore;
 use WPDoctor\RedirectionSync\Redirects\SyncPath;
 
 /**
  * A failed notify is retried by WP-Cron, a minute later each time, at most ten times, for each
- * frontend on its own; a success or a newer change cancels the pending retry.
+ * frontend on its own; so is an accepted one whose report never comes. A report of success or a
+ * newer change cancels the pending retry.
  */
 final class RetryQueueTest extends WP_UnitTestCase {
 
@@ -47,7 +51,7 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	private int $now = self::START;
 
 	/**
-	 * Which frontends answer with success; the others refuse the connection.
+	 * Which frontends accept the notify; the others refuse the connection.
 	 *
 	 * @var array<string, bool>
 	 */
@@ -75,8 +79,8 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Answers a notify: success from a frontend that is up, a refused connection otherwise. Runs
-	 * on pre_http_request.
+	 * Answers a notify: 202 with its ID from a frontend that is up, a refused connection
+	 * otherwise. Runs on pre_http_request.
 	 *
 	 * @param mixed $preempt What another filter returned.
 	 * @param mixed $args    The request's arguments.
@@ -89,23 +93,13 @@ final class RetryQueueTest extends WP_UnitTestCase {
 		if ( ! ( $this->up[ $frontend ] ?? false ) ) {
 			return new WP_Error( 'http_request_failed', 'cURL error 7: Connection refused' );
 		}
+		$body = json_decode( is_array( $args ) && is_string( $args['body'] ?? null ) ? $args['body'] : '', true );
 		return array(
 			'headers'  => array(),
-			'body'     => (string) wp_json_encode(
-				array(
-					'version'       => str_repeat( 'c', 64 ),
-					'count'         => 1,
-					'changed'       => true,
-					'uncompilable'  => array(),
-					'trailingSlash' => array(
-						'setting'     => 'ignore',
-						'unreachable' => array(),
-					),
-				)
-			),
+			'body'     => (string) wp_json_encode( array( 'id' => is_array( $body ) ? ( $body['id'] ?? null ) : null ) ),
 			'response' => array(
-				'code'    => 200,
-				'message' => 'OK',
+				'code'    => 202,
+				'message' => 'Accepted',
 			),
 			'cookies'  => array(),
 			'filename' => null,
@@ -119,6 +113,33 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	 */
 	private function notifier(): Notifier {
 		return new Notifier( new StatusStore(), skipped: static fn(): int => 0, clock: fn(): int => $this->now );
+	}
+
+	/**
+	 * A frontend reports its last notify to the report endpoint: a sync that worked, unless other
+	 * fields are given.
+	 *
+	 * @param string               $frontend The frontend.
+	 * @param array<string, mixed> $fields   The report, less its ID.
+	 * @return WP_REST_Response|WP_Error The endpoint's answer.
+	 */
+	private function report( string $frontend, array $fields = array() ): WP_REST_Response|WP_Error {
+		$request = new WP_REST_Request( 'POST', '/wpdoctor/v1/redirects/report' );
+		$request->set_body(
+			(string) wp_json_encode(
+				array( 'id' => ( new StatusStore() )->get( $frontend )['id'] ?? null ) + ( array() === $fields ? array(
+					'version'       => str_repeat( 'c', 64 ),
+					'count'         => 1,
+					'changed'       => true,
+					'uncompilable'  => array(),
+					'trailingSlash' => array(
+						'setting'     => 'ignore',
+						'unreachable' => array(),
+					),
+				) : $fields )
+			)
+		);
+		return ( new ReportEndpoint( new StatusStore(), clock: fn(): int => $this->now ) )->respond( $request );
 	}
 
 	/**
@@ -189,6 +210,7 @@ final class RetryQueueTest extends WP_UnitTestCase {
 		$this->up[ self::TWO ] = true;
 		$notifier              = $this->notifier();
 		$notifier->notify_all();
+		$this->report( self::TWO );
 		$this->assertSame( array( array( self::START + 60, self::ONE ) ), self::events() );
 
 		unset( $this->up[ self::TWO ] );
@@ -209,7 +231,8 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A retry that succeeds leaves no retry pending.
+	 * A retry the frontend accepts waits for the report like any notify; its report of success
+	 * leaves no retry pending.
 	 */
 	public function test_a_success_cancels_the_retry(): void {
 		$notifier = $this->notifier();
@@ -218,6 +241,9 @@ final class RetryQueueTest extends WP_UnitTestCase {
 		$this->now             = self::START + 60;
 
 		$notifier->retry( self::ONE );
+		$this->assertSame( self::START + 180, self::next( self::ONE ), 'Until the report comes, the next retry is pending.' );
+		$this->now += 1;
+		$this->assertInstanceOf( WP_REST_Response::class, $this->report( self::ONE ) );
 
 		$this->assertNull( self::next( self::ONE ) );
 		$this->assertSame( 1, self::attempt( self::ONE ) );
@@ -247,7 +273,70 @@ final class RetryQueueTest extends WP_UnitTestCase {
 		$this->up[ self::ONE ] = true;
 		$this->up[ self::TWO ] = true;
 		$notifier->notify_all();
+		$this->report( self::ONE );
+		$this->report( self::TWO );
 		$this->assertSame( array(), self::events() );
+	}
+
+	/**
+	 * An accepted notify whose report never comes is sent again at the wait the contract gives a
+	 * report, as retry 1, and the status says the report never came.
+	 */
+	public function test_a_report_that_never_comes_is_retried(): void {
+		$this->up[ self::ONE ] = true;
+		$notifier              = $this->notifier();
+		$notifier->notify_all();
+		$wait = ContractData::read( 'notify.json' )['report']['wait'];
+		$this->assertSame( self::START + $wait, self::next( self::ONE ) );
+
+		$this->now = self::START + $wait;
+		$notifier->retry( self::ONE );
+
+		$status = ( new StatusStore() )->get( self::ONE );
+		$this->assertNotNull( $status );
+		$this->assertSame( 1, $status['attempt'] );
+		$this->assertTrue( $status['result']->is_pending() );
+		$this->assertSame( 'The frontend accepted the notify before this one, but its report never came.', $status['result']->error );
+		$this->assertSame( self::START + $wait + 120, self::next( self::ONE ) );
+	}
+
+	/**
+	 * A retry left over after a report of success, as a race on WP-Cron's option can leave one,
+	 * sends nothing.
+	 */
+	public function test_a_retry_after_a_success_sends_nothing(): void {
+		$this->up[ self::ONE ] = true;
+		$notifier              = $this->notifier();
+		$notifier->notify_all();
+		$this->report( self::ONE );
+		( new RetryQueue() )->schedule( self::ONE, 1, self::START );
+
+		$this->sent = array();
+		$this->now  = self::START + 60;
+		$notifier->retry( self::ONE );
+
+		$this->assertSame( array(), $this->sent );
+		$this->assertSame( NotifyResult::OK, ( new StatusStore() )->get( self::ONE )['result']->result ?? null );
+		$this->assertSame( 0, self::attempt( self::ONE ) );
+	}
+
+	/**
+	 * A report of a failure keeps the retry the notify scheduled.
+	 */
+	public function test_a_reported_failure_keeps_the_retry(): void {
+		$this->up[ self::ONE ] = true;
+		$this->notifier()->notify_all();
+
+		$this->report(
+			self::ONE,
+			array(
+				'error'   => 'storage',
+				'message' => 'Full.',
+			)
+		);
+
+		$this->assertSame( self::START + 60, self::next( self::ONE ) );
+		$this->assertSame( NotifyResult::STORAGE_FAILED, ( new StatusStore() )->get( self::ONE )['result']->result ?? null );
 	}
 
 	/**
@@ -279,6 +368,38 @@ final class RetryQueueTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), self::events() );
 		$this->assertSame( NotifyResult::NO_SECRET, ( new StatusStore() )->get( self::ONE )['result']->result ?? null );
+	}
+
+	/**
+	 * A change to the retries keeps what another request wrote to WP-Cron's events after this one
+	 * loaded them: cancelling one frontend's retry doesn't put back the other's, which a report in
+	 * another request cancelled.
+	 */
+	public function test_a_change_keeps_what_another_request_wrote(): void {
+		global $wpdb;
+		$queue = new RetryQueue();
+		$queue->schedule( self::ONE, 1, self::START );
+		$queue->schedule( self::TWO, 1, self::START );
+		$this->assertNotNull( $queue->next( self::ONE ), 'This request sees both retries.' );
+
+		// Another request cancels the first frontend's retry, behind this request's copy.
+		$events = _get_cron_array();
+		foreach ( $events as $time => $hooks ) {
+			unset( $events[ $time ][ RetryQueue::HOOK ][ md5( serialize( array( self::ONE ) ) ) ] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WP-Cron's own key for an event's arguments.
+			if ( array() === $events[ $time ][ RetryQueue::HOOK ] ) {
+				unset( $events[ $time ][ RetryQueue::HOOK ] );
+			}
+			if ( array() === $events[ $time ] ) {
+				unset( $events[ $time ] );
+			}
+		}
+		$events['version'] = 2;
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $events ) ), array( 'option_name' => 'cron' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Another request's write, which this request's copy doesn't see.
+
+		$queue->cancel( self::TWO );
+
+		$this->assertNull( $queue->next( self::ONE ), 'The other request\'s cancellation stands.' );
+		$this->assertNull( $queue->next( self::TWO ) );
 	}
 
 	/**

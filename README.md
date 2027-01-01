@@ -103,10 +103,11 @@ package.
 ### Step 6: Sync and check
 
 1. At the top of the same screen, press **Sync now**.
-2. In the **Sync status** table, the **Result** column should say **Synced: new rules** (or
-   **Synced: already up to date**), and **Rules** should show how many redirects the Astro site
-   holds.
-3. If the result says something else, look it up in [Troubleshooting](#troubleshooting).
+2. The **Result** column says **Waiting for the report**: the Astro site got the notice and is
+   fetching the redirects. Reload the page after a few seconds.
+3. The **Result** column should now say **Synced: new rules** (or **Synced: already up to date**),
+   and **Rules** should show how many redirects the Astro site holds.
+4. If the result says something else, look it up in [Troubleshooting](#troubleshooting).
 
 ### Step 7: Test a redirect
 
@@ -177,15 +178,17 @@ warning below the table says how to fix them.
 ### Sites that lock the REST API
 
 Some sites allow only logged-in users into the WordPress REST API. The plugin lets the Astro site's
-signed request for the rules past such a lock, with nothing to configure, when the lock is a
+signed requests (for the rules, and its report after a sync) past such a lock, with nothing to
+configure, when the lock is a
 `rest_authentication_errors` filter that respects earlier authentication, as the
 [REST API handbook's example](https://developer.wordpress.org/rest-api/frequently-asked-questions/#require-authentication-for-all-requests)
 does.
 
 Two kinds of lock still refuse it: a filter that refuses everyone not logged in, whatever came before,
 and a lock outside WordPress (the web server, a firewall, a security service). Allow
-`/wp-json/wpdoctor/v1/redirects` through such a lock. The sync status shows **The frontend couldn't
-pull the rules** until you do.
+`/wp-json/wpdoctor/v1/redirects` and `/wp-json/wpdoctor/v1/redirects/report` (a `POST`) through
+such a lock. The sync status shows **The frontend couldn't pull the rules**, or stays at
+**Waiting for the report**, until you do.
 
 ### WP-CLI
 
@@ -208,6 +211,7 @@ after "Said:", the error the Astro site or the connection gave.
 | Result                                         | What it means                                                                                            | How to fix it                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Synced: new rules** / **already up to date** | All good.                                                                                                | Nothing.                                                                                                                                                                                                                                                                                                    |
+| **Waiting for the report**                     | The Astro site took the notice, and is fetching the rules. It reports back within seconds.               | Reload the page. If it stays, the report never reached WordPress: the Astro site's server log says why (look for `couldn't be reported to WordPress`). WordPress notifies the site again after a minute, and says so below the result.                                                                      |
 | **Not notified yet**                           | The site was added and no change has happened since.                                                     | Press **Sync now**.                                                                                                                                                                                                                                                                                         |
 | **Not sent: no secret**                        | WordPress has no usable secret, so it sent nothing.                                                      | Generate one (step 3), or fix `WPDOCTOR_SECRET` in `wp-config.php`: it must be at least 32 characters. Then press **Sync now**.                                                                                                                                                                             |
 | **The frontend has no secret**                 | The Astro site has no `WPDOCTOR_SECRET`, or one shorter than 32 characters.                              | Set `WPDOCTOR_SECRET` on the Astro site's server to the same value as WordPress's, and restart or redeploy it.                                                                                                                                                                                              |
@@ -215,9 +219,9 @@ after "Said:", the error the Astro site or the connection gave.
 | **Clock skew**                                 | The secret is right, but the two servers' clocks are more than 5 minutes apart.                          | Make both servers keep the time with NTP.                                                                                                                                                                                                                                                                   |
 | **The frontend couldn't pull the rules**       | The Astro site got the notice, but its request for the rules failed.                                     | Check that the Astro site's `WPDOCTOR_WORDPRESS_URL` is this site's address, that its server can reach it, and that no lock or firewall refuses `/wp-json/wpdoctor/v1/redirects` (see [Sites that lock the REST API](#sites-that-lock-the-rest-api)). The Astro site's server log says exactly what failed. |
 | **The frontend couldn't store the rules**      | The Astro site got the rules, but its storage refused them.                                              | Check the storage the Astro site uses (a Cloudflare KV namespace, Redis, Netlify Blobs…): that it exists, is connected, and has room. The Astro site's server log says why.                                                                                                                                 |
-| **Unexpected answer**                          | Something answered that isn't the Astro package, or an older version of it.                              | Check the frontend URL and the **Sync path**. Update `@wpdoctor/astro-redirect-sync` to the newest version, and the plugin too: the two must be current together.                                                                                                                                           |
+| **Unexpected answer**                          | Something answered that isn't the Astro package, or a version that doesn't match this plugin.            | Check the frontend URL and the **Sync path**. Update `@wpdoctor/astro-redirect-sync` to the newest version, and the plugin too: the two must be current together.                                                                                                                                           |
 | **HTTP error** (with a number)                 | Something else answered: 404 if the address or sync path is wrong, or a proxy's error page.              | Check the frontend URL, including its `base` path, and that the **Sync path** equals the Astro site's `syncPath`. A 404 can also mean the Astro site has no adapter, so it has no server routes.                                                                                                            |
-| **Timed out**                                  | The Astro site didn't answer within 15 seconds.                                                          | Check that it's running and not overloaded. The plugin retries on its own.                                                                                                                                                                                                                                  |
+| **Timed out**                                  | The Astro site didn't answer within 10 seconds.                                                          | Check that it's running and not overloaded. The plugin retries on its own.                                                                                                                                                                                                                                  |
 | **Unreachable**                                | WordPress couldn't connect at all: a wrong address, DNS, a refused connection, or a certificate problem. | Check the address, and that the WordPress server can open it: `curl -I https://www.example.com/` on that server. `http://` works only for `localhost`.                                                                                                                                                      |
 
 A site that failed is retried automatically: a minute later, then two minutes after that, and so on,

@@ -8,17 +8,20 @@
 namespace WPDoctor\RedirectionSync\Redirects;
 
 /**
- * The outcome of a notify, read from the frontend's answer as tests/contract/notify.json
- * describes it, or from the reason no answer came.
+ * The outcome of a notify, as tests/contract/notify.json describes it: read from the frontend's
+ * answer, from the reason no answer came, or, after the frontend accepted the notify, from its
+ * report.
  *
- * Only OK is a success. A 401 that names `expired` or `future` is CLOCK_SKEW, kept apart from
- * UNAUTHORIZED: the secret is right and only the clocks disagree. An answer the contract doesn't
- * describe is INVALID_RESPONSE for a 200 and HTTP_ERROR for any other status, with the status
- * kept, so a proxy's error page shows as what it is.
+ * A notify the frontend accepts (202 with the notify's ID) is PENDING until its report comes:
+ * OK, WORDPRESS_FAILED or STORAGE_FAILED. Only OK is a success. A 401 that names `expired` or
+ * `future` is CLOCK_SKEW, kept apart from UNAUTHORIZED: the secret is right and only the clocks
+ * disagree. An answer the contract doesn't describe is INVALID_RESPONSE for a 200 or a 202 and
+ * HTTP_ERROR for any other status, with the status kept, so a proxy's error page shows as what it
+ * is.
  *
- * A 200 answer also says the frontend's trailingSlash setting and the rules it keeps from ever
- * firing: the frontend redirects every path they match to add or take away a trailing slash, before
- * the rules are tried.
+ * A report of success also says the frontend's trailingSlash setting and the rules it keeps from
+ * ever firing: the frontend redirects every path they match to add or take away a trailing slash,
+ * before the rules are tried.
  *
  * @phpstan-type NotifyFields array{result: string, status: int|null, version: string|null, count: int|null, changed: bool|null, uncompilable: list<int>, signature: string|null, error: string|null, trailing_slash: string|null, unreachable: list<int>}
  */
@@ -28,6 +31,11 @@ final class NotifyResult {
 	 * The frontend pulled and stored the rules.
 	 */
 	public const OK = 'ok';
+
+	/**
+	 * The frontend accepted the notify, and its report hasn't come yet.
+	 */
+	public const PENDING = 'pending';
 
 	/**
 	 * The frontend found the signature right but its time more than 300 seconds off.
@@ -84,6 +92,7 @@ final class NotifyResult {
 	 */
 	public const RESULTS = array(
 		self::OK,
+		self::PENDING,
 		self::CLOCK_SKEW,
 		self::UNAUTHORIZED,
 		self::FRONTEND_NO_SECRET,
@@ -103,14 +112,29 @@ final class NotifyResult {
 	public const MAX_ERROR = 500;
 
 	/**
-	 * The frontend's error codes, with the result each is and the status it comes with.
+	 * The error codes of the frontend's answer to a notify, with the result each is and the status
+	 * it comes with. A `request` error means the frontend didn't read the notify as one, which only
+	 * another version of the contract explains.
 	 */
 	private const ERRORS = array(
+		'request'   => array( self::HTTP_ERROR, 400 ),
 		'signature' => array( self::UNAUTHORIZED, 401 ),
 		'no-secret' => array( self::FRONTEND_NO_SECRET, 503 ),
 		'wordpress' => array( self::WORDPRESS_FAILED, 502 ),
-		'storage'   => array( self::STORAGE_FAILED, 502 ),
 	);
+
+	/**
+	 * The error codes of a report, with the result each is.
+	 */
+	private const REPORT_ERRORS = array(
+		'wordpress' => self::WORDPRESS_FAILED,
+		'storage'   => self::STORAGE_FAILED,
+	);
+
+	/**
+	 * A notify's ID: 32 lowercase hex digits.
+	 */
+	public const ID_PATTERN = '/^[0-9a-f]{32}$/D';
 
 	/**
 	 * The failed signature results the frontend can name, from signing.json.
@@ -153,19 +177,22 @@ final class NotifyResult {
 	}
 
 	/**
-	 * The result of the frontend's answer.
+	 * The result of the frontend's answer to a notify.
 	 *
 	 * @param int    $status The HTTP status.
 	 * @param string $body   The body.
+	 * @param string $id     The notify's ID, which a 202 answer must give back.
 	 * @return NotifyResult
 	 */
-	public static function from_answer( int $status, string $body ): self {
-		$data = json_decode( $body, true );
+	public static function from_answer( int $status, string $body, string $id = '' ): self {
+		$expected = 200 === $status || 202 === $status;
+		$data     = json_decode( $body, true );
 		if ( ! is_array( $data ) || array_is_list( $data ) ) {
-			return new self( 200 === $status ? self::INVALID_RESPONSE : self::HTTP_ERROR, $status );
+			return new self( $expected ? self::INVALID_RESPONSE : self::HTTP_ERROR, $status );
 		}
-		if ( 200 === $status ) {
-			return self::success( $data );
+		if ( $expected ) {
+			$accepted = 202 === $status && array( 'id' ) === array_keys( $data ) && '' !== $id && $id === $data['id'];
+			return $accepted ? self::pending() : new self( self::INVALID_RESPONSE, $status );
 		}
 
 		$code = $data['error'] ?? null;
@@ -183,6 +210,39 @@ final class NotifyResult {
 			}
 		}
 		return new self( $result, $status, signature: $signature, error: self::text( $data['message'] ?? null ) );
+	}
+
+	/**
+	 * The result a report gives, without its `id`: the contract's five fields of a sync that
+	 * worked, or `error` and `message` for one that failed.
+	 *
+	 * @param array<mixed> $report The report's fields, its `id` left out.
+	 * @return NotifyResult|null Null when the report isn't one.
+	 */
+	public static function from_report( array $report ): ?self {
+		if ( array_key_exists( 'error', $report ) ) {
+			$fields = array_keys( $report );
+			sort( $fields );
+			$code    = $report['error'];
+			$message = self::text( $report['message'] ?? null );
+			if ( array( 'error', 'message' ) !== $fields || ! is_string( $code ) || ! isset( self::REPORT_ERRORS[ $code ] ) || null === $message ) {
+				return null;
+			}
+			return new self( self::REPORT_ERRORS[ $code ], error: $message );
+		}
+		$result = self::success( $report );
+		return $result->succeeded() ? $result : null;
+	}
+
+	/**
+	 * The result of a notify the frontend accepted, until its report comes.
+	 *
+	 * @param string|null $note Why it was sent, when that is worth saying, such as a report that
+	 *                          never came for the notify before it.
+	 * @return NotifyResult
+	 */
+	public static function pending( ?string $note = null ): self {
+		return new self( self::PENDING, 202, error: $note );
 	}
 
 	/**
@@ -243,6 +303,15 @@ final class NotifyResult {
 	}
 
 	/**
+	 * Whether the frontend accepted the notify and its report hasn't come yet.
+	 *
+	 * @return bool
+	 */
+	public function is_pending(): bool {
+		return self::PENDING === $this->result;
+	}
+
+	/**
 	 * The fields, for storage.
 	 *
 	 * @return array
@@ -264,7 +333,7 @@ final class NotifyResult {
 	}
 
 	/**
-	 * A 200 answer: the contract's five fields, each of its type, or INVALID_RESPONSE.
+	 * A sync that worked: the contract's five fields, each of its type, or INVALID_RESPONSE.
 	 *
 	 * @param array<mixed> $data The decoded body.
 	 * @return NotifyResult
