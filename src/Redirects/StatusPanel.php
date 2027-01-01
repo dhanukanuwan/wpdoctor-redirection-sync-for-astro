@@ -14,7 +14,8 @@ use WPDoctor\AstroHeadlessBridge\Core\FrontendUrls;
 /**
  * At the top of the settings screen, while the module is on: each frontend's last notify result,
  * when it was, the rules it holds and the payload skips, the rules it can't compile (linked to
- * them in Redirection), and the next retry. A 401 that names `expired` or `future` is shown as
+ * them in Redirection), its trailingSlash setting with the rules that setting keeps from firing
+ * (also linked, and explained with how to fix them below the table), and the next retry. A 401 that names `expired` or `future` is shown as
  * clock skew, not as a bad signature: the secret is right.
  *
  * Sync now notifies every frontend, or the one whose row it is in, through admin-post.php with a
@@ -116,6 +117,7 @@ final class StatusPanel {
 				__( 'Rules', 'wpdoctor-astro-headless-bridge' ),
 				__( 'Skipped', 'wpdoctor-astro-headless-bridge' ),
 				__( 'Can\'t compile', 'wpdoctor-astro-headless-bridge' ),
+				__( 'Trailing slash', 'wpdoctor-astro-headless-bridge' ),
 			) as $heading
 		) {
 			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
@@ -126,6 +128,18 @@ final class StatusPanel {
 		}
 		echo '</tbody></table>';
 		echo '<p class="description">' . esc_html__( 'The rules a frontend can\'t compile use regular expression features JavaScript lacks, such as possessive quantifiers, so they never match there. Each links to the rule in Redirection.', 'wpdoctor-astro-headless-bridge' ) . '</p>';
+		foreach ( $frontends as $frontend ) {
+			$result = $status[ $frontend ]['result'] ?? null;
+			if ( null !== $result && array() !== $result->unreachable ) {
+				echo '<div class="notice notice-warning inline"><p>' . wp_kses(
+					self::unreachable_notice( $frontend, $result ),
+					array(
+						'a'    => array( 'href' => true ),
+						'code' => array(),
+					)
+				) . '</p></div>';
+			}
+		}
 		submit_button( __( 'Sync now', 'wpdoctor-astro-headless-bridge' ), 'secondary', 'submit', true );
 		echo '</form>';
 	}
@@ -142,7 +156,7 @@ final class StatusPanel {
 		echo '<tr><td><code>' . esc_html( $frontend ) . '</code></td>';
 
 		if ( null === $status ) {
-			echo '<td colspan="5">' . esc_html__( 'Not notified yet. It is notified after the next change, or now with Sync now.', 'wpdoctor-astro-headless-bridge' ) . '</td>';
+			echo '<td colspan="6">' . esc_html__( 'Not notified yet. It is notified after the next change, or now with Sync now.', 'wpdoctor-astro-headless-bridge' ) . '</td>';
 		} else {
 			$result = $status['result'];
 			echo '<td>' . esc_html( $this->when( $status['time'] ) );
@@ -175,6 +189,15 @@ final class StatusPanel {
 			echo '<td>' . esc_html( null === $result->count ? '—' : number_format_i18n( $result->count ) ) . '</td>';
 			echo '<td>' . esc_html( null === $status['skipped'] ? '—' : number_format_i18n( $status['skipped'] ) ) . '</td>';
 			echo '<td>' . wp_kses( self::rule_links( $result ), array( 'a' => array( 'href' => true ) ) ) . '</td>';
+			echo '<td>' . wp_kses(
+				self::trailing_slash_cell( $result ),
+				array(
+					'a'      => array( 'href' => true ),
+					'code'   => array(),
+					'br'     => array(),
+					'strong' => array(),
+				)
+			) . '</td>';
 		}
 
 		printf(
@@ -285,8 +308,77 @@ final class StatusPanel {
 		if ( array() === $result->uncompilable ) {
 			return esc_html( NotifyResult::OK === $result->result ? __( 'None', 'wpdoctor-astro-headless-bridge' ) : '—' );
 		}
+		return self::id_links( $result->uncompilable );
+	}
+
+	/**
+	 * The frontend's trailingSlash setting, and the rules it keeps from firing, each linked to the
+	 * rule in Redirection while it is loaded, as HTML. A dash before the first sync that says.
+	 *
+	 * @param NotifyResult $result The result.
+	 * @return string
+	 */
+	public static function trailing_slash_cell( NotifyResult $result ): string {
+		if ( null === $result->trailing_slash ) {
+			return '—';
+		}
+		$cell = '<code>' . esc_html( $result->trailing_slash ) . '</code>';
+		if ( array() !== $result->unreachable ) {
+			$count = count( $result->unreachable );
+			/* translators: %d: how many rules never fire on the frontend. */
+			$cell .= '<br><strong>' . esc_html( sprintf( _n( '%d rule never fires:', '%d rules never fire:', $count, 'wpdoctor-astro-headless-bridge' ), $count ) ) . '</strong> ' . self::id_links( $result->unreachable );
+		}
+		return $cell;
+	}
+
+	/**
+	 * What the rules a frontend's trailingSlash setting keeps from firing come to, and how to fix
+	 * them, with %1$s for the frontend and %2$s for the rules. Empty when there are none.
+	 *
+	 * @param NotifyResult $result The result.
+	 * @return string
+	 */
+	public static function unreachable_text( NotifyResult $result ): string {
+		if ( array() === $result->unreachable ) {
+			return '';
+		}
+		$count = count( $result->unreachable );
+		/* translators: 1: the frontend's URL, 2: the IDs of the rules, separated by commas. */
+		$rules = _n( 'This Redirection rule never fires on %1$s: %2$s.', 'These Redirection rules never fire on %1$s: %2$s.', $count, 'wpdoctor-astro-headless-bridge' );
+		$why   = match ( $result->trailing_slash ) {
+			'always' => __( 'Its Astro site has trailingSlash: \'always\', so it adds a trailing slash to every URL before it tries the redirects, and such a rule matches the URL only without the slash. Switch on "Ignore trailing slashes" in the rule, or end its source URL with a slash. For a regex rule, end the pattern with /?$.', 'wpdoctor-astro-headless-bridge' ),
+			'never'  => __( 'Its Astro site has trailingSlash: \'never\', so it takes the trailing slash away from every URL before it tries the redirects, and such a rule matches the URL only with the slash. Switch on "Ignore trailing slashes" in the rule, or write its source URL without a slash at the end. For a regex rule, end the pattern with /?$ rather than /$.', 'wpdoctor-astro-headless-bridge' ),
+			default  => __( 'Its Astro site turns two or more slashes at the end of a URL into one before it tries the redirects, and such a rule matches the URL only with more. Write its source URL with one slash at the end at most.', 'wpdoctor-astro-headless-bridge' ),
+		};
+		return $rules . ' ' . $why;
+	}
+
+	/**
+	 * The warning for the rules a frontend's trailingSlash setting keeps from firing, as HTML, each
+	 * rule linked to it in Redirection while it is loaded.
+	 *
+	 * @param string       $frontend The frontend's URL.
+	 * @param NotifyResult $result   The result.
+	 * @return string
+	 */
+	public static function unreachable_notice( string $frontend, NotifyResult $result ): string {
+		return sprintf(
+			esc_html( self::unreachable_text( $result ) ),
+			'<code>' . esc_html( $frontend ) . '</code>',
+			self::id_links( $result->unreachable )
+		);
+	}
+
+	/**
+	 * Rule IDs separated by commas, each linked to the rule in Redirection while it is loaded.
+	 *
+	 * @param array $ids The IDs.
+	 * @phpstan-param list<int> $ids
+	 * @return string
+	 */
+	private static function id_links( array $ids ): string {
 		$links = array();
-		foreach ( $result->uncompilable as $id ) {
+		foreach ( $ids as $id ) {
 			$links[] = defined( 'REDIRECTION_FILE' )
 				? sprintf( '<a href="%s">%d</a>', esc_url( self::rule_url( $id ) ), $id )
 				: (string) $id;

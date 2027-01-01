@@ -85,6 +85,8 @@ final class NotifyResultTest extends TestCase {
 			$this->assertSame( $answer['body']['count'], $result->count );
 			$this->assertSame( $answer['body']['changed'], $result->changed );
 			$this->assertSame( $answer['body']['uncompilable'], $result->uncompilable );
+			$this->assertSame( $answer['body']['trailingSlash']['setting'], $result->trailing_slash );
+			$this->assertSame( $answer['body']['trailingSlash']['unreachable'], $result->unreachable );
 			$this->assertNull( $result->error );
 		} else {
 			$this->assertSame( $answer['body']['message'], $result->error );
@@ -102,7 +104,7 @@ final class NotifyResultTest extends TestCase {
 	}
 
 	/**
-	 * A 200 answer that isn't exactly the contract's four fields, each of its type, is invalid.
+	 * A 200 answer that isn't exactly the contract's five fields, each of its type, is invalid.
 	 *
 	 * @param array<string, mixed> $changes Fields changed from a valid answer; null removes one.
 	 */
@@ -111,10 +113,14 @@ final class NotifyResultTest extends TestCase {
 		$body = array_filter(
 			array_merge(
 				array(
-					'version'      => str_repeat( 'a', 64 ),
-					'count'        => 2,
-					'changed'      => true,
-					'uncompilable' => array(),
+					'version'       => str_repeat( 'a', 64 ),
+					'count'         => 2,
+					'changed'       => true,
+					'uncompilable'  => array(),
+					'trailingSlash' => array(
+						'setting'     => 'always',
+						'unreachable' => array( 2 ),
+					),
 				),
 				$changes
 			),
@@ -147,6 +153,43 @@ final class NotifyResultTest extends TestCase {
 			'uncompilable repeated'    => array( array( 'uncompilable' => array( 3, 3 ) ) ),
 			'uncompilable with a zero' => array( array( 'uncompilable' => array( 0 ) ) ),
 			'uncompilable as text'     => array( array( 'uncompilable' => array( '3' ) ) ),
+			'no trailingSlash'         => array( array( 'trailingSlash' => null ) ),
+			'trailingSlash as text'    => array( array( 'trailingSlash' => 'always' ) ),
+			'trailingSlash a list'     => array( array( 'trailingSlash' => array( 'always', array() ) ) ),
+			'no setting'               => array( array( 'trailingSlash' => array( 'unreachable' => array() ) ) ),
+			'an extra part'            => array(
+				array(
+					'trailingSlash' => array(
+						'setting'     => 'always',
+						'unreachable' => array(),
+						'rules'       => array(),
+					),
+				),
+			),
+			'an unknown setting'       => array(
+				array(
+					'trailingSlash' => array(
+						'setting'     => 'Always',
+						'unreachable' => array(),
+					),
+				),
+			),
+			'unreachable descending'   => array(
+				array(
+					'trailingSlash' => array(
+						'setting'     => 'never',
+						'unreachable' => array( 4, 3 ),
+					),
+				),
+			),
+			'unreachable as text'      => array(
+				array(
+					'trailingSlash' => array(
+						'setting'     => 'never',
+						'unreachable' => '3',
+					),
+				),
+			),
 		);
 	}
 
@@ -266,6 +309,7 @@ final class NotifyResultTest extends TestCase {
 	public function test_a_result_reads_back_from_its_fields(): void {
 		$results = array(
 			new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, false, array( 13 ) ),
+			new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, false, trailing_slash: 'always', unreachable: array( 2, 7 ) ),
 			new NotifyResult( NotifyResult::CLOCK_SKEW, 401, signature: 'expired', error: 'Old.' ),
 			NotifyResult::no_secret(),
 		);
@@ -273,7 +317,7 @@ final class NotifyResultTest extends TestCase {
 			$this->assertEquals( $result, NotifyResult::from_array( $result->to_array() ) );
 		}
 		$this->assertSame(
-			array( 'result', 'status', 'version', 'count', 'changed', 'uncompilable', 'signature', 'error' ),
+			array( 'result', 'status', 'version', 'count', 'changed', 'uncompilable', 'signature', 'error', 'trailing_slash', 'unreachable' ),
 			array_keys( NotifyResult::no_secret()->to_array() )
 		);
 	}
@@ -285,17 +329,32 @@ final class NotifyResultTest extends TestCase {
 		$this->assertNull( NotifyResult::from_array( array() ) );
 		$this->assertNull( NotifyResult::from_array( array( 'result' => 'great' ) ) );
 		$this->assertEquals(
-			new NotifyResult( NotifyResult::OK, uncompilable: array( 4 ) ),
+			new NotifyResult( NotifyResult::OK, uncompilable: array( 4 ), unreachable: array( 6 ) ),
 			NotifyResult::from_array(
 				array(
-					'result'       => 'ok',
-					'status'       => '200',
-					'version'      => 5,
-					'count'        => '8',
-					'changed'      => 'yes',
-					'uncompilable' => array( 'a', 4 ),
-					'signature'    => false,
-					'error'        => array(),
+					'result'         => 'ok',
+					'status'         => '200',
+					'version'        => 5,
+					'count'          => '8',
+					'changed'        => 'yes',
+					'uncompilable'   => array( 'a', 4 ),
+					'signature'      => false,
+					'error'          => array(),
+					'trailing_slash' => 'sometimes',
+					'unreachable'    => array( 'b', 6 ),
+				)
+			)
+		);
+		// A status stored before the plugin knew of trailingSlash reads without it.
+		$this->assertEquals(
+			new NotifyResult( NotifyResult::OK, 200, str_repeat( 'b', 64 ), 8, false ),
+			NotifyResult::from_array(
+				array(
+					'result'  => 'ok',
+					'status'  => 200,
+					'version' => str_repeat( 'b', 64 ),
+					'count'   => 8,
+					'changed' => false,
 				)
 			)
 		);

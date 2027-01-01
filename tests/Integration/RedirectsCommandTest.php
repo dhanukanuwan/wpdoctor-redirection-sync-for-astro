@@ -41,6 +41,12 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 	private const NOW = 1798761600;
 
 	/**
+	 * The warning for the contract's answers, where rule 2 never fires with trailingSlash: 'always',
+	 * with %s for the frontend.
+	 */
+	private const UNREACHABLE_ALWAYS = 'This Redirection rule never fires on %s: 2. Its Astro site has trailingSlash: \'always\', so it adds a trailing slash to every URL before it tries the redirects, and such a rule matches the URL only without the slash. Switch on "Ignore trailing slashes" in the rule, or end its source URL with a slash. For a regex rule, end the pattern with /?$.';
+
+	/**
 	 * The URLs notified, in order.
 	 *
 	 * @var list<string>
@@ -160,8 +166,10 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		$this->assertSame( array_map( static fn( string $frontend ): string => $frontend . SyncPath::DEFAULT, self::FRONTENDS ), $this->sent );
 		$this->assertSame(
 			array(
-				array( 'line', 'https://www.example.com: Synced: new rules. 8 rules, 1 it can\'t compile: 13.' ),
-				array( 'line', 'https://example.com/shop: Synced: new rules. 8 rules, 1 it can\'t compile: 13.' ),
+				array( 'line', 'https://www.example.com: Synced: new rules. 8 rules, 1 it can\'t compile: 13, 1 never fires: 2.' ),
+				array( 'warning', sprintf( self::UNREACHABLE_ALWAYS, 'https://www.example.com' ) ),
+				array( 'line', 'https://example.com/shop: Synced: new rules. 8 rules, 1 it can\'t compile: 13, 1 never fires: 2.' ),
+				array( 'warning', sprintf( self::UNREACHABLE_ALWAYS, 'https://example.com/shop' ) ),
 				array( 'success', '2 frontends synced.' ),
 			),
 			$this->output->written
@@ -179,8 +187,10 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		$error = $this->error_of( fn() => $this->command()->sync( array(), array() ) );
 
 		$this->assertSame( '1 of 2 frontend failed to sync. It is retried by WP-Cron.', $error );
-		$this->assertSame( 'line', $this->output->written[1][0] );
-		$this->assertStringStartsWith( 'https://example.com/shop: Unreachable. Said: cURL error 7', $this->output->written[1][1] );
+		// The first frontend's line and its warning, then the second's line.
+		$this->assertSame( 'warning', $this->output->written[1][0] );
+		$this->assertSame( 'line', $this->output->written[2][0] );
+		$this->assertStringStartsWith( 'https://example.com/shop: Unreachable. Said: cURL error 7', $this->output->written[2][1] );
 		$this->assertNotNull( ( new RetryQueue() )->next( self::FRONTENDS[1] ) );
 	}
 
@@ -192,7 +202,8 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		$this->command()->sync( array(), array( 'frontend' => 'HTTPS://example.com/shop/' ) );
 
 		$this->assertSame( array( self::FRONTENDS[1] . SyncPath::DEFAULT ), $this->sent );
-		$this->assertSame( array( 'success', '1 frontend synced.' ), $this->output->written[1] );
+		$this->assertSame( array( 'warning', sprintf( self::UNREACHABLE_ALWAYS, self::FRONTENDS[1] ) ), $this->output->written[1] );
+		$this->assertSame( array( 'success', '1 frontend synced.' ), $this->output->written[2] );
 
 		$this->sent = array();
 		$error      = $this->error_of( fn() => $this->command()->sync( array(), array( 'frontend' => 'https://other.example' ) ) );
@@ -229,37 +240,43 @@ final class RedirectsCommandTest extends WP_UnitTestCase {
 		$this->assertSame(
 			array(
 				array(
-					'frontend'     => 'https://new.example.com',
-					'result'       => RedirectsCommand::NOT_NOTIFIED,
-					'time'         => null,
-					'attempt'      => null,
-					'rules'        => null,
-					'skipped'      => null,
-					'uncompilable' => array(),
-					'next_retry'   => null,
-					'message'      => null,
+					'frontend'       => 'https://new.example.com',
+					'result'         => RedirectsCommand::NOT_NOTIFIED,
+					'time'           => null,
+					'attempt'        => null,
+					'rules'          => null,
+					'skipped'        => null,
+					'uncompilable'   => array(),
+					'trailing_slash' => null,
+					'unreachable'    => array(),
+					'next_retry'     => null,
+					'message'        => null,
 				),
 				array(
-					'frontend'     => self::FRONTENDS[0],
-					'result'       => NotifyResult::OK,
-					'time'         => '2027-01-01T00:00:00Z',
-					'attempt'      => 0,
-					'rules'        => 8,
-					'skipped'      => 4,
-					'uncompilable' => array( 13 ),
-					'next_retry'   => null,
-					'message'      => null,
+					'frontend'       => self::FRONTENDS[0],
+					'result'         => NotifyResult::OK,
+					'time'           => '2027-01-01T00:00:00Z',
+					'attempt'        => 0,
+					'rules'          => 8,
+					'skipped'        => 4,
+					'uncompilable'   => array( 13 ),
+					'trailing_slash' => null,
+					'unreachable'    => array(),
+					'next_retry'     => null,
+					'message'        => null,
 				),
 				array(
-					'frontend'     => self::FRONTENDS[1],
-					'result'       => NotifyResult::UNREACHABLE,
-					'time'         => '2027-01-01T00:00:00Z',
-					'attempt'      => 2,
-					'rules'        => null,
-					'skipped'      => 4,
-					'uncompilable' => array(),
-					'next_retry'   => '2027-01-01T00:03:00Z',
-					'message'      => 'Refused',
+					'frontend'       => self::FRONTENDS[1],
+					'result'         => NotifyResult::UNREACHABLE,
+					'time'           => '2027-01-01T00:00:00Z',
+					'attempt'        => 2,
+					'rules'          => null,
+					'skipped'        => 4,
+					'uncompilable'   => array(),
+					'trailing_slash' => null,
+					'unreachable'    => array(),
+					'next_retry'     => '2027-01-01T00:03:00Z',
+					'message'        => 'Refused',
 				),
 			),
 			$list['items']
