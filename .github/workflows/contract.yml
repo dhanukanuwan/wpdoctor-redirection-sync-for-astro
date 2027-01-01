@@ -29,5 +29,5 @@ jobs:
       - name: Compare tests/contract/ with the packages repository's contract/
         run: node scripts/sync-contract.mjs --check
         env:
-          # Read access to the packages repository while it is private; not needed once public.
-          CROSS_REPO_READ_TOKEN: ${{ secrets.CROSS_REPO_READ_TOKEN }}
+          # The packages repository is public: the token only raises GitHub's rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
