@@ -8,7 +8,10 @@
 #      With Redirection active it also makes a change and checks that the notify to a frontend
 #      that can't be reached is recorded as unreachable, and that its retry is scheduled and
 #      runs. The settings screen's status panel is loaded before and after, and its Sync now
-#      button pressed. Then the WP-CLI commands run: sync, status and export. Last, Redirection's
+#      button pressed. Then, with the REST API locked to logged-in users
+#      (tests/smoke/rest-login-required.php as a must-use plugin), a signed request for the rules
+#      must get past the lock (200), and an unsigned or wrongly signed one must not. Then the
+#      WP-CLI commands run: sync, status and export. Last, Redirection's
 #      own `wp redirection import` imports three rules, and the imported rules are deleted; each
 #      must send exactly one signed notify per frontend (tests/smoke/notify-capture.php answers
 #      and records them). Then the Plugins screen offers a made-up newer release from the
@@ -20,7 +23,7 @@
 #   4. Runs Plugin Check on the files that ship, and fails on any error.
 #
 # Afterwards both plugins and the plugin's options are put back the way they were, and the
-# Application Password, any retry left and any imported rule left are deleted. The uninstall
+# Application Password, any retry left, any imported rule left and the REST lock are deleted. The uninstall
 # always keeps the plugin's files (--skip-delete): in the first wp-env they are this repository,
 # mapped in as the plugin's folder.
 #
@@ -65,6 +68,9 @@ CAPTURE_RECORD=wp-content/wpdoctor-smoke-notifies.txt
 CAPTURE_FRONTENDS_JSON='["https://www.example.com","https://example.com/shop"]'
 CAPTURE_EXPECTED='https://www.example.com/_wpdoctor/redirect-sync signed
 https://example.com/shop/_wpdoctor/redirect-sync signed'
+# The REST lock step's must-use plugin, copied in for that step only.
+REST_LOCK=$SMOKE_FILES/rest-login-required.php
+REST_LOCK_INSTALLED=wp-content/mu-plugins/wpdoctor-smoke-rest-login-required.php
 # The plugin's options, which the notify step changes and uninstalling deletes: saved first and
 # put back afterwards. Keep equal to Uninstaller::OPTIONS.
 PLUGIN_OPTIONS='wpdoctor_frontends wpdoctor_modules wpdoctor_secret wpdoctor_redirects_status wpdoctor_redirects_sync_path'
@@ -83,6 +89,7 @@ OPTIONS_SAVED=
 SMOKE_GROUP=
 REDIRECTION_INSTALLED=
 UPDATE_SEEDED=
+REST_LOCKED=
 
 fail() {
 	printf 'smoke-plugin: FAIL: %s\n' "$1" >&2
@@ -182,6 +189,7 @@ restore_redirection_options() {
 restore() {
 	status=$?
 	[ -n "$APP_PASSWORD" ] && delete_app_passwords
+	[ -n "$REST_LOCKED" ] && wp_env run cli rm -f "$REST_LOCK_INSTALLED" >/dev/null 2>&1
 	[ -n "$OPTIONS_SAVED" ] && restore_options
 	# The WP-CLI import step's group, rules and tables, if it stopped before it could delete them
 	# (Redirection is still active then), with any notify answered by the capture file. Then its
@@ -323,6 +331,28 @@ case $answer in
 esac
 printf '  Sync now: 1 frontend notified, 0 synced, as expected\n'
 expect_on_settings '1 of 1 frontend failed to sync.' 'how Sync now went' '&wpdoctor-sent=1&wpdoctor-synced=0'
+
+step 'A REST API locked to logged-in users'
+# The signed request for the rules must get past a lock like the REST API handbook's, as the
+# frontends' requests do. Its headers are made with the plugin's own Signer and the site's secret.
+REST_LOCKED=1
+cli mkdir -p wp-content/mu-plugins
+cli cp "$REST_LOCK" "$REST_LOCK_INSTALLED"
+expect_status 401 "$WP_URL/wp-json/"
+grep -q -F '"rest_not_logged_in"' "$TMP/body" || fail 'the REST lock did not refuse an anonymous request'
+rules_url="$WP_URL/wp-json$ADMIN_REST_ROUTES"
+expect_status 401 "$rules_url"
+grep -q -F '"rest_not_logged_in"' "$TMP/body" || fail 'the REST lock did not refuse an unsigned request for the rules'
+# One header per line, as curl's -H @file reads them.
+wp eval "foreach ( WPDoctor\\AstroHeadlessBridge\\Core\\Secret::from_wordpress()->signer()->headers( 'GET', '/wp-json$ADMIN_REST_ROUTES' ) as \$name => \$value ) { echo \$name, ': ', \$value, PHP_EOL; }" >"$TMP/signed-headers"
+expect_200 "$rules_url" -H "@$TMP/signed-headers"
+grep -q -F '"rules"' "$TMP/body" || fail 'the signed request got past the REST lock but not the rules'
+sed 's/^\(X-WPDoctor-Signature: \).*/\1sha256=0000000000000000000000000000000000000000000000000000000000000000/' "$TMP/signed-headers" >"$TMP/bad-headers"
+expect_status 401 "$rules_url" -H "@$TMP/bad-headers"
+grep -q -F '"wpdoctor_signature_invalid"' "$TMP/body" || fail 'a wrongly signed request was not refused with the reason'
+cli rm -f "$REST_LOCK_INSTALLED"
+REST_LOCKED=
+printf '  signed: past the lock; unsigned and wrongly signed: refused\n'
 
 step 'WP-CLI commands'
 # sync exits with status 1, since the frontend can't be reached.

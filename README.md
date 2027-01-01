@@ -137,6 +137,19 @@ which mean the secret is right but a clock is off. The signed path is the one Wo
 so a proxy in front of WordPress must not rewrite it. If Redirection's table can't be read, the
 answer is `503`, and the frontends keep the rules they have.
 
+**Sites that lock the REST API.** Some sites let only logged-in users into the REST API, usually
+with a `rest_authentication_errors` filter like the one in the
+[REST API handbook](https://developer.wordpress.org/rest-api/frequently-asked-questions/#require-authentication-for-all-requests),
+which lets through any request that something before it has authenticated. The plugin
+authenticates a signed request to this route on that same filter, first, so the frontends get
+the rules on a locked site with nothing to configure and no user logged in. A signature that
+fails is refused with the reason above, not the lock's "not logged in". Nothing else gets past the
+lock. Two kinds of lock still refuse the signed request: a filter that refuses anyone not logged in
+without looking at what came before it, and a lock outside WordPress, in the web server or a
+firewall. The frontend reports their `401` with the lock's error code. Let
+`/wp-json/wpdoctor/v1/redirects` through such a lock, or change the filter to keep an earlier
+`true`.
+
 The payload's full description, with an example and the rows it comes from, is in
 [tests/contract/payload.json](tests/contract/payload.json) and its
 [README](tests/contract/README.md), shared with the Astro packages.
@@ -341,7 +354,9 @@ PHPUnit has three suites, each with its own configuration file:
 `pnpm smoke:plugin` activates the plugin with Redirection active and inactive. Each time it loads the
 front page, the admin screens and the REST routes. With Redirection active it also runs
 Redirection's own `wp redirection import`, and checks that it sends exactly one signed notify to
-each frontend (`tests/smoke/notify-capture.php` answers them). Then it deactivates and uninstalls
+each frontend (`tests/smoke/notify-capture.php` answers them). With the REST API locked to
+logged-in users (`tests/smoke/rest-login-required.php`, a must-use plugin for that step), a signed
+request for the rules must get past the lock, and unsigned or wrongly signed ones must not. Then it deactivates and uninstalls
 the plugin and checks that nothing of it is left. It saves the plugin's options first and puts them back at the end,
 so the local site keeps its settings. It fails if `wp-content/debug.log` holds anything, or if Plugin Check reports an error. Plugin Check
 runs on the files that ship: it skips the paths in `.distignore`, and the one check that applies

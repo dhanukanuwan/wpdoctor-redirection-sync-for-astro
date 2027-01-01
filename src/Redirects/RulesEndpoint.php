@@ -8,6 +8,7 @@
 namespace WPDoctor\AstroHeadlessBridge\Redirects;
 
 use Closure;
+use WP;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -32,6 +33,9 @@ use WPDoctor\AstroHeadlessBridge\Core\Verification;
  *
  * While Redirection is inactive or its table is missing, the answer is 200 with no rules: the
  * WordPress site applies none either.
+ *
+ * A site that lets only logged-in users into its REST API still answers a signed request: see
+ * authenticate().
  */
 final class RulesEndpoint {
 
@@ -44,6 +48,13 @@ final class RulesEndpoint {
 	 * The route, under the namespace.
 	 */
 	public const ROUTE = '/redirects';
+
+	/**
+	 * The priority of authenticate() on rest_authentication_errors: first, so the signature is
+	 * checked before any rule that lets only authenticated requests into the REST API looks at
+	 * the request.
+	 */
+	public const AUTHENTICATION_PRIORITY = PHP_INT_MIN;
 
 	/**
 	 * Gives what RuleSource read.
@@ -83,12 +94,58 @@ final class RulesEndpoint {
 	}
 
 	/**
-	 * Adds the hook that registers the route.
+	 * Adds the hooks that register the route and authenticate its signed requests.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_route' ) );
+		add_filter( 'rest_authentication_errors', array( $this, 'authenticate' ), self::AUTHENTICATION_PRIORITY );
+	}
+
+	/**
+	 * Authenticates a signed request to the route. Runs on rest_authentication_errors, the filter
+	 * that WordPress's own Application Passwords and cookies report their result through.
+	 *
+	 * Sites that let only logged-in users into the REST API usually do it on this filter, and let
+	 * through a request that something before them has authenticated (`true`), as the REST API
+	 * handbook's example does. A valid signature counts as that, so the frontend's request gets
+	 * past such a rule, with no user logged in and nothing for the site to configure. A signature
+	 * that fails gives the route's own refusal, which says why (clock skew or a wrong secret),
+	 * rather than the rule's "not logged in"; for a user who can manage options it is left to the
+	 * permission check, which lets them in. Requests to other routes, requests without signature
+	 * headers, and requests an earlier check has decided are left as they are.
+	 *
+	 * A rule that ignores what came before it, or that blocks the REST API outside WordPress (in
+	 * the web server, say), still refuses the request: the frontend then reports its 401.
+	 *
+	 * @param mixed $result Null while nothing has decided, else what an earlier check decided.
+	 * @return mixed True for a valid signature, a WP_Error for one that fails, else $result.
+	 */
+	public function authenticate( mixed $result ): mixed {
+		if ( null !== $result || ! self::is_requested() ) {
+			return $result;
+		}
+
+		// WordPress reads the request from these to build the one it dispatches (WP_REST_Server::serve_request()).
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared, never output: the method is part of what is signed.
+		$method  = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? wp_unslash( $_SERVER['REQUEST_METHOD'] ) : 'GET';
+		$server  = rest_get_server();
+		$request = new WP_REST_Request( $method, '/' . self::REST_NAMESPACE . self::ROUTE );
+		$request->set_headers( $server->get_headers( wp_unslash( $_SERVER ) ) );
+		$request->set_body( WP_REST_Server::get_raw_data() );
+
+		$timestamp = $request->get_header( Signer::TIMESTAMP_HEADER );
+		$signature = $request->get_header( Signer::SIGNATURE_HEADER );
+		if ( null === $timestamp && null === $signature ) {
+			return $result;
+		}
+
+		$checked = $this->check_signature( $request, $timestamp, $signature );
+		if ( is_wp_error( $checked ) && current_user_can( 'manage_options' ) ) {
+			return $result;
+		}
+		return $checked;
 	}
 
 	/**
@@ -216,6 +273,19 @@ final class RulesEndpoint {
 				'signature' => $result->value,
 			)
 		);
+	}
+
+	/**
+	 * Whether the REST API is serving this route: the route WordPress takes from the URL, with
+	 * pretty permalinks or `?rest_route=`, matched as WordPress matches routes (without a trailing
+	 * slash, ignoring case).
+	 *
+	 * @return bool
+	 */
+	private static function is_requested(): bool {
+		global $wp;
+		$route = $wp instanceof WP ? ( $wp->query_vars['rest_route'] ?? null ) : null;
+		return is_string( $route ) && 0 === strcasecmp( untrailingslashit( $route ), '/' . self::REST_NAMESPACE . self::ROUTE );
 	}
 
 	/**
