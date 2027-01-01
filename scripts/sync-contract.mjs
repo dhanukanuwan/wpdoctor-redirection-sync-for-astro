@@ -8,9 +8,9 @@
 // CONTRACT_REF sets the default for --ref, for example to the packages repository's branch while
 // a contract change is in review there.
 //
-// It reads the files through GitHub's API. While the packages repository is private it needs a
-// token that can read it: CROSS_REPO_READ_TOKEN, else GITHUB_TOKEN, else the GitHub CLI's
-// (`gh auth token`). Once the repository is public, none is needed.
+// It reads the files through GitHub's API, with GITHUB_TOKEN, else the GitHub CLI's token
+// (`gh auth token`), else anonymously: the repository is public, so a token only raises the rate
+// limit.
 //
 // Exit codes: 0 equal (or copied), 1 the copy differs, 2 bad options or GitHub couldn't be read.
 import { execFileSync } from 'node:child_process';
@@ -46,7 +46,7 @@ if (!/^[\w./-]+$/.test(values.ref)) {
 }
 
 function token() {
-	const fromEnv = process.env.CROSS_REPO_READ_TOKEN?.trim() || process.env.GITHUB_TOKEN?.trim();
+	const fromEnv = process.env.GITHUB_TOKEN?.trim();
 	if (fromEnv) {
 		return fromEnv;
 	}
@@ -82,7 +82,7 @@ async function get(path, accept) {
 	}
 	if (response.status === 401 || response.status === 403) {
 		fail(
-			`GitHub refused the request for ${path} (HTTP ${response.status}). Check the token in CROSS_REPO_READ_TOKEN or GITHUB_TOKEN, or the GitHub CLI's login.`,
+			`GitHub refused the request for ${path} (HTTP ${response.status}). Check the token in GITHUB_TOKEN, or the GitHub CLI's login.`,
 		);
 	}
 	if (!response.ok) {

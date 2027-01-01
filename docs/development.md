@@ -100,9 +100,9 @@ Redirection rules. Its [README](../tests/contract/README.md) describes each file
 change the packages repository, then run `pnpm contract:sync`.
 
 `pnpm contract:check` (part of `pnpm check`) and the Contract workflow (on every pull request, and
-daily) fail when the copy differs from the packages repository's `main`. While that repository is
-private, they read it with a token: `CROSS_REPO_READ_TOKEN` in CI, and locally that variable,
-`GITHUB_TOKEN` or the GitHub CLI's login. To check against a branch there, set `CONTRACT_REF`.
+daily) fail when the copy differs from the packages repository's `main`. They read it through
+GitHub's API, with `GITHUB_TOKEN` or the GitHub CLI's login when there is one (a higher rate limit),
+else anonymously. To check against a branch there, set `CONTRACT_REF`.
 
 ## Leak check
 
