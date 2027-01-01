@@ -1,6 +1,6 @@
 <?php
 /**
- * Integration tests: the plugin's start, its modules and its lifecycle hooks, inside WordPress.
+ * Integration tests: the plugin's start and its lifecycle hooks, inside WordPress.
  *
  * @package WPDoctor\RedirectionSync
  */
@@ -8,12 +8,14 @@
 namespace WPDoctor\RedirectionSync\Tests\Integration;
 
 use WP_UnitTestCase;
-use WPDoctor\RedirectionSync\ModuleRegistry;
+use WPDoctor\RedirectionSync\Core\FrontendUrls;
 use WPDoctor\RedirectionSync\Plugin;
+use WPDoctor\RedirectionSync\Redirects\RetryQueue;
+use WPDoctor\RedirectionSync\Redirects\RulesEndpoint;
 use WPDoctor\RedirectionSync\Requirements;
 
 /**
- * The plugin starts on plugins_loaded, with its modules switched by the wpdoctor_modules option.
+ * The plugin starts on plugins_loaded and always registers redirect sync.
  */
 final class PluginBootTest extends WP_UnitTestCase {
 
@@ -29,63 +31,31 @@ final class PluginBootTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The plugin started and added its hooks, and the redirect module is on.
+	 * The plugin started, added its hooks and registered redirect sync, with nothing to switch it
+	 * on: its REST route exists. Activating stores nothing, so there is no activation hook.
 	 */
-	public function test_plugin_boots_with_the_redirect_module_on(): void {
+	public function test_plugin_boots_with_redirect_sync(): void {
 		$plugin = $this->plugin();
 
 		$this->assertSame( 1, did_action( 'plugins_loaded' ) );
 		$this->assertSame( 10, has_action( 'init', array( $plugin, 'load_textdomain' ) ) );
-		$this->assertSame( 10, has_action( 'update_option_wpdoctor_modules', array( $plugin, 'modules_changed' ) ) );
-		$this->assertTrue( $plugin->modules()->is_enabled( 'redirects' ) );
+		$this->assertArrayHasKey( '/' . RulesEndpoint::REST_NAMESPACE . RulesEndpoint::ROUTE, rest_get_server()->get_routes() );
+		$this->assertFalse( has_action( 'activate_' . plugin_basename( WPDOCTOR_RSA_FILE ) ) );
+		$this->assertFalse( get_option( 'wpdoctor_modules' ) );
 	}
 
 	/**
-	 * Activating through WordPress's hook stores the module defaults.
+	 * Deactivating through WordPress's hook cancels the pending retries and keeps the settings.
 	 */
-	public function test_activation_stores_the_module_defaults(): void {
-		delete_option( ModuleRegistry::OPTION );
-
-		do_action( 'activate_' . plugin_basename( WPDOCTOR_RSA_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own activation hook for this plugin.
-
-		$this->assertSame( array( 'redirects' => true ), get_option( ModuleRegistry::OPTION ) );
-	}
-
-	/**
-	 * Activating again keeps the site's own module settings.
-	 */
-	public function test_activation_keeps_existing_module_settings(): void {
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => false ) );
-
-		$this->plugin()->activate();
-
-		$this->assertSame( array( 'redirects' => false ), get_option( ModuleRegistry::OPTION ) );
-	}
-
-	/**
-	 * Deactivating through WordPress's hook runs without errors and keeps the settings.
-	 */
-	public function test_deactivation_keeps_the_settings(): void {
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => true ) );
+	public function test_deactivation_cancels_retries_and_keeps_the_settings(): void {
+		update_option( FrontendUrls::OPTION, array( 'https://www.example.com' ) );
+		( new RetryQueue() )->schedule( 'https://www.example.com', 1, time() );
+		$this->assertNotNull( ( new RetryQueue() )->next( 'https://www.example.com' ) );
 
 		do_action( 'deactivate_' . plugin_basename( WPDOCTOR_RSA_FILE ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own deactivation hook for this plugin.
 
-		$this->assertSame( array( 'redirects' => true ), get_option( ModuleRegistry::OPTION ) );
-	}
-
-	/**
-	 * After the option changes, the registry follows it.
-	 */
-	public function test_registry_follows_a_change_of_the_option(): void {
-		$plugin = $this->plugin();
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => true ) );
-		$this->assertTrue( $plugin->modules()->is_enabled( 'redirects' ) );
-
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => false ) );
-		$this->assertFalse( $plugin->modules()->is_enabled( 'redirects' ) );
-
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => true ) );
-		$this->assertTrue( $plugin->modules()->is_enabled( 'redirects' ) );
+		$this->assertNull( ( new RetryQueue() )->next( 'https://www.example.com' ) );
+		$this->assertSame( array( 'https://www.example.com' ), get_option( FrontendUrls::OPTION ) );
 	}
 
 	/**

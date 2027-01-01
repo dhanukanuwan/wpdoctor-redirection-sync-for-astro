@@ -11,11 +11,10 @@ use WP_UnitTestCase;
 use WPDieException;
 use WPDoctor\RedirectionSync\Admin\SettingsPage;
 use WPDoctor\RedirectionSync\Core\FrontendUrls;
-use WPDoctor\RedirectionSync\ModuleRegistry;
 use WPDoctor\RedirectionSync\Plugin;
 
 /**
- * Settings → Redirection Sync for Astro saves the frontend URLs and module switches, refuses
+ * Settings → Redirection Sync for Astro saves the frontend URLs, refuses
  * invalid URLs, and is only for users who can manage options.
  */
 final class SettingsPageTest extends WP_UnitTestCase {
@@ -49,14 +48,14 @@ final class SettingsPageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Both options are registered in the screen's group, with their sanitizing, outside wp-admin
-	 * too.
+	 * The frontend URLs are registered in the screen's group, with their sanitizing, outside
+	 * wp-admin too. There is no module switch to register.
 	 */
 	public function test_options_are_registered_in_the_group(): void {
 		$settings = get_registered_settings();
 
 		$this->assertSame( SettingsPage::GROUP, $settings[ FrontendUrls::OPTION ]['group'] ?? null );
-		$this->assertSame( SettingsPage::GROUP, $settings[ ModuleRegistry::OPTION ]['group'] ?? null );
+		$this->assertArrayNotHasKey( 'wpdoctor_modules', $settings );
 		$this->assertSame( array(), get_option( FrontendUrls::OPTION ) );
 	}
 
@@ -110,17 +109,6 @@ final class SettingsPageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module switches store a boolean per module; an unchecked box is off.
-	 */
-	public function test_saving_module_switches(): void {
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => '1' ) );
-		$this->assertSame( array( 'redirects' => true ), get_option( ModuleRegistry::OPTION ) );
-
-		update_option( ModuleRegistry::OPTION, null );
-		$this->assertSame( array( 'redirects' => false ), get_option( ModuleRegistry::OPTION ) );
-	}
-
-	/**
 	 * Administrators get the screen under Settings; editors don't.
 	 */
 	public function test_only_users_who_manage_options_get_the_screen(): void {
@@ -158,13 +146,12 @@ final class SettingsPageTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The screen shows the form with its nonce, the stored URLs, the module switch and the
-	 * documentation link.
+	 * The screen shows the form with its nonce, the stored URLs and the documentation link, and no
+	 * module switch.
 	 */
 	public function test_the_screen_shows_the_form(): void {
 		$this->log_in_as( 'administrator' );
 		update_option( FrontendUrls::OPTION, "https://www.example.com\nhttp://localhost:4321" );
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => '1' ) );
 		$this->page->register_fields();
 
 		ob_start();
@@ -175,7 +162,7 @@ final class SettingsPageTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( "name='option_page' value='wpdoctor_settings'", $html );
 		$this->assertStringContainsString( 'name="_wpnonce"', $html );
 		$this->assertStringContainsString( ">https://www.example.com\nhttp://localhost:4321</textarea>", $html );
-		$this->assertMatchesRegularExpression( '/<input type="checkbox" id="wpdoctor-module-redirects" name="wpdoctor_modules\[redirects\]" value="1"\s+checked=\'checked\'>/', $html );
+		$this->assertStringNotContainsString( 'wpdoctor_modules', $html );
 		$this->assertStringContainsString( 'href="' . SettingsPage::DOCS_URL . '"', $html );
 	}
 

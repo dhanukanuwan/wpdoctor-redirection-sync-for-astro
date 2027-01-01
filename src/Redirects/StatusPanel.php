@@ -12,7 +12,7 @@ use WPDoctor\RedirectionSync\Admin\SettingsPage;
 use WPDoctor\RedirectionSync\Core\FrontendUrls;
 
 /**
- * At the top of the settings screen, while the module is on: each frontend's last notify result,
+ * At the top of the settings screen: each frontend's last notify result,
  * when it was, the rules it holds and the payload skips, the rules it can't compile (linked to
  * them in Redirection), its trailingSlash setting with the rules that setting keeps from firing
  * (also linked, and explained with how to fix them below the table), and the next retry. A 401 that names `expired` or `future` is shown as

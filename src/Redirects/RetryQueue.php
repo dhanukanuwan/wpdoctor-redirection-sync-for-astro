@@ -84,7 +84,7 @@ final class RetryQueue {
 	}
 
 	/**
-	 * Cancels every frontend's pending retry, as when the module stops.
+	 * Cancels every frontend's pending retry, as when the plugin is deactivated.
 	 *
 	 * @return void
 	 */

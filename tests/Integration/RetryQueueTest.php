@@ -13,7 +13,7 @@ use WPDoctor\RedirectionSync\Core\FrontendUrls;
 use WPDoctor\RedirectionSync\Core\Secret;
 use WPDoctor\RedirectionSync\Redirects\Notifier;
 use WPDoctor\RedirectionSync\Redirects\NotifyResult;
-use WPDoctor\RedirectionSync\Redirects\RedirectsModule;
+use WPDoctor\RedirectionSync\Redirects\RedirectSync;
 use WPDoctor\RedirectionSync\Redirects\RetryQueue;
 use WPDoctor\RedirectionSync\Redirects\StatusStore;
 use WPDoctor\RedirectionSync\Redirects\SyncPath;
@@ -294,9 +294,9 @@ final class RetryQueueTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module runs the cron hook, and its deactivation cancels every pending retry.
+	 * Redirect sync runs the cron hook, and its deactivation cancels every pending retry.
 	 */
-	public function test_the_module_runs_retries_and_cancels_them_when_it_stops(): void {
+	public function test_redirect_sync_runs_retries_and_cancels_them_when_it_stops(): void {
 		$this->notifier()->notify_all();
 		$this->assertCount( 2, self::events() );
 
@@ -304,7 +304,7 @@ final class RetryQueueTest extends WP_UnitTestCase {
 		do_action( RetryQueue::HOOK, self::ONE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The plugin's own cron hook, by its constant.
 		$this->assertSame( array( self::ONE ), $this->sent );
 
-		( new RedirectsModule() )->deactivate();
+		( new RedirectSync() )->deactivate();
 		$this->assertSame( array(), self::events() );
 	}
 }

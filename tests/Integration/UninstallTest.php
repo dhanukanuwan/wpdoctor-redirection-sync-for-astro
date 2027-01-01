@@ -11,7 +11,6 @@ use WP_UnitTestCase;
 use WPDoctor\RedirectionSync\Admin\SettingsPage;
 use WPDoctor\RedirectionSync\Core\FrontendUrls;
 use WPDoctor\RedirectionSync\Core\Secret;
-use WPDoctor\RedirectionSync\ModuleRegistry;
 use WPDoctor\RedirectionSync\Plugin;
 use WPDoctor\RedirectionSync\Redirects\NotifyResult;
 use WPDoctor\RedirectionSync\Redirects\RetryQueue;
@@ -86,14 +85,13 @@ final class UninstallTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Uses the current site as the plugin does: frontends, modules, a sync path, a generated
+	 * Uses the current site as the plugin does: frontends, a sync path, a generated
 	 * secret not yet seen, a result and a pending retry.
 	 *
 	 * @return void
 	 */
 	private function use_site(): void {
 		update_option( FrontendUrls::OPTION, array( 'https://www.example.com' ) );
-		update_option( ModuleRegistry::OPTION, array( 'redirects' => '1' ) );
 		update_option( SyncPath::OPTION, '/hooks/redirect-sync' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -129,7 +127,7 @@ final class UninstallTest extends WP_UnitTestCase {
 	 */
 	public function test_the_uninstaller_names_what_the_plugin_stores(): void {
 		$this->assertSame(
-			array( FrontendUrls::OPTION, ModuleRegistry::OPTION, Secret::OPTION, StatusStore::OPTION, SyncPath::OPTION ),
+			array( FrontendUrls::OPTION, Secret::OPTION, StatusStore::OPTION, SyncPath::OPTION ),
 			Uninstaller::OPTIONS
 		);
 		$this->assertSame( array( RetryQueue::HOOK ), Uninstaller::CRON_HOOKS );

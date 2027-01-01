@@ -393,7 +393,7 @@ final class NotifierTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The module notifies every frontend when the change watcher announces a change.
+	 * The plugin notifies every frontend when the change watcher announces a change.
 	 */
 	public function test_an_announced_change_notifies_every_frontend(): void {
 		$this->answer( 200, self::contract_answer( 'synced' )['body'] );
